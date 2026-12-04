@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>100 Days of Data · Elhadji Keita</title>
+  <meta name="description" content="One interactive data visualization every day for 100 days, built with Python and Vega-Altair.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://bruhclient123.github.io/style.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <header class="nav">
+    <a href="https://bruhclient123.github.io/" class="logo"><span class="logo-bars"><i></i><i></i><i></i></span><span>Elhadji Keita</span></a>
+    <nav>
+      <a href="https://bruhclient123.github.io/#projects">Projects</a>
+      <a href="https://github.com/bruhclient123/100-days-of-data" class="nav-cta" target="_blank" rel="noopener">Repo</a>
+    </nav>
+  </header>
+  <main>
+    <section class="section" style="padding-top:60px">
+      <div class="section-head">
+        <p class="kicker mono">Daily practice · Python + Vega-Altair</p>
+        <h2>100 Days of <span class="grad">Data</span></h2>
+        <p class="muted">A new interactive visualization every day, each with a new dataset and a new technique. Click any chart to explore it, or open the code to see how it's built.</p>
+      </div>
+      <div class="progress">
+        <div class="progress-bar"><span id="progress-fill"></span></div>
+        <span class="mono muted" id="progress-label">0 / 100</span>
+      </div>
+      <div class="daily-grid" id="grid"><div class="daily-empty muted">Loading…</div></div>
+    </section>
+  </main>
+  <footer class="footer mono muted">
+    <span>© Elhadji Keita</span>
+    <a href="https://bruhclient123.github.io/">← Back to portfolio</a>
+  </footer>
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    fetch("days.json", { cache: "no-store" }).then(r => r.json()).then(days => {
+      document.getElementById("progress-label").textContent = `${days.length} / 100`;
+      requestAnimationFrame(() => document.getElementById("progress-fill").style.width = `${Math.min(days.length, 100)}%`);
+      document.getElementById("grid").innerHTML = days.map(d => `
+        <article class="day-card">
+          <a class="day-thumb" href="days/${esc(d.slug)}/chart.html"><img src="days/${esc(d.slug)}/chart.png" alt="${esc(d.title)}" loading="lazy"></a>
+          <div class="day-body">
+            <div class="day-meta mono"><span class="day-num">Day ${String(d.day).padStart(3, "0")} · ${esc(d.date)}</span></div>
+            <h3>${esc(d.title)}</h3>
+            <p>${esc(d.summary)}</p>
+            <ul class="chips">${(d.skills || []).slice(0, 4).map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+            <div class="day-links">
+              <a href="days/${esc(d.slug)}/chart.html">Interactive ↗</a>
+              <a href="${esc(d.code_url)}" target="_blank" rel="noopener">Code</a>
+            </div>
+          </div>
+        </article>`).join("");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[
+  {
+    "day": 1,
+    "date": "2026-12-03",
+    "title": "Seattle Weather: Is It Really Always Raining?",
+    "summary": "Four years of daily Seattle weather. Dragging across the year recounts the weather types for the selected days. Summer is about 3 in 4 days sunny, and winter flips to rain and fog.",
+    "dataset": "Seattle weather 2012\u20132015 (vega_datasets)",
+    "chart_type": "Linked scatter + bar (brushing)",
+    "skills": [
+      "interval selection",
+      "linked views",
+      "legend binding",
+      "vconcat",
+      "size encoding"
+    ],
+    "slug": "day-001",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-001/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-001/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-001"
+  }
+]

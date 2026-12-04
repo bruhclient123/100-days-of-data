@@ -1,0 +1,43 @@
+# 100 Days of Data
+
+One new interactive data visualization every day for 100 days, built with **Python**, **pandas** and **[Vega-Altair](https://altair-viz.github.io/)**.
+
+**[Browse the gallery →](https://bruhclient123.github.io/100-days-of-data/)** · **[Portfolio →](https://bruhclient123.github.io/)**
+
+Each day explores a different dataset and practices a different chart technique: layered and faceted charts, linked brushing, density transforms, small multiples, and more. Every chart is interactive, so you can hover for details or click and drag to filter.
+
+## Progress
+
+<!-- PROGRESS:START -->
+**1 / 100 days complete**
+
+| Day | Date | Project | Chart type | Live |
+|---|---|---|---|---|
+| 001 | 2026-12-03 | [Seattle Weather: Is It Really Always Raining?](days/day-001) | Linked scatter + bar (brushing) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-001/chart.html) |
+<!-- PROGRESS:END -->
+
+## How each day is organized
+
+```
+days/day-001/
+├── chart.py     # the full code: load → transform → encode
+├── chart.html   # interactive chart (open in a browser)
+├── chart.png    # static preview
+├── meta.json    # title, dataset, chart type, skills practiced
+└── README.md    # what the chart shows and what I took away from it
+```
+
+All charts share one dark theme (`theme.py`). `publish.py` saves each day and rebuilds `days.json`, which feeds the gallery on my portfolio.
+
+## Run it yourself
+
+```bash
+pip install -r requirements.txt
+python days/day-001/chart.py
+```
+
+## About
+
+I'm **Elhadji Keita**, a Computer Science student at CUNY Hunter College (class of 2027) and a CUNY Tech Prep Data Science Fellow. This series is a daily practice log for data visualization.
+
+> Daily entries are generated with AI assistance and committed automatically. I review each one to study the techniques it uses.
