@@ -9,10 +9,11 @@ Each day explores a different dataset and practices a different chart technique:
 ## Progress
 
 <!-- PROGRESS:START -->
-**1 / 100 days complete**
+**2 / 100 days complete**
 
 | Day | Date | Project | Chart type | Live |
 |---|---|---|---|---|
+| 002 | 2026-12-04 | [Minnesota Barley: Did Morris Get Its Years Backwards?](days/day-002) | Faceted slopegraphs (small multiples) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-002/chart.html) |
 | 001 | 2026-12-03 | [Seattle Weather: Is It Really Always Raining?](days/day-001) | Linked scatter + bar (brushing) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-001/chart.html) |
 <!-- PROGRESS:END -->
 
