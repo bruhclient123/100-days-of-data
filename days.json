@@ -1,5 +1,27 @@
 [
   {
+    "day": 3,
+    "date": "2026-12-05",
+    "title": "Arsenal's Title Races: Where Did Each One Slip Away?",
+    "summary": "Seven Premier League seasons as an animated points race. Arsenal climbed from 8th in 2019\u201320 to champions in 2025\u201326 with 85 points; a linked chart tracks Arsenal's margin over the best rival after every game.",
+    "dataset": "Premier League results 2019\u201320 to 2025\u201326 (openfootball/football.json)",
+    "chart_type": "Animated points race + linked gap chart (D3 + Plot)",
+    "skills": [
+      "JavaScript",
+      "D3",
+      "Observable Plot",
+      "transitions",
+      "requestAnimationFrame",
+      "play/scrub controls",
+      "linked views",
+      "line race"
+    ],
+    "slug": "day-003",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-003/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-003/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-003"
+  },
+  {
     "day": 2,
     "date": "2026-12-04",
     "title": "Minnesota Barley: Did Morris Get Its Years Backwards?",

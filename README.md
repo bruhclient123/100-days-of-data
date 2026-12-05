@@ -9,10 +9,11 @@ Each day explores a different dataset and practices a different chart technique:
 ## Progress
 
 <!-- PROGRESS:START -->
-**2 / 100 days complete**
+**3 / 100 days complete**
 
 | Day | Date | Project | Chart type | Live |
 |---|---|---|---|---|
+| 003 | 2026-12-05 | [Arsenal's Title Races: Where Did Each One Slip Away?](days/day-003) | Animated points race + linked gap chart (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-003/chart.html) |
 | 002 | 2026-12-04 | [Minnesota Barley: Did Morris Get Its Years Backwards?](days/day-002) | Faceted slopegraphs (small multiples) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-002/chart.html) |
 | 001 | 2026-12-03 | [Seattle Weather: Is It Really Always Raining?](days/day-001) | Linked scatter + bar (brushing) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-001/chart.html) |
 <!-- PROGRESS:END -->

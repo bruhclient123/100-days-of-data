@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 003 · Arsenal's Title Races</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --ars:#EF0107; --panel:#111827; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 14px; line-height:1.5; }
+  .intro { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 16px; max-width:820px; }
+  .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:12px; }
+  .seasons { display:flex; flex-wrap:wrap; gap:6px; }
+  .seasons label { cursor:pointer; }
+  .seasons input { display:none; }
+  .seasons span { display:inline-block; padding:5px 10px; border:1px solid var(--grid); border-radius:999px; font-size:12.5px; color:var(--muted); transition:all .2s; }
+  .seasons input:checked + span { background:var(--ars); border-color:var(--ars); color:#fff; font-weight:600; }
+  .seasons span:hover { border-color:var(--muted); }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 14px; font:600 13px Inter, sans-serif; cursor:pointer; min-width:84px; }
+  button:hover { border-color:var(--muted); }
+  .scrub { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); flex:1; min-width:220px; }
+  .scrub input { flex:1; accent-color:var(--ars); }
+  .scrub output { color:var(--text); font-variant-numeric:tabular-nums; min-width:70px; }
+  .grid { display:grid; grid-template-columns: minmax(0, 1fr) 230px; gap:16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:var(--bg); border:1px solid var(--grid); border-radius:12px; padding:10px; }
+  .card h3 { margin:2px 4px 6px; font-size:13px; font-weight:600; color:var(--text); }
+  .card h3 small { color:var(--muted); font-weight:400; }
+  svg { display:block; width:100%; height:auto; }
+  .axis text { fill:var(--muted); font-size:12px; font-family:Inter, sans-serif; }
+  .axis path, .axis line { stroke:var(--grid); }
+  .gridline line { stroke:var(--grid); }
+  .gridline path { display:none; }
+  .axis-title { fill:var(--text); font-size:12px; font-weight:500; }
+  .team-label { font-size:12px; font-weight:600; paint-order:stroke; stroke:var(--bg); stroke-width:4px; }
+  #table { font-size:13px; }
+  .row { position:absolute; left:0; right:0; height:24px; display:flex; align-items:center; gap:8px; padding:0 6px; border-radius:6px; transition: top .45s ease; }
+  .row .pos { width:18px; color:var(--muted); font-variant-numeric:tabular-nums; text-align:right; }
+  .row .sw { width:4px; height:18px; border-radius:2px; }
+  .row .name { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .pts { font-weight:700; font-variant-numeric:tabular-nums; }
+  .row.ars { background:rgba(239,1,7,.14); }
+  #gap { margin-top:16px; }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; color:var(--text); opacity:0; transition:opacity .12s; z-index:10; max-width:260px; }
+  #tip .t { font-weight:700; }
+  #tip .m { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Arsenal's Title Races: Where Did Each One Slip Away?</h1>
+  <p class="sub">Pick a season, press <b>Play</b> to watch the points race game by game, or drag the slider. Hover a line for that match. Click a bar in the bottom chart to jump to that game.</p>
+  <p class="intro">Seven Premier League seasons, 2019–20 to 2025–26. Each line is a club's running points total after every game it played. <b style="color:var(--ars)">Arsenal</b> is red, the three best other finishers are colored and the rest of the league is grey. The bottom chart tracks Arsenal's margin over the best-placed rival: above zero means Arsenal were ahead.</p>
+
+  <div class="controls">
+    <div class="seasons" id="seasons"></div>
+  </div>
+  <div class="controls">
+    <button id="play">▶ Play</button>
+    <div class="scrub">Game <input id="slider" type="range" min="0" max="38" step="1" value="38"><output id="gout">38 / 38</output></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Points after each game <small id="race-note"></small></h3>
+      <svg id="race" viewBox="0 0 820 520"></svg>
+    </div>
+    <div class="card">
+      <h3>Table <small id="table-note">after game 38</small></h3>
+      <div id="table" style="position:relative; height:480px;"></div>
+    </div>
+  </div>
+
+  <div class="card" id="gap">
+    <h3>Arsenal's margin over the best rival <small>(points; red = Arsenal ahead)</small></h3>
+    <div id="gapchart"></div>
+  </div>
+  <p class="foot">Data: <a href="https://github.com/openfootball/football.json">openfootball/football.json</a>. Positions are ranked by points, then goal difference, then goals scored, after each club has played the same number of games. Day 003 of <a href="https://github.com/bruhclient123/100-days-of-data">100 Days of Data</a>.</p>
+</div>
+<div id="tip"></div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const SEASONS = Object.keys(DATA).sort();
+const ARS = "#EF0107", GREY = "#334155", MUTED = "#94a3b8", GRIDC = "#1e293b";
+const RIVAL_COLORS = ["#22d3ee", "#fbbf24", "#8b7cff"];
+const fmtSeason = s => s.replace("-", "–");
+
+let season = SEASONS[SEASONS.length - 1];
+let t = 38;            // current (fractional) game
+let playing = false, rafId = null, lastTs = null;
+const SPEED = 4.2;     // games per second
+
+// ---------- season pills (stand-in for Inputs.radio) ----------
+const pills = d3.select("#seasons").selectAll("label").data(SEASONS).join("label");
+pills.append("input").attr("type", "radio").attr("name", "season").attr("value", d => d)
+  .property("checked", d => d === season)
+  .on("change", (e, d) => setSeason(d));
+pills.append("span").text(fmtSeason);
+
+// ---------- race chart (D3) ----------
+const W = 820, H = 520, M = { top: 16, right: 116, bottom: 42, left: 46 };
+const svg = d3.select("#race");
+const x = d3.scaleLinear().domain([0, 38]).range([M.left, W - M.right]);
+const y = d3.scaleLinear().range([H - M.bottom, M.top]);
+const gGrid = svg.append("g").attr("class", "gridline").attr("transform", `translate(${M.left},0)`);
+const gX = svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - M.bottom})`);
+const gY = svg.append("g").attr("class", "axis").attr("transform", `translate(${M.left},0)`);
+svg.append("text").attr("class", "axis-title").attr("x", (M.left + W - M.right) / 2).attr("y", H - 6).attr("text-anchor", "middle").text("Games played");
+svg.append("text").attr("class", "axis-title").attr("transform", `translate(12,${(M.top + H - M.bottom) / 2}) rotate(-90)`).attr("text-anchor", "middle").text("Points");
+gX.call(d3.axisBottom(x).tickValues(d3.range(0, 39, 5).concat([38])).tickSizeOuter(0));
+const cursor = svg.append("line").attr("stroke", "#475569").attr("stroke-dasharray", "3 4").attr("y1", M.top).attr("y2", H - M.bottom);
+const gLines = svg.append("g");
+const gHeads = svg.append("g");
+const gLabels = svg.append("g");
+const hoverDot = svg.append("circle").attr("r", 6).attr("fill", "none").attr("stroke", "#fff").attr("stroke-width", 2).style("opacity", 0);
+const overlay = svg.append("rect").attr("x", M.left).attr("y", M.top).attr("width", W - M.left - M.right).attr("height", H - M.top - M.bottom).attr("fill", "transparent");
+
+let teams = [], colorOf = new Map(), hovered = null;
+
+function teamColor(name) { return colorOf.get(name) || GREY; }
+function isHi(name) { return colorOf.has(name); }
+
+// points at fractional game tt (interpolated between whole games so lines glide)
+function ptsAt(team, tt) {
+  if (tt <= 0) return 0;
+  const i = Math.floor(tt), f = tt - i;
+  const a = i === 0 ? 0 : team.games[i - 1][5];
+  if (i >= 38) return team.games[37][5];
+  const b = team.games[i][5];
+  return a + (b - a) * f;
+}
+function pathUpTo(team, tt) {
+  const pts = [[0, 0]];
+  for (let g = 1; g <= Math.floor(tt); g++) pts.push([g, team.games[g - 1][5]]);
+  if (tt % 1 > 0) pts.push([tt, ptsAt(team, tt)]);
+  return d3.line().x(d => x(d[0])).y(d => y(d[1]))(pts);
+}
+
+function setSeason(s, animate = true) {
+  season = s;
+  teams = DATA[s];
+  colorOf = new Map([["Arsenal", ARS]]);
+  teams.filter(d => d.team !== "Arsenal").slice(0, 3).forEach((d, i) => colorOf.set(d.team, RIVAL_COLORS[i]));
+  const maxPts = d3.max(teams, d => d.games[37][5]);
+  y.domain([0, Math.ceil(maxPts / 10) * 10 + 2]);
+  const tr = svg.transition().duration(animate ? 700 : 0);
+  gY.transition(tr).call(d3.axisLeft(y).ticks(8).tickSizeOuter(0));
+  gGrid.transition(tr).call(d3.axisLeft(y).ticks(8).tickSize(-(W - M.left - M.right)).tickFormat(""));
+  // draw grey lines first, highlighted ones on top, Arsenal last
+  const order = teams.slice().sort((a, b) => (isHi(a.team) - isHi(b.team)) || ((a.team === "Arsenal") - (b.team === "Arsenal")));
+  gLines.selectAll("path").data(order, d => d.team).join(
+    enter => enter.append("path").attr("fill", "none").attr("stroke-linejoin", "round").attr("stroke-linecap", "round"),
+    update => update,
+    exit => exit.transition().duration(300).style("opacity", 0).remove()
+  ).order()
+    .attr("stroke", d => teamColor(d.team))
+    .attr("stroke-width", d => d.team === "Arsenal" ? 3.2 : isHi(d.team) ? 2.4 : 1.2)
+    .attr("stroke-opacity", d => isHi(d.team) ? 1 : 0.55);
+  const ars = teams.find(d => d.team === "Arsenal");
+  d3.select("#race-note").text(`· ${fmtSeason(s)} · Arsenal finished ${ordinal(ars.final_rank)} with ${ars.games[37][5]} pts`);
+  buildTable();
+  if (animate) { t = 0; play(); } else render();
+}
+
+function render() {
+  const g = Math.round(t);
+  cursor.attr("x1", x(t)).attr("x2", x(t));
+  gLines.selectAll("path").attr("d", d => pathUpTo(d, t))
+    .attr("stroke-opacity", d => hovered ? (d.team === hovered ? 1 : 0.18) : (isHi(d.team) ? 1 : 0.55));
+  const hi = teams.filter(d => isHi(d.team));
+  gHeads.selectAll("circle").data(hi, d => d.team).join("circle").attr("r", 4.5)
+    .attr("fill", d => teamColor(d.team)).attr("stroke", "#0b0f17").attr("stroke-width", 1.5)
+    .attr("cx", x(t)).attr("cy", d => y(ptsAt(d, t)));
+  // labels at the line heads, nudged apart so they don't overlap
+  const labs = hi.map(d => ({ team: d.team, pts: ptsAt(d, t), y: y(ptsAt(d, t)) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 15) labs[i].y = labs[i - 1].y + 15;
+  gLabels.selectAll("text").data(labs, d => d.team).join("text").attr("class", "team-label")
+    .attr("x", x(t) + 9).attr("y", d => d.y + 4).attr("fill", d => teamColor(d.team))
+    .text(d => `${d.team} ${Math.round(d.pts)}`);
+  d3.select("#slider").property("value", g);
+  d3.select("#gout").text(`${g} / 38`);
+  updateTable(g);
+  updateGap(g);
+}
+
+// ---------- hover: nearest line at the hovered game ----------
+overlay.on("mousemove", (e) => {
+  const [mx, my] = d3.pointer(e);
+  const g = Math.max(1, Math.min(Math.floor(t) || 0, Math.round(x.invert(mx))));
+  if (!Math.floor(t)) return;
+  let best = null, bd = Infinity;
+  for (const d of teams) { const dy = Math.abs(y(d.games[g - 1][5]) - my); if (dy < bd) { bd = dy; best = d; } }
+  hovered = best.team;
+  const [date, opp, venue, gf, ga, cum, rank] = best.games[g - 1];
+  const res = gf > ga ? "W" : gf === ga ? "D" : "L";
+  hoverDot.attr("cx", x(g)).attr("cy", y(cum)).attr("stroke", teamColor(best.team) === GREY ? "#e5e7eb" : teamColor(best.team)).style("opacity", 1);
+  showTip(e, `<div class="t" style="color:${teamColor(best.team) === GREY ? "#e5e7eb" : teamColor(best.team)}">${best.team}</div>
+    <div>Game ${g}: ${res} ${gf}–${ga} ${venue === "H" ? "vs" : "at"} ${opp}</div>
+    <div class="m">${d3.timeFormat("%a %d %b %Y")(new Date(date + "T12:00"))}</div>
+    <div>${cum} pts · ${ordinal(rank)} after ${g} games</div>`);
+  if (!playing) render();
+}).on("mouseleave", () => { hovered = null; hoverDot.style("opacity", 0); hideTip(); if (!playing) render(); });
+
+// ---------- league table with keyed, sliding rows ----------
+function buildTable() {
+  const rows = d3.select("#table").selectAll(".row").data(teams, d => d.team).join(
+    enter => {
+      const r = enter.append("div").attr("class", "row");
+      r.append("span").attr("class", "pos");
+      r.append("span").attr("class", "sw");
+      r.append("span").attr("class", "name");
+      r.append("span").attr("class", "pts");
+      return r;
+    });
+  rows.classed("ars", d => d.team === "Arsenal");
+  rows.select(".sw").style("background", d => isHi(d.team) ? teamColor(d.team) : "#334155");
+  rows.select(".name").text(d => d.team).style("color", d => isHi(d.team) ? "#e5e7eb" : "#94a3b8");
+}
+function updateTable(g) {
+  d3.select("#table-note").text(g ? `after game ${g}` : "before kick-off");
+  const rankOf = d => g ? d.games[g - 1][6] : teams.indexOf(d) + 1;
+  d3.select("#table").selectAll(".row")
+    .style("top", d => `${(rankOf(d) - 1) * 24}px`)
+    .call(r => r.select(".pos").text(d => rankOf(d)))
+    .call(r => r.select(".pts").text(d => g ? d.games[g - 1][5] : 0));
+}
+
+// ---------- linked gap chart (Observable Plot) ----------
+let gapG = -1, gapSeason = null;
+function gapSeries() {
+  const ars = teams.find(d => d.team === "Arsenal");
+  return d3.range(1, 39).map(g => {
+    let rival = null, rp = -1;
+    for (const d of teams) if (d.team !== "Arsenal" && d.games[g - 1][5] > rp) { rp = d.games[g - 1][5]; rival = d.team; }
+    const [date, opp, venue, gf, ga, cum] = ars.games[g - 1];
+    return { g, margin: cum - rp, rival, ars: cum, rp, opp, venue, gf, ga };
+  });
+}
+function updateGap(g) {
+  if (g === gapG && season === gapSeason) return;
+  gapG = g; gapSeason = season;
+  const series = gapSeries();
+  const shown = series.filter(d => d.g <= g);
+  const ext = d3.max(series, d => Math.abs(d.margin));
+  const width = document.getElementById("gapchart").clientWidth || 1000;
+  const chart = Plot.plot({
+    width, height: 210, marginLeft: 46, marginBottom: 34,
+    style: { background: "transparent", color: MUTED, fontFamily: "Inter, sans-serif", fontSize: "12px" },
+    x: { domain: d3.range(1, 39), label: "Game", tickFormat: d => (d % 5 === 0 || d === 1 || d === 38) ? d : "", padding: 0.15 },
+    y: { domain: [-Math.max(ext, 5), Math.max(ext, 5)], label: "Margin (pts)", grid: true, nice: true },
+    marks: [
+      Plot.ruleY([0], { stroke: "#475569" }),
+      Plot.barY(series, { x: "g", y: "margin", fill: "#1e293b", fillOpacity: 0.35 }),
+      Plot.barY(shown, { x: "g", y: "margin", fill: d => d.margin > 0 ? ARS : d.margin === 0 ? MUTED : "#475569", rx: 2 }),
+      Plot.ruleX(g ? [g] : [], { stroke: "#e5e7eb", strokeDasharray: "3,3" }),
+      Plot.tip(shown, Plot.pointerX({ x: "g", y: "margin",
+        title: d => `Game ${d.g}: ${d.gf > d.ga ? "W" : d.gf === d.ga ? "D" : "L"} ${d.gf}–${d.ga} ${d.venue === "H" ? "vs" : "at"} ${d.opp}\nArsenal ${d.ars} pts · ${d.rival} ${d.rp} pts\nMargin: ${d.margin > 0 ? "+" : ""}${d.margin}`,
+        fill: "#111827", stroke: "#334155" }))
+    ]
+  });
+  // click a game → jump the whole page to it (linked interaction)
+  d3.select(chart).selectAll("[aria-label='bar'] rect").style("cursor", "pointer");
+  d3.select(chart).on("click", (e) => {
+    const r = chart.getBoundingClientRect();
+    const sx = chart.scale("x");
+    const px = (e.clientX - r.left) * (width / r.width);
+    let bestG = 1, bd = Infinity;
+    for (const gg of d3.range(1, 39)) { const c = sx.apply(gg) + sx.bandwidth / 2; if (Math.abs(c - px) < bd) { bd = Math.abs(c - px); bestG = gg; } }
+    pause(); t = bestG; render();
+  });
+  document.getElementById("gapchart").replaceChildren(chart);
+}
+
+// ---------- animation (requestAnimationFrame) ----------
+function frame(ts) {
+  if (lastTs == null) lastTs = ts;
+  t = Math.min(38, t + (ts - lastTs) / 1000 * SPEED);
+  lastTs = ts;
+  render();
+  if (t >= 38) { pause(); return; }
+  rafId = requestAnimationFrame(frame);
+}
+function play() {
+  if (t >= 38) t = 0;
+  playing = true; lastTs = null;
+  d3.select("#play").text("❚❚ Pause");
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(frame);
+}
+function pause() {
+  playing = false; cancelAnimationFrame(rafId);
+  d3.select("#play").text(t >= 38 ? "↺ Replay" : "▶ Play");
+}
+d3.select("#play").on("click", () => playing ? pause() : play());
+d3.select("#slider").on("input", function () { pause(); t = +this.value; render(); });
+
+// ---------- tooltip helpers ----------
+const tip = d3.select("#tip");
+function showTip(e, html) {
+  tip.html(html).style("opacity", 1);
+  const tw = tip.node().offsetWidth, th = tip.node().offsetHeight;
+  let lx = e.clientX + 14, ly = e.clientY + 14;
+  if (lx + tw > window.innerWidth - 8) lx = e.clientX - tw - 14;
+  if (ly + th > window.innerHeight - 8) ly = e.clientY - th - 14;
+  tip.style("left", lx + "px").style("top", ly + "px");
+}
+function hideTip() { tip.style("opacity", 0); }
+function ordinal(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+
+window.addEventListener("resize", () => { gapG = -1; updateGap(Math.round(t)); });
+
+// start: latest season, race from kick-off
+setSeason(season, false);
+t = 0; render(); play();
+
+// hooks for the screenshot script
+window.__finalFrame = () => { pause(); t = 38; render(); pause(); };
+window.__ready = true;
+</script>
+</body>
+</html>
