@@ -1,5 +1,26 @@
 [
   {
+    "day": 4,
+    "date": "2026-12-06",
+    "title": "Who Greened Their Grid? Renewable Electricity, 2000\u20132024",
+    "summary": "A year-by-year world map of renewable electricity, 2000\u20132024. The world went from 18.7% to 31.9%, and Denmark (+73.7 pts), Portugal and Germany gained the most. Ghana, the Philippines and Peru went the other way: their electricity generation roughly tripled while the renewable share fell.",
+    "dataset": "Our World in Data energy dataset (owid/energy-data) + world-atlas TopoJSON",
+    "chart_type": "World choropleth + linked movers bar + trend lines",
+    "skills": [
+      "geoshape choropleth",
+      "TopoJSON lookup",
+      "Equal Earth projection",
+      "range slider parameter",
+      "window rank transform",
+      "point selection across views",
+      "linked views"
+    ],
+    "slug": "day-004",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-004/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-004/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-004"
+  },
+  {
     "day": 3,
     "date": "2026-12-05",
     "title": "Arsenal's Title Races: Where Did Each One Slip Away?",
