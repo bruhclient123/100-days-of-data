@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 005 · NBA Dynasties</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --accent:#fbbf24; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; line-height:1.5; }
+  .intro { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 16px; max-width:840px; }
+  .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-bottom:12px; }
+  button, select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; font:600 13px Inter, sans-serif; cursor:pointer; }
+  button { min-width:84px; }
+  button:hover, select:hover { border-color:var(--muted); }
+  label.ctl { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .scrub { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); flex:1; min-width:240px; }
+  .scrub input { flex:1; accent-color:var(--accent); }
+  .scrub output { color:var(--text); font-variant-numeric:tabular-nums; min-width:92px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:16px; }
+  @media (max-width:780px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--bg); border:1px solid var(--grid); border-radius:12px; padding:10px; }
+  .card h3 { margin:2px 4px 6px; font-size:13px; font-weight:600; }
+  .card h3 small { color:var(--muted); font-weight:400; }
+  svg { display:block; width:100%; height:auto; }
+  .axis text { fill:var(--muted); font-size:12px; font-family:Inter, sans-serif; }
+  .axis path, .axis line { stroke:var(--grid); }
+  .bar { cursor:pointer; }
+  .bar .name { font-size:13px; font-weight:600; fill:#0b0f17; }
+  .bar .val { font-size:12px; fill:var(--text); font-variant-numeric:tabular-nums; }
+  .bar .champ { font-size:11px; font-weight:700; fill:var(--accent); }
+  .season-big { font-size:88px; font-weight:800; fill:#1e293b; font-variant-numeric:tabular-nums; }
+  .era-note { font-size:13px; fill:var(--muted); }
+  #board .row { display:flex; align-items:center; gap:8px; font-size:13px; height:26px; padding:0 4px; position:absolute; left:0; right:0; transition:top .4s ease; }
+  #board .sw { width:4px; height:18px; border-radius:2px; }
+  #board .nm { width:82px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #board .track { flex:1; height:10px; background:#111827; border-radius:3px; overflow:hidden; }
+  #board .fill { height:100%; border-radius:3px; }
+  #board .n { width:34px; text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+  .lower { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:16px; }
+  @media (max-width:780px) { .lower { grid-template-columns:1fr; } }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:260px; }
+  #tip .t { font-weight:700; }
+  #tip .m { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.5; }
+  .foot a { color:var(--muted); }
+  [aria-label="cell"] rect { cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>NBA Dynasties: Who Was the Best Team, Week by Week?</h1>
+  <p class="sub">Press <b>Play</b> to race through 69 seasons, drag the slider, or jump to an era. Hover a bar for details and click it to plot that franchise's full history. Click any square in the timeline to jump to that week.</p>
+  <p class="intro">Every bar is a franchise's <b>Elo rating</b>: a strength score that goes up after wins and down after losses, by more when the result is a surprise. 1500 is an average team, and a new franchise starts at 1300 (where the bars start). Ratings are snapshotted once a week during every season from 1946–47 to 2014–15, regular season and playoffs, and the top 12 teams are shown. <b style="color:var(--accent)">★ champ</b> marks the team that went on to win that season's title.</p>
+
+  <div class="controls">
+    <button id="play">❚❚ Pause</button>
+    <label class="ctl">Speed
+      <select id="speed">
+        <option value="5">Slow</option>
+        <option value="14" selected>Normal</option>
+        <option value="36">Fast</option>
+      </select>
+    </label>
+    <label class="ctl">Jump to
+      <select id="era">
+        <option value="">an era…</option>
+        <option value="1947-01">1946–47 · the first season</option>
+        <option value="1965-03">1964–65 · Celtics</option>
+        <option value="1972-03">1971–72 · Lakers</option>
+        <option value="1986-03">1985–86 · Celtics</option>
+        <option value="1987-06">1986–87 · Lakers</option>
+        <option value="1996-06">1995–96 · Bulls</option>
+        <option value="2003-06">2002–03 · Spurs</option>
+        <option value="2008-06">2007–08 · Celtics</option>
+        <option value="2013-06">2012–13 · Heat</option>
+        <option value="2015-06">2014–15 · Warriors</option>
+      </select>
+    </label>
+    <div class="scrub"><input id="slider" type="range" min="0" step="1" value="0"><output id="dout"></output></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Top 12 by Elo rating <small id="race-note"></small></h3>
+      <svg id="race" viewBox="0 0 820 470"></svg>
+    </div>
+    <div class="card">
+      <h3>Weeks at No. 1 <small>so far</small></h3>
+      <div id="board" style="position:relative; height:420px;"></div>
+    </div>
+  </div>
+
+  <div class="lower">
+    <div class="card">
+      <h3>Who was No. 1? <small>one square per week; columns are seasons</small></h3>
+      <div id="timeline"></div>
+    </div>
+    <div class="card">
+      <h3 id="hist-title">Franchise history</h3>
+      <div id="history"></div>
+    </div>
+  </div>
+  <p class="foot">Data: <a href="https://github.com/fivethirtyeight/data/tree/master/nba-elo">FiveThirtyEight NBA Elo</a> (<code>nbaallelo.csv</code>), NBA games only (ABA games excluded). Franchises are grouped the way FiveThirtyEight groups them, so the Lakers include Minneapolis and the Thunder include Seattle. Day 005 of <a href="https://github.com/bruhclient123/100-days-of-data">100 Days of Data</a>.</p>
+</div>
+<div id="tip"></div>
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const teams = DATA.teams, frames = DATA.frames, N = frames.length;
+const parse = d3.utcParse("%Y-%m-%d");
+frames.forEach(f => { f.date = parse(f.d); f.m = new Map(f.v); f.top = f.v[0][0]; });
+const lastOfSeason = new Map(); frames.forEach((f, i) => lastOfSeason.set(f.s, i));
+const champs = new Map(Object.entries(DATA.champs).map(([k, v]) => [+k, v]));
+const fmtDate = d3.utcFormat("%b %-d, %Y");
+const seasonLabel = s => `${s - 1}–${String(s).slice(2)}`;
+
+// prefix counts of weeks at No. 1
+const prefix = teams.map(() => new Int32Array(N));
+frames.forEach((f, i) => teams.forEach((_, ti) => { prefix[ti][i] = (i ? prefix[ti][i - 1] : 0) + (f.top === ti ? 1 : 0); }));
+function titlesSoFar(ti, i) {
+  const s = frames[i].s; let n = 0;
+  for (const [season, c] of champs) if (c === ti && (season < s || (season === s && i === lastOfSeason.get(s)))) n++;
+  return n;
+}
+
+// ---------- state ----------
+let t = 0, playing = true, fps = 14, lastTs = null, selected = teams.findIndex(d => d.name === "Celtics");
+const slider = d3.select("#slider").attr("max", N - 1);
+const tip = d3.select("#tip");
+function showTip(ev, html) { tip.html(html).style("opacity", 1).style("left", Math.min(ev.clientX + 14, innerWidth - 270) + "px").style("top", (ev.clientY + 14) + "px"); }
+function hideTip() { tip.style("opacity", 0); }
+
+// ---------- race (D3) ----------
+const W = 820, H = 470, M = { top: 28, right: 70, bottom: 24, left: 20 }, TOPN = 12;
+const rowH = (H - M.top - M.bottom) / TOPN;
+const race = d3.select("#race");
+const x = d3.scaleLinear([1300, 1880], [M.left, W - M.right]);
+const bigSeason = race.append("text").attr("class", "season-big").attr("text-anchor", "end").attr("x", W - M.right - 6).attr("y", H - 30);
+const eraNote = race.append("text").attr("class", "era-note").attr("text-anchor", "end").attr("x", W - M.right - 8).attr("y", H - 6);
+race.append("g").attr("class", "axis").attr("transform", `translate(0,${M.top - 6})`)
+  .call(d3.axisTop(x).ticks(6).tickFormat(d3.format("d")).tickSizeInner(-(H - M.top - M.bottom + 6)).tickSizeOuter(0))
+  .call(g => g.selectAll(".tick line").attr("stroke", "#1e293b")).call(g => g.select(".domain").remove());
+race.append("line").attr("x1", x(1500)).attr("x2", x(1500)).attr("y1", M.top - 6).attr("y2", H - M.bottom)
+  .attr("stroke", "#94a3b8").attr("stroke-dasharray", "3 4").attr("opacity", .7);
+race.append("text").attr("x", x(1500) + 4).attr("y", H - 6).attr("fill", "#94a3b8").attr("font-size", 11).text("1500 = average");
+const barsG = race.append("g");
+const disp = new Map(); // ti -> {y, o}
+
+function valuesAt(tt) {
+  const i0 = Math.floor(tt), i1 = Math.min(N - 1, i0 + 1), a = tt - i0;
+  const f0 = frames[i0], f1 = frames[i1], out = [];
+  const near = a < 0.5 ? f0 : f1;
+  for (const [ti] of near.v) {
+    const v0 = f0.m.get(ti), v1 = f1.m.get(ti);
+    out.push({ ti, elo: v0 != null && v1 != null ? v0 + (v1 - v0) * a : (v0 ?? v1) });
+  }
+  out.sort((p, q) => q.elo - p.elo);
+  out.forEach((d, r) => d.rank = r);
+  return { list: out, frame: near, i: a < 0.5 ? i0 : i1 };
+}
+
+function drawRace(tt, snap) {
+  const { list, frame, i } = valuesAt(tt);
+  const champ = champs.get(frame.s);
+  const shown = list.filter(d => d.rank < TOPN + 1);
+  shown.forEach(d => {
+    const target = M.top + Math.min(d.rank, TOPN) * rowH, o = d.rank < TOPN ? 1 : 0;
+    const cur = disp.get(d.ti) || { y: M.top + TOPN * rowH, o: 0 };
+    cur.y = snap ? target : cur.y + (target - cur.y) * 0.22;
+    cur.o = snap ? o : cur.o + (o - cur.o) * 0.25;
+    disp.set(d.ti, cur);
+  });
+  const sel = barsG.selectAll("g.bar").data(shown, d => d.ti).join(
+    enter => {
+      const g = enter.append("g").attr("class", "bar");
+      g.append("rect").attr("rx", 3).attr("height", rowH - 6).attr("x", x(1300));
+      g.append("text").attr("class", "name").attr("x", x(1300) + 8).attr("dy", "0.35em");
+      g.append("text").attr("class", "val").attr("dy", "0.35em");
+      g.append("text").attr("class", "champ").attr("dy", "0.35em");
+      g.on("mousemove", (ev, d) => barTip(ev, d)).on("mouseleave", hideTip)
+       .on("click", (ev, d) => { selected = d.ti; drawHistory(); drawRace(t, false); });
+      return g;
+    },
+    update => update,
+    exit => exit.each(d => disp.delete(d.ti)).remove());
+  sel.attr("transform", d => `translate(0,${disp.get(d.ti).y})`).attr("opacity", d => disp.get(d.ti).o);
+  sel.select("rect").attr("width", d => Math.max(0, x(d.elo) - x(1300))).attr("y", 0)
+    .attr("fill", d => teams[d.ti].color)
+    .attr("stroke", d => d.ti === selected ? "#e5e7eb" : "none").attr("stroke-width", 2);
+  sel.select(".name").attr("y", (rowH - 6) / 2).text(d => teams[d.ti].name)
+    .attr("fill", d => teams[d.ti].color === "#475569" ? "#e5e7eb" : "#0b0f17");
+  sel.select(".val").attr("y", (rowH - 6) / 2).attr("x", d => x(d.elo) + 6).text(d => Math.round(d.elo));
+  sel.select(".champ").attr("y", (rowH - 6) / 2).attr("x", d => x(d.elo) + 44).text(d => d.ti === champ ? "★ champ" : "");
+  bigSeason.text(seasonLabel(frame.s));
+  eraNote.text(champ != null ? `${seasonLabel(frame.s)} champion: ${teams[champ].name}` : "");
+  d3.select("#race-note").text(`· ${fmtDate(frame.date)}`);
+  d3.select("#dout").text(fmtDate(frame.date));
+  return i;
+}
+function barTip(ev, d) {
+  const i = Math.round(t), f = frames[i];
+  const r = f.v.findIndex(p => p[0] === d.ti) + 1;
+  showTip(ev, `<div class="t" style="color:${teams[d.ti].color === "#475569" ? "#e5e7eb" : teams[d.ti].color}">${teams[d.ti].name}</div>
+    <div>Elo <b>${Math.round(f.m.get(d.ti) ?? d.elo)}</b> · rank ${r} of ${f.v.length}</div>
+    <div class="m">${fmtDate(f.date)} (${seasonLabel(f.s)} season)</div>
+    <div class="m">Weeks at No. 1 so far: ${prefix[d.ti][i]} · titles: ${titlesSoFar(d.ti, i)}</div>
+    <div class="m">Click to plot full history</div>`);
+}
+
+// ---------- weeks-at-No.1 board ----------
+function drawBoard(i) {
+  const rows = teams.map((tm, ti) => ({ ti, n: prefix[ti][i] })).filter(d => d.n > 0).sort((a, b) => b.n - a.n).slice(0, 15);
+  const max = d3.max(rows, d => d.n) || 1;
+  const r = d3.select("#board").selectAll(".row").data(rows, d => d.ti).join(enter => {
+    const e = enter.append("div").attr("class", "row").style("top", "430px");
+    e.append("div").attr("class", "sw"); e.append("div").attr("class", "nm");
+    e.append("div").attr("class", "track").append("div").attr("class", "fill"); e.append("div").attr("class", "n");
+    return e;
+  });
+  r.style("top", (d, k) => (k * 28) + "px");
+  r.select(".sw").style("background", d => teams[d.ti].color);
+  r.select(".nm").text(d => teams[d.ti].name).style("font-weight", d => d.ti === selected ? 700 : 400);
+  r.select(".fill").style("width", d => (100 * d.n / max) + "%").style("background", d => teams[d.ti].color);
+  r.select(".n").text(d => d.n);
+}
+
+// ---------- timeline (Observable Plot cells) ----------
+const cells = frames.map((f, i) => ({ i, s: f.s, w: i - (lastOfSeason.get(f.s - 1) ?? -1), top: f.top, elo: f.v[0][1], date: f.date }));
+let cellNodes = null;
+function drawTimeline() {
+  const tw = Math.min(document.getElementById("timeline").clientWidth || 520, 640);
+  const plot = Plot.plot({
+    width: tw, height: 250, marginLeft: 34, marginBottom: 30, marginTop: 8, marginRight: 6,
+    style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter, sans-serif", fontSize: "11px" },
+    x: { type: "band", label: null, tickFormat: d => d % 10 === 0 ? String(d) : "", padding: 0.08 },
+    y: { type: "band", label: "week", reverse: false, tickFormat: d => d % 10 === 0 ? d : "", padding: 0.08 },
+    marks: [ Plot.cell(cells, { x: "s", y: "w", fill: d => teams[d.top].color }) ]
+  });
+  d3.select("#timeline").html("").node().append(plot);
+  cellNodes = d3.select(plot).selectAll('[aria-label="cell"] rect').data(cells);
+  cellNodes.on("mousemove", (ev, d) => showTip(ev, `<div class="t" style="color:${teams[d.top].color === "#475569" ? "#e5e7eb" : teams[d.top].color}">${teams[d.top].name}</div><div>No. 1 with Elo <b>${Math.round(d.elo)}</b></div><div class="m">${fmtDate(d.date)} · ${seasonLabel(d.s)}, week ${d.w}</div><div class="m">Click to jump here</div>`))
+    .on("mouseleave", hideTip)
+    .on("click", (ev, d) => flyTo(d.i));
+}
+let lastCellI = -1;
+function markTimeline(i) {
+  if (!cellNodes || i === lastCellI) return; lastCellI = i;
+  cellNodes.attr("opacity", d => d.i <= i ? 1 : 0.18).attr("stroke", d => d.i === i ? "#ffffff" : null).attr("stroke-width", d => d.i === i ? 2 : null);
+}
+
+// ---------- franchise history (Observable Plot line, linked cursor) ----------
+let histPlot = null;
+function drawHistory() {
+  const ti = selected, tm = teams[ti];
+  const pts = frames.map((f, i) => ({ i, date: f.date, s: f.s, elo: f.m.get(ti) })).filter(d => d.elo != null);
+  const titles = pts.filter(d => champs.get(d.s) === ti && d.i === lastOfSeason.get(d.s));
+  const col = tm.color === "#475569" ? "#cbd5e1" : tm.color;
+  d3.select("#hist-title").html(`${tm.name} <small>Elo over time · ${titles.length} title${titles.length === 1 ? "" : "s"} (dots) · ${prefix[ti][N - 1]} weeks at No. 1</small>`);
+  const hw = Math.min(document.getElementById("history").clientWidth || 520, 640);
+  histPlot = Plot.plot({
+    width: hw, height: 250, marginLeft: 44, marginBottom: 30, marginTop: 10, marginRight: 10,
+    style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter, sans-serif", fontSize: "11px" },
+    x: { type: "utc", domain: [frames[0].date, frames[N - 1].date], label: null },
+    y: { domain: [1150, 1880], label: "Elo", grid: true },
+    marks: [
+      Plot.ruleY([1500], { stroke: "#94a3b8", strokeDasharray: "3 4", strokeOpacity: .6 }),
+      Plot.lineY(pts, { x: "date", y: "elo", z: "s", stroke: col, strokeWidth: 1.6 }),
+      Plot.dot(titles, { x: "date", y: "elo", fill: "#fbbf24", r: 4, stroke: "#0b0f17" }),
+      Plot.tip(pts, Plot.pointerX({ x: "date", y: "elo", title: d => `${tm.name} · ${fmtDate(d.date)}\nElo ${Math.round(d.elo)}${champs.get(d.s) === ti ? `\n${seasonLabel(d.s)} champions` : ""}`, fill: "#111827", stroke: "#334155" }))
+    ]
+  });
+  const cursor = d3.select(histPlot).append("line").attr("class", "cursor").attr("stroke", "#e5e7eb").attr("stroke-width", 1).attr("opacity", .55)
+    .attr("y1", 10).attr("y2", 250 - 30);
+  d3.select("#history").html("").node().append(histPlot);
+  moveCursor(Math.round(t), true);
+  drawBoard(Math.round(t));
+}
+let lastCursorI = -1;
+function moveCursor(i, force) {
+  if (!histPlot || (i === lastCursorI && !force)) return; lastCursorI = i;
+  const px = histPlot.scale("x").apply(frames[i].date);
+  d3.select(histPlot).select("line.cursor").attr("x1", px).attr("x2", px);
+}
+
+// ---------- animation loop ----------
+let lastBoardI = -1;
+function render(snap) {
+  const i = drawRace(t, snap);
+  slider.property("value", Math.round(t));
+  if (i !== lastBoardI) { drawBoard(i); lastBoardI = i; }
+  markTimeline(i); moveCursor(i);
+}
+function tick(ts) {
+  if (lastTs == null) lastTs = ts;
+  const dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+  if (playing && !flying) {
+    t = Math.min(N - 1, t + dt * fps);
+    if (t >= N - 1) setPlaying(false);
+  }
+  render(false);
+  requestAnimationFrame(tick);
+}
+function setPlaying(p) {
+  playing = p;
+  d3.select("#play").text(p ? "❚❚ Pause" : "▶ Play");
+}
+d3.select("#play").on("click", () => { if (!playing && t >= N - 1) t = 0; setPlaying(!playing); });
+d3.select("#speed").on("change", ev => fps = +ev.target.value);
+slider.on("input", ev => { setPlaying(false); t = +ev.target.value; });
+
+// animated "fly to" a frame: tween t with d3 easing
+let flying = false;
+function flyTo(target) {
+  setPlaying(false); flying = true;
+  const from = t, dur = Math.min(2200, 500 + Math.abs(target - from) * 1.5);
+  const ease = d3.easeCubicInOut, tm = d3.timer(el => {
+    const k = Math.min(1, el / dur); t = from + (target - from) * ease(k);
+    if (k >= 1) { tm.stop(); flying = false; }
+  });
+}
+d3.select("#era").on("change", ev => {
+  const v = ev.target.value; if (!v) return;
+  const [y, mo] = v.split("-").map(Number);
+  // the snapshot closest to the 1st of that month
+  const want = Date.UTC(y, mo - 1, 1);
+  const idx = d3.minIndex(frames, f => Math.abs(f.date - want));
+  const names = { 1965: "Celtics", 1972: "Lakers", 1986: "Celtics", 1987: "Lakers", 1996: "Bulls", 2003: "Spurs", 2008: "Celtics", 2013: "Heat", 2015: "Warriors" };
+  if (names[y]) { selected = teams.findIndex(d => d.name === names[y]); drawHistory(); }
+  flyTo(idx);
+});
+
+drawTimeline();
+drawHistory();
+render(true);
+requestAnimationFrame(tick);
+addEventListener("resize", () => { drawTimeline(); lastCellI = -1; drawHistory(); });
+
+// hooks for the screenshot script
+window.__finalFrame = () => {
+  setPlaying(false); flying = false; t = N - 1;
+  selected = teams.findIndex(d => d.name === "Celtics"); drawHistory();
+  lastCellI = -1; render(true); render(true);
+};
+window.__ready = true;
+</script>
+</body>
+</html>

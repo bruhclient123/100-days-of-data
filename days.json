@@ -1,5 +1,28 @@
 [
   {
+    "day": 5,
+    "date": "2026-12-07",
+    "title": "NBA Dynasties: Who Was the Best Team, Week by Week?",
+    "summary": "Weekly Elo snapshots for every NBA franchise, 1947\u20132015, as a bar chart race. The Celtics were the league's top-rated team for 436 of 2134 in-season weeks, more than any other club, and the No. 1 team at the end of the regular season won the title 35 times in 69 seasons.",
+    "dataset": "FiveThirtyEight NBA Elo ratings, every game 1946\u201347 to 2014\u201315 (fivethirtyeight/data)",
+    "chart_type": "Animated Elo bar chart race + No. 1 timeline + linked history (D3 + Plot)",
+    "skills": [
+      "JavaScript",
+      "D3",
+      "Observable Plot",
+      "bar chart race",
+      "requestAnimationFrame",
+      "keyed joins",
+      "play/scrub controls",
+      "linked views",
+      "Plot.cell timeline"
+    ],
+    "slug": "day-005",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-005/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-005/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-005"
+  },
+  {
     "day": 4,
     "date": "2026-12-06",
     "title": "Who Greened Their Grid? Renewable Electricity, 2000\u20132024",
