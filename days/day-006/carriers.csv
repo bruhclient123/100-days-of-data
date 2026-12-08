@@ -1,0 +1,400 @@
+origin,month,carrier,n,bad,airline,mon
+EWR,1,9E,82,20,Endeavor Air,Jan
+EWR,1,AA,298,64,American Airlines,Jan
+EWR,1,AS,62,9,Alaska Airlines,Jan
+EWR,1,B6,573,113,JetBlue Airways,Jan
+EWR,1,DL,279,40,Delta Air Lines,Jan
+EWR,1,EV,3838,1516,ExpressJet Airlines,Jan
+EWR,1,MQ,212,43,Envoy Air,Jan
+EWR,1,UA,3657,631,United Air Lines,Jan
+EWR,1,US,363,35,US Airways,Jan
+EWR,1,WN,529,103,Southwest Airlines,Jan
+EWR,2,9E,75,13,Endeavor Air,Feb
+EWR,2,AA,268,53,American Airlines,Feb
+EWR,2,AS,56,9,Alaska Airlines,Feb
+EWR,2,B6,532,118,JetBlue Airways,Feb
+EWR,2,DL,249,42,Delta Air Lines,Feb
+EWR,2,EV,3480,1354,ExpressJet Airlines,Feb
+EWR,2,MQ,196,53,Envoy Air,Feb
+EWR,2,UA,3433,685,United Air Lines,Feb
+EWR,2,US,328,42,US Airways,Feb
+EWR,2,WN,490,122,Southwest Airlines,Feb
+EWR,3,9E,91,18,Endeavor Air,Mar
+EWR,3,AA,295,66,American Airlines,Mar
+EWR,3,AS,62,6,Alaska Airlines,Mar
+EWR,3,B6,612,143,JetBlue Airways,Mar
+EWR,3,DL,319,55,Delta Air Lines,Mar
+EWR,3,EV,3996,1729,ExpressJet Airlines,Mar
+EWR,3,MQ,228,52,Envoy Air,Mar
+EWR,3,UA,3913,894,United Air Lines,Mar
+EWR,3,US,372,57,US Airways,Mar
+EWR,3,WN,532,141,Southwest Airlines,Mar
+EWR,4,9E,88,21,Endeavor Air,Apr
+EWR,4,AA,288,59,American Airlines,Apr
+EWR,4,AS,60,12,Alaska Airlines,Apr
+EWR,4,B6,567,125,JetBlue Airways,Apr
+EWR,4,DL,364,60,Delta Air Lines,Apr
+EWR,4,EV,3870,1455,ExpressJet Airlines,Apr
+EWR,4,MQ,220,87,Envoy Air,Apr
+EWR,4,UA,4025,934,United Air Lines,Apr
+EWR,4,US,361,53,US Airways,Apr
+EWR,4,VX,170,39,Virgin America,Apr
+EWR,4,WN,518,122,Southwest Airlines,Apr
+EWR,5,9E,103,15,Endeavor Air,May
+EWR,5,AA,297,52,American Airlines,May
+EWR,5,AS,62,8,Alaska Airlines,May
+EWR,5,B6,517,118,JetBlue Airways,May
+EWR,5,DL,377,58,Delta Air Lines,May
+EWR,5,EV,4039,1574,ExpressJet Airlines,May
+EWR,5,MQ,226,76,Envoy Air,May
+EWR,5,UA,3874,924,United Air Lines,May
+EWR,5,US,381,42,US Airways,May
+EWR,5,VX,186,36,Virgin America,May
+EWR,5,WN,530,153,Southwest Airlines,May
+EWR,6,9E,88,22,Endeavor Air,Jun
+EWR,6,AA,291,63,American Airlines,Jun
+EWR,6,AS,60,10,Alaska Airlines,Jun
+EWR,6,B6,506,131,JetBlue Airways,Jun
+EWR,6,DL,347,94,Delta Air Lines,Jun
+EWR,6,EV,3661,1455,ExpressJet Airlines,Jun
+EWR,6,MQ,218,109,Envoy Air,Jun
+EWR,6,OO,2,1,SkyWest Airlines,Jun
+EWR,6,UA,3931,1197,United Air Lines,Jun
+EWR,6,US,390,73,US Airways,Jun
+EWR,6,VX,180,53,Virgin America,Jun
+EWR,6,WN,501,225,Southwest Airlines,Jun
+EWR,7,9E,94,30,Endeavor Air,Jul
+EWR,7,AA,303,60,American Airlines,Jul
+EWR,7,AS,62,6,Alaska Airlines,Jul
+EWR,7,B6,546,168,JetBlue Airways,Jul
+EWR,7,DL,340,93,Delta Air Lines,Jul
+EWR,7,EV,3747,1396,ExpressJet Airlines,Jul
+EWR,7,MQ,228,92,Envoy Air,Jul
+EWR,7,UA,4046,1217,United Air Lines,Jul
+EWR,7,US,401,61,US Airways,Jul
+EWR,7,VX,181,48,Virgin America,Jul
+EWR,7,WN,526,203,Southwest Airlines,Jul
+EWR,8,9E,96,22,Endeavor Air,Aug
+EWR,8,AA,302,51,American Airlines,Aug
+EWR,8,AS,62,6,Alaska Airlines,Aug
+EWR,8,B6,544,145,JetBlue Airways,Aug
+EWR,8,DL,355,57,Delta Air Lines,Aug
+EWR,8,EV,3636,988,ExpressJet Airlines,Aug
+EWR,8,MQ,227,76,Envoy Air,Aug
+EWR,8,UA,4050,981,United Air Lines,Aug
+EWR,8,US,385,43,US Airways,Aug
+EWR,8,VX,182,22,Virgin America,Aug
+EWR,8,WN,520,159,Southwest Airlines,Aug
+EWR,9,9E,87,6,Endeavor Air,Sep
+EWR,9,AA,282,43,American Airlines,Sep
+EWR,9,AS,60,3,Alaska Airlines,Sep
+EWR,9,B6,478,72,JetBlue Airways,Sep
+EWR,9,DL,423,53,Delta Air Lines,Sep
+EWR,9,EV,3425,631,ExpressJet Airlines,Sep
+EWR,9,MQ,214,66,Envoy Air,Sep
+EWR,9,UA,3573,467,United Air Lines,Sep
+EWR,9,US,341,35,US Airways,Sep
+EWR,9,VX,161,12,Virgin America,Sep
+EWR,9,WN,506,112,Southwest Airlines,Sep
+EWR,10,9E,146,18,Endeavor Air,Oct
+EWR,10,AA,292,41,American Airlines,Oct
+EWR,10,AS,62,3,Alaska Airlines,Oct
+EWR,10,B6,501,57,JetBlue Airways,Oct
+EWR,10,DL,440,67,Delta Air Lines,Oct
+EWR,10,EV,3587,905,ExpressJet Airlines,Oct
+EWR,10,MQ,140,32,Envoy Air,Oct
+EWR,10,UA,3875,558,United Air Lines,Oct
+EWR,10,US,365,30,US Airways,Oct
+EWR,10,VX,170,13,Virgin America,Oct
+EWR,10,WN,526,118,Southwest Airlines,Oct
+EWR,11,9E,153,14,Endeavor Air,Nov
+EWR,11,AA,277,40,American Airlines,Nov
+EWR,11,AS,52,7,Alaska Airlines,Nov
+EWR,11,B6,544,65,JetBlue Airways,Nov
+EWR,11,DL,418,63,Delta Air Lines,Nov
+EWR,11,EV,3392,715,ExpressJet Airlines,Nov
+EWR,11,MQ,94,19,Envoy Air,Nov
+EWR,11,OO,4,0,SkyWest Airlines,Nov
+EWR,11,UA,3776,532,United Air Lines,Nov
+EWR,11,US,346,36,US Airways,Nov
+EWR,11,VX,161,19,Virgin America,Nov
+EWR,11,WN,490,91,Southwest Airlines,Nov
+EWR,12,9E,165,37,Endeavor Air,Dec
+EWR,12,AA,294,83,American Airlines,Dec
+EWR,12,AS,54,17,Alaska Airlines,Dec
+EWR,12,B6,637,181,JetBlue Airways,Dec
+EWR,12,DL,431,110,Delta Air Lines,Dec
+EWR,12,EV,3268,1424,ExpressJet Airlines,Dec
+EWR,12,MQ,73,28,Envoy Air,Dec
+EWR,12,UA,3934,1465,United Air Lines,Dec
+EWR,12,US,371,49,US Airways,Dec
+EWR,12,VX,175,21,Virgin America,Dec
+EWR,12,WN,520,216,Southwest Airlines,Dec
+JFK,1,9E,1419,380,Endeavor Air,Jan
+JFK,1,AA,1236,199,American Airlines,Jan
+JFK,1,B6,3327,632,JetBlue Airways,Jan
+JFK,1,DL,1522,146,Delta Air Lines,Jan
+JFK,1,EV,108,25,ExpressJet Airlines,Jan
+JFK,1,HA,31,6,Hawaiian Airlines,Jan
+JFK,1,MQ,589,114,Envoy Air,Jan
+JFK,1,UA,380,27,United Air Lines,Jan
+JFK,1,US,233,30,US Airways,Jan
+JFK,1,VX,316,21,Virgin America,Jan
+JFK,2,9E,1315,409,Endeavor Air,Feb
+JFK,2,AA,1116,256,American Airlines,Feb
+JFK,2,B6,3095,891,JetBlue Airways,Feb
+JFK,2,DL,1398,180,Delta Air Lines,Feb
+JFK,2,EV,106,34,ExpressJet Airlines,Feb
+JFK,2,HA,28,6,Hawaiian Airlines,Feb
+JFK,2,MQ,532,159,Envoy Air,Feb
+JFK,2,UA,344,55,United Air Lines,Feb
+JFK,2,US,216,38,US Airways,Feb
+JFK,2,VX,271,43,Virgin America,Feb
+JFK,3,9E,1428,408,Endeavor Air,Mar
+JFK,3,AA,1236,218,American Airlines,Mar
+JFK,3,B6,3633,896,JetBlue Airways,Mar
+JFK,3,DL,1737,219,Delta Air Lines,Mar
+JFK,3,EV,124,36,ExpressJet Airlines,Mar
+JFK,3,HA,31,4,Hawaiian Airlines,Mar
+JFK,3,MQ,589,164,Envoy Air,Mar
+JFK,3,UA,378,44,United Air Lines,Mar
+JFK,3,US,238,29,US Airways,Mar
+JFK,3,VX,303,55,Virgin America,Mar
+JFK,4,9E,1314,365,Endeavor Air,Apr
+JFK,4,AA,1136,223,American Airlines,Apr
+JFK,4,B6,3445,940,JetBlue Airways,Apr
+JFK,4,DL,1699,196,Delta Air Lines,Apr
+JFK,4,EV,120,36,ExpressJet Airlines,Apr
+JFK,4,HA,30,1,Hawaiian Airlines,Apr
+JFK,4,MQ,570,154,Envoy Air,Apr
+JFK,4,UA,370,61,United Air Lines,Apr
+JFK,4,US,238,22,US Airways,Apr
+JFK,4,VX,296,56,Virgin America,Apr
+JFK,5,9E,1239,488,Endeavor Air,May
+JFK,5,AA,1172,205,American Airlines,May
+JFK,5,B6,3563,677,JetBlue Airways,May
+JFK,5,DL,1742,338,Delta Air Lines,May
+JFK,5,EV,125,40,ExpressJet Airlines,May
+JFK,5,HA,31,1,Hawaiian Airlines,May
+JFK,5,MQ,589,175,Envoy Air,May
+JFK,5,UA,380,66,United Air Lines,May
+JFK,5,US,246,28,US Airways,May
+JFK,5,VX,310,97,Virgin America,May
+JFK,6,9E,1235,564,Endeavor Air,Jun
+JFK,6,AA,1156,257,American Airlines,Jun
+JFK,6,B6,3636,1078,JetBlue Airways,Jun
+JFK,6,DL,1827,510,Delta Air Lines,Jun
+JFK,6,EV,120,33,ExpressJet Airlines,Jun
+JFK,6,HA,30,2,Hawaiian Airlines,Jun
+JFK,6,MQ,573,197,Envoy Air,Jun
+JFK,6,UA,365,83,United Air Lines,Jun
+JFK,6,US,230,44,US Airways,Jun
+JFK,6,VX,300,85,Virgin America,Jun
+JFK,7,9E,1288,577,Endeavor Air,Jul
+JFK,7,AA,1203,273,American Airlines,Jul
+JFK,7,B6,3942,1425,JetBlue Airways,Jul
+JFK,7,DL,1929,568,Delta Air Lines,Jul
+JFK,7,EV,124,48,ExpressJet Airlines,Jul
+JFK,7,HA,31,1,Hawaiian Airlines,Jul
+JFK,7,MQ,592,208,Envoy Air,Jul
+JFK,7,UA,368,91,United Air Lines,Jul
+JFK,7,US,238,41,US Airways,Jul
+JFK,7,VX,308,103,Virgin America,Jul
+JFK,8,9E,1252,411,Endeavor Air,Aug
+JFK,8,AA,1188,170,American Airlines,Aug
+JFK,8,B6,3912,1069,JetBlue Airways,Aug
+JFK,8,DL,1936,367,Delta Air Lines,Aug
+JFK,8,EV,124,40,ExpressJet Airlines,Aug
+JFK,8,HA,31,2,Hawaiian Airlines,Aug
+JFK,8,MQ,602,157,Envoy Air,Aug
+JFK,8,UA,395,63,United Air Lines,Aug
+JFK,8,US,236,38,US Airways,Aug
+JFK,8,VX,307,41,Virgin America,Aug
+JFK,9,9E,1036,239,Endeavor Air,Sep
+JFK,9,AA,1055,167,American Airlines,Sep
+JFK,9,B6,3340,459,JetBlue Airways,Sep
+JFK,9,DL,1770,202,Delta Air Lines,Sep
+JFK,9,EV,120,25,ExpressJet Airlines,Sep
+JFK,9,HA,25,0,Hawaiian Airlines,Sep
+JFK,9,MQ,630,131,Envoy Air,Sep
+JFK,9,UA,389,51,United Air Lines,Sep
+JFK,9,US,251,32,US Airways,Sep
+JFK,9,VX,292,36,Virgin America,Sep
+JFK,10,9E,1049,244,Endeavor Air,Oct
+JFK,10,AA,1089,125,American Airlines,Oct
+JFK,10,B6,3367,338,JetBlue Airways,Oct
+JFK,10,DL,1832,206,Delta Air Lines,Oct
+JFK,10,EV,125,34,ExpressJet Airlines,Oct
+JFK,10,HA,21,0,Hawaiian Airlines,Oct
+JFK,10,MQ,651,118,Envoy Air,Oct
+JFK,10,UA,407,61,United Air Lines,Oct
+JFK,10,US,300,30,US Airways,Oct
+JFK,10,VX,302,28,Virgin America,Oct
+JFK,11,9E,1057,195,Endeavor Air,Nov
+JFK,11,AA,1061,115,American Airlines,Nov
+JFK,11,B6,3239,408,JetBlue Airways,Nov
+JFK,11,DL,1627,150,Delta Air Lines,Nov
+JFK,11,EV,115,25,ExpressJet Airlines,Nov
+JFK,11,HA,25,1,Hawaiian Airlines,Nov
+JFK,11,MQ,628,99,Envoy Air,Nov
+JFK,11,UA,378,48,United Air Lines,Nov
+JFK,11,US,290,33,US Airways,Nov
+JFK,11,VX,290,43,Virgin America,Nov
+JFK,12,9E,1019,365,Endeavor Air,Dec
+JFK,12,AA,1135,273,American Airlines,Dec
+JFK,12,B6,3577,1117,JetBlue Airways,Dec
+JFK,12,DL,1682,295,Delta Air Lines,Dec
+JFK,12,EV,97,42,ExpressJet Airlines,Dec
+JFK,12,HA,28,0,Hawaiian Airlines,Dec
+JFK,12,MQ,648,198,Envoy Air,Dec
+JFK,12,UA,380,57,United Air Lines,Dec
+JFK,12,US,279,31,US Airways,Dec
+JFK,12,VX,301,53,Virgin America,Dec
+LGA,1,9E,72,20,Endeavor Air,Jan
+LGA,1,AA,1260,204,American Airlines,Jan
+LGA,1,B6,527,124,JetBlue Airways,Jan
+LGA,1,DL,1889,223,Delta Air Lines,Jan
+LGA,1,EV,225,68,ExpressJet Airlines,Jan
+LGA,1,F9,59,6,Frontier Airlines,Jan
+LGA,1,FL,328,37,AirTran Airways,Jan
+LGA,1,MQ,1470,264,Envoy Air,Jan
+LGA,1,OO,1,1,SkyWest Airlines,Jan
+LGA,1,UA,600,109,United Air Lines,Jan
+LGA,1,US,1006,140,US Airways,Jan
+LGA,1,WN,467,73,Southwest Airlines,Jan
+LGA,1,YV,46,16,Mesa Airlines,Jan
+LGA,2,9E,69,15,Endeavor Air,Feb
+LGA,2,AA,1133,222,American Airlines,Feb
+LGA,2,B6,476,131,JetBlue Airways,Feb
+LGA,2,DL,1797,317,Delta Air Lines,Feb
+LGA,2,EV,241,84,ExpressJet Airlines,Feb
+LGA,2,F9,49,10,Frontier Airlines,Feb
+LGA,2,FL,296,58,AirTran Airways,Feb
+LGA,2,MQ,1316,288,Envoy Air,Feb
+LGA,2,UA,569,109,United Air Lines,Feb
+LGA,2,US,1008,147,US Airways,Feb
+LGA,2,WN,421,102,Southwest Airlines,Feb
+LGA,2,YV,48,12,Mesa Airlines,Feb
+LGA,3,9E,108,26,Endeavor Air,Mar
+LGA,3,AA,1256,184,American Airlines,Mar
+LGA,3,B6,527,164,JetBlue Airways,Mar
+LGA,3,DL,2133,460,Delta Air Lines,Mar
+LGA,3,EV,606,187,ExpressJet Airlines,Mar
+LGA,3,F9,57,11,Frontier Airlines,Mar
+LGA,3,FL,316,86,AirTran Airways,Mar
+LGA,3,MQ,1439,288,Envoy Air,Mar
+LGA,3,UA,680,125,United Air Lines,Mar
+LGA,3,US,1111,183,US Airways,Mar
+LGA,3,WN,466,136,Southwest Airlines,Mar
+LGA,3,YV,18,9,Mesa Airlines,Mar
+LGA,4,9E,109,27,Endeavor Air,Apr
+LGA,4,AA,1298,266,American Airlines,Apr
+LGA,4,B6,505,140,JetBlue Airways,Apr
+LGA,4,DL,2029,351,Delta Air Lines,Apr
+LGA,4,EV,571,161,ExpressJet Airlines,Apr
+LGA,4,F9,57,13,Frontier Airlines,Apr
+LGA,4,FL,311,76,AirTran Airways,Apr
+LGA,4,MQ,1421,358,Envoy Air,Apr
+LGA,4,UA,652,153,United Air Lines,Apr
+LGA,4,US,1128,201,US Airways,Apr
+LGA,4,WN,462,125,Southwest Airlines,Apr
+LGA,4,YV,38,17,Mesa Airlines,Apr
+LGA,5,9E,120,23,Endeavor Air,May
+LGA,5,AA,1334,244,American Airlines,May
+LGA,5,B6,496,91,JetBlue Airways,May
+LGA,5,DL,1963,337,Delta Air Lines,May
+LGA,5,EV,653,181,ExpressJet Airlines,May
+LGA,5,F9,58,28,Frontier Airlines,May
+LGA,5,FL,325,100,AirTran Airways,May
+LGA,5,MQ,1469,355,Envoy Air,May
+LGA,5,UA,706,159,United Air Lines,May
+LGA,5,US,1158,180,US Airways,May
+LGA,5,WN,476,131,Southwest Airlines,May
+LGA,5,YV,49,16,Mesa Airlines,May
+LGA,6,9E,114,40,Endeavor Air,Jun
+LGA,6,AA,1310,303,American Airlines,Jun
+LGA,6,B6,480,137,JetBlue Airways,Jun
+LGA,6,DL,1952,501,Delta Air Lines,Jun
+LGA,6,EV,675,279,ExpressJet Airlines,Jun
+LGA,6,F9,55,26,Frontier Airlines,Jun
+LGA,6,FL,252,113,AirTran Airways,Jun
+LGA,6,MQ,1387,472,Envoy Air,Jun
+LGA,6,UA,679,231,United Air Lines,Jun
+LGA,6,US,1116,260,US Airways,Jun
+LGA,6,WN,527,176,Southwest Airlines,Jun
+LGA,6,YV,49,28,Mesa Airlines,Jun
+LGA,7,9E,112,39,Endeavor Air,Jul
+LGA,7,AA,1376,280,American Airlines,Jul
+LGA,7,B6,496,160,JetBlue Airways,Jul
+LGA,7,DL,1982,559,Delta Air Lines,Jul
+LGA,7,EV,770,347,ExpressJet Airlines,Jul
+LGA,7,F9,58,32,Frontier Airlines,Jul
+LGA,7,FL,263,102,AirTran Airways,Jul
+LGA,7,MQ,1441,495,Envoy Air,Jul
+LGA,7,UA,652,184,United Air Lines,Jul
+LGA,7,US,1146,271,US Airways,Jul
+LGA,7,WN,550,157,Southwest Airlines,Jul
+LGA,7,YV,81,32,Mesa Airlines,Jul
+LGA,8,9E,108,25,Endeavor Air,Aug
+LGA,8,AA,1366,202,American Airlines,Aug
+LGA,8,B6,496,120,JetBlue Airways,Aug
+LGA,8,DL,2027,353,Delta Air Lines,Aug
+LGA,8,EV,803,314,ExpressJet Airlines,Aug
+LGA,8,F9,55,20,Frontier Airlines,Aug
+LGA,8,FL,263,92,AirTran Airways,Aug
+LGA,8,MQ,1434,331,Envoy Air,Aug
+LGA,8,OO,4,3,SkyWest Airlines,Aug
+LGA,8,UA,679,131,United Air Lines,Aug
+LGA,8,US,1158,176,US Airways,Aug
+LGA,8,WN,527,165,Southwest Airlines,Aug
+LGA,8,YV,65,18,Mesa Airlines,Aug
+LGA,9,9E,417,77,Endeavor Air,Sep
+LGA,9,AA,1277,159,American Airlines,Sep
+LGA,9,B6,473,76,JetBlue Airways,Sep
+LGA,9,DL,1690,147,Delta Air Lines,Sep
+LGA,9,EV,1180,285,ExpressJet Airlines,Sep
+LGA,9,F9,58,12,Frontier Airlines,Sep
+LGA,9,FL,255,46,AirTran Airways,Sep
+LGA,9,MQ,1362,241,Envoy Air,Sep
+LGA,9,OO,20,4,SkyWest Airlines,Sep
+LGA,9,UA,732,97,United Air Lines,Sep
+LGA,9,US,1106,136,US Airways,Sep
+LGA,9,WN,504,98,Southwest Airlines,Sep
+LGA,9,YV,42,11,Mesa Airlines,Sep
+LGA,10,9E,478,94,Endeavor Air,Oct
+LGA,10,AA,1334,133,American Airlines,Oct
+LGA,10,B6,493,73,JetBlue Airways,Oct
+LGA,10,DL,1821,173,Delta Air Lines,Oct
+LGA,10,EV,1196,336,ExpressJet Airlines,Oct
+LGA,10,F9,57,12,Frontier Airlines,Oct
+LGA,10,FL,236,61,AirTran Airways,Oct
+LGA,10,MQ,1437,233,Envoy Air,Oct
+LGA,10,UA,778,111,United Air Lines,Oct
+LGA,10,US,1181,118,US Airways,Oct
+LGA,10,WN,565,128,Southwest Airlines,Oct
+LGA,10,YV,66,22,Mesa Airlines,Oct
+LGA,11,9E,385,82,Endeavor Air,Nov
+LGA,11,AA,1239,123,American Airlines,Nov
+LGA,11,B6,506,76,JetBlue Airways,Nov
+LGA,11,DL,1804,169,Delta Air Lines,Nov
+LGA,11,EV,964,288,ExpressJet Airlines,Nov
+LGA,11,F9,61,14,Frontier Airlines,Nov
+LGA,11,FL,202,66,AirTran Airways,Nov
+LGA,11,MQ,1334,219,Envoy Air,Nov
+LGA,11,OO,1,0,SkyWest Airlines,Nov
+LGA,11,UA,700,120,United Air Lines,Nov
+LGA,11,US,1063,134,US Airways,Nov
+LGA,11,WN,543,132,Southwest Airlines,Nov
+LGA,11,YV,49,13,Mesa Airlines,Nov
+LGA,12,9E,449,166,Endeavor Air,Dec
+LGA,12,AA,1276,272,American Airlines,Dec
+LGA,12,B6,527,161,JetBlue Airways,Dec
+LGA,12,DL,1980,384,Delta Air Lines,Dec
+LGA,12,EV,942,371,ExpressJet Airlines,Dec
+LGA,12,F9,61,11,Frontier Airlines,Dec
+LGA,12,FL,213,86,AirTran Airways,Dec
+LGA,12,MQ,1418,403,Envoy Air,Dec
+LGA,12,UA,617,160,United Air Lines,Dec
+LGA,12,US,955,184,US Airways,Dec
+LGA,12,WN,579,254,Southwest Airlines,Dec
+LGA,12,YV,50,18,Mesa Airlines,Dec

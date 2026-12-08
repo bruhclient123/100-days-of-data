@@ -9,10 +9,11 @@ Each day explores a different dataset and practices a different chart technique:
 ## Progress
 
 <!-- PROGRESS:START -->
-**5 / 100 days complete**
+**6 / 100 days complete**
 
 | Day | Date | Project | Chart type | Live |
 |---|---|---|---|---|
+| 006 | 2026-12-08 | [Leaving NYC: When Is the Worst Time to Fly Out?](days/day-006) | Month × hour heatmap + linked airline ranking | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-006/chart.html) |
 | 005 | 2026-12-07 | [NBA Dynasties: Who Was the Best Team, Week by Week?](days/day-005) | Animated Elo bar chart race + No. 1 timeline + linked history (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-005/chart.html) |
 | 004 | 2026-12-06 | [Who Greened Their Grid? Renewable Electricity, 2000–2024](days/day-004) | World choropleth + linked movers bar + trend lines | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-004/chart.html) |
 | 003 | 2026-12-05 | [Arsenal's Title Races: Where Did Each One Slip Away?](days/day-003) | Animated points race + linked gap chart (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-003/chart.html) |

@@ -2,3 +2,4 @@ altair>=5.5
 pandas
 vega_datasets
 vl-convert-python
+nycflights13
