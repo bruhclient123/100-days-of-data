@@ -1,5 +1,29 @@
 [
   {
+    "day": 7,
+    "date": "2026-12-09",
+    "title": "The Invincibles' Shot Map: Where Did Arsenal's Goals Come From?",
+    "summary": "Every shot from Arsenal's unbeaten 2003\u201304 league season, drawn on the pitch match by match. Arsenal turned 60.9 expected goals into 69 goals from shots, Thierry Henry scored 30 from 23.9 xG, and opponents managed 0.81 xG per game against them.",
+    "dataset": "StatsBomb open event data: all 38 Arsenal Premier League matches of 2003\u201304 (statsbomb/open-data)",
+    "chart_type": "Animated pitch shot map + linked xG scatter + match strip (D3 + Plot)",
+    "skills": [
+      "JavaScript",
+      "D3",
+      "Observable Plot",
+      "shot map",
+      "expected goals (xG)",
+      "transitions",
+      "d3.zoom fly-to",
+      "play/scrub controls",
+      "linked views",
+      "Plot.pointerX"
+    ],
+    "slug": "day-007",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-007/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-007/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-007"
+  },
+  {
     "day": 6,
     "date": "2026-12-08",
     "title": "Leaving NYC: When Is the Worst Time to Fly Out?",

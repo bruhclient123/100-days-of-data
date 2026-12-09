@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 007 · The Invincibles' Shot Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --ars:#EF0107; --opp:#fbbf24; --cyan:#22d3ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; line-height:1.5; }
+  .intro { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 16px; max-width:860px; }
+  .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:10px; }
+  button, select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; font:600 13px Inter, sans-serif; cursor:pointer; }
+  button:hover, select:hover { border-color:var(--muted); }
+  #play { min-width:92px; }
+  .seg { display:flex; border:1px solid var(--grid); border-radius:8px; overflow:hidden; }
+  .seg label { font-size:13px; padding:6px 10px; cursor:pointer; color:var(--muted); }
+  .seg input { display:none; }
+  .seg input:checked + span { color:var(--text); }
+  .seg label:has(input:checked) { background:var(--panel); color:var(--text); }
+  label.ctl { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .scrub { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); flex:1; min-width:260px; }
+  .scrub input { flex:1; accent-color:var(--ars); }
+  .scrub { flex-wrap:wrap; }
+  .scrub output { color:var(--text); font-variant-numeric:tabular-nums; min-width:210px; }
+  @media (max-width:600px) { .scrub { min-width:0; width:100%; } .scrub output { min-width:0; width:100%; } }
+  .grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:820px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--bg); border:1px solid var(--grid); border-radius:12px; padding:10px; }
+  .card h3 { margin:2px 4px 8px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h3 small { color:var(--muted); font-weight:400; }
+  .col { display:flex; flex-direction:column; gap:16px; }
+  svg { display:block; width:100%; height:auto; }
+  #pitch { cursor:grab; touch-action:none; }
+  .line { fill:none; stroke:#334155; stroke-width:1.2; }
+  .turf { fill:#0e1522; }
+  .shot { cursor:pointer; }
+  .traj { fill:none; stroke-width:1.2; pointer-events:none; }
+  .axis text { fill:var(--muted); font-size:11px; font-family:Inter, sans-serif; }
+  .axis path, .axis line { stroke:var(--grid); }
+  .lab { font-size:11px; fill:var(--text); font-weight:600; pointer-events:none; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--muted); margin:8px 4px 2px; align-items:center; }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .stat { background:var(--panel); border-radius:10px; padding:8px 10px; }
+  .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .stat .v { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .stat .v small { font-size:12px; font-weight:500; color:var(--muted); }
+  .note { font-size:12px; color:var(--muted); margin:8px 4px 0; line-height:1.5; }
+  #strip { margin-top:16px; }
+  #strip svg { cursor:pointer; }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:260px; }
+  #tip .t { font-weight:700; }
+  #tip .m { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.5; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>The Invincibles' Shot Map: Where Did Arsenal's Goals Come From?</h1>
+  <p class="sub">Press <b>Play</b> to replay the 2003–04 season match by match, or drag the slider. Hover a shot for details, pick a player, zoom into the box, or switch to the shots Arsenal <i>faced</i>. Click a player in the scatter or a match in the strip to jump there.</p>
+  <p class="intro">Arsenal went the whole 2003–04 Premier League season <b>unbeaten</b>. This page draws every shot from all 38 games on one half of the pitch, attacking upward. Each circle's size is its <b>expected goals (xG)</b>: StatsBomb's estimate of how often an average player scores that chance (a penalty is about 0.76, a speculative 30-yarder about 0.02). <b style="color:var(--ars)">Red</b> circles are Arsenal goals. If a player's dot sits above the dashed line in the scatter, he scored more than his chances were worth.</p>
+
+  <div class="controls">
+    <div class="seg" id="side">
+      <label><input type="radio" name="side" value="0" checked><span>Arsenal shooting</span></label>
+      <label><input type="radio" name="side" value="1"><span>Opponents shooting</span></label>
+    </div>
+    <label class="ctl"><span id="grpLabel">Player</span> <select id="grp"></select></label>
+    <div class="seg" id="show">
+      <label><input type="radio" name="show" value="all" checked><span>All shots</span></label>
+      <label><input type="radio" name="show" value="on"><span>On target</span></label>
+      <label><input type="radio" name="show" value="goal"><span>Goals</span></label>
+    </div>
+    <div class="seg">
+      <label id="zHalf"><input type="radio" name="zoom" value="half" checked><span>Whole half</span></label>
+      <label id="zBox"><input type="radio" name="zoom" value="box"><span>Penalty box</span></label>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="play">❚❚ Pause</button>
+    <div class="scrub">Through match <input id="slider" type="range" min="1" max="38" step="1" value="1"><output id="out"></output></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span id="pitchTitle">Every Arsenal shot</span><small>scroll or pinch to zoom, drag to pan</small></h3>
+      <svg id="pitch"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3><span id="statTitle">Season so far</span><small id="statSub"></small></h3>
+        <div class="stats" id="stats"></div>
+        <p class="note" id="statNote"></p>
+      </div>
+      <div class="card">
+        <h3><span id="scTitle">Goals vs expected goals, by player</span><small>click a dot to filter</small></h3>
+        <svg id="scatter"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="strip">
+    <h3><span>Match by match: xG created (up) and conceded (down)</span><small>dots are actual goals · hover for the score, click to jump</small></h3>
+    <div id="stripPlot"></div>
+  </div>
+  <p class="foot">Data: <a href="https://github.com/statsbomb/open-data">StatsBomb open data</a>, Premier League 2003–04 (all 38 Arsenal matches). Goals from shots only; own goals aren't shots, so they appear in the score but not on the pitch. Built with D3 and Observable Plot · Day 007 of <a href="https://github.com/bruhclient123/100-days-of-data">100 Days of Data</a>.</p>
+</div>
+<div id="tip"></div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const RAW = JSON.parse(document.getElementById("data").textContent);
+const M = RAW.matches, P = RAW.players, OUT = RAW.outcomes, BODY = RAW.bodies, TYPE = RAW.types;
+const ON = new Set(["Goal", "Saved", "Saved to Post"]);
+const S = RAW.shots.map((r, id) => ({
+  id, m: r[0], side: r[1], player: P[r[2]], min: r[3], x: r[4], y: r[5], ex: r[6], ey: r[7], xg: r[8],
+  outcome: OUT[r[9]], body: BODY[r[10]], type: TYPE[r[11]],
+}));
+S.forEach(s => { s.goal = s.outcome === "Goal"; s.on = ON.has(s.outcome); s.opp = M[s.m].opp;
+  s.group = s.side === 0 ? s.player : M[s.m].opp; });
+const OWN = RAW.own;
+
+const state = { cur: 0, side: 0, grp: "", show: "all", playing: true, hover: null };
+const fmt = d3.format(".1f"), fmt2 = d3.format(".2f"), fmtS = d3.format("+.1f");
+const tip = d3.select("#tip");
+function showTip(ev, html) { tip.html(html).style("opacity", 1);
+  const w = 270, x = ev.clientX + 14 + w > innerWidth ? ev.clientX - w - 8 : ev.clientX + 14;
+  tip.style("left", x + "px").style("top", (ev.clientY + 12) + "px"); }
+function hideTip() { tip.style("opacity", 0); }
+const mLabel = m => `${m.home ? "vs" : "at"} ${m.opp} · ${m.gf}–${m.ga}`;
+const dateFmt = d => d3.timeFormat("%b %-d, %Y")(d3.timeParse("%Y-%m-%d")(d));
+
+// ---------- colors ----------
+function colorOf(s) {
+  if (s.goal) return s.side === 0 ? "#EF0107" : "#fbbf24";
+  if (s.on) return "#22d3ee";
+  if (s.outcome === "Blocked") return "#64748b";
+  return "#94a3b8";
+}
+function drawLegend() {
+  const g = state.side === 0 ? "#EF0107" : "#fbbf24";
+  const items = [[g, state.side === 0 ? "Arsenal goal" : "Goal vs Arsenal", true], ["#22d3ee", "Saved"],
+                 ["#94a3b8", "Off target / post"], ["#64748b", "Blocked"]];
+  d3.select("#legend").html(items.map(([c, t, f]) =>
+    `<span><i style="background:${f ? c : "transparent"};border:1.5px solid ${c}"></i>${t}</span>`).join("") +
+    `<span style="margin-left:auto">size = xG &nbsp;<svg width="58" height="24" viewBox="0 0 58 24" style="display:inline;width:58px;height:24px;vertical-align:-7px">${
+      [0.05, 0.3, 0.76].map((v, i) => `<circle cx="${[5, 19, 43][i]}" cy="12" r="${rScale(v)}" fill="none" stroke="#94a3b8"/>`).join("")}</svg> 0.05 · 0.3 · 0.76</span>`);
+}
+
+// ---------- pitch (StatsBomb coords: x 0–120 toward goal, y 0–80) ----------
+const PW = 560, PAD = 16, K = (PW - 2 * PAD) / 80, XMIN = 57;
+const PH = PAD * 2 + (120 - XMIN) * K;
+const px = y => PAD + y * K, py = x => PAD + (120 - x) * K;
+const rScale = d3.scaleSqrt().domain([0, 0.8]).range([1.8, 11]);
+const pitch = d3.select("#pitch").attr("viewBox", `0 0 ${PW} ${PH}`);
+pitch.append("defs").append("clipPath").attr("id", "clip").append("rect").attr("width", PW).attr("height", PH).attr("rx", 10);
+const root = pitch.append("g").attr("clip-path", "url(#clip)");
+root.append("rect").attr("width", PW).attr("height", PH).attr("fill", "#0b0f17");
+const zl = root.append("g");
+(function drawPitch() {
+  const L = zl.append("g");
+  L.append("rect").attr("class", "turf").attr("x", px(0)).attr("y", py(120)).attr("width", 80 * K).attr("height", (120 - XMIN) * K + PAD);
+  for (let i = 0; i < 8; i++) if (i % 2) L.append("rect").attr("x", px(0)).attr("width", 80 * K)
+    .attr("y", py(120 - i * 8)).attr("height", 8 * K).attr("fill", "#101828");
+  const ln = L.append("g").attr("class", "line");
+  const rect = (x0, x1, y0, y1) => ln.append("rect").attr("class", "line").attr("x", px(y0)).attr("y", py(x1)).attr("width", (y1 - y0) * K).attr("height", (x1 - x0) * K);
+  ln.append("path").attr("class", "line").attr("d", `M${px(0)},${py(XMIN - 5)}V${py(120)}H${px(80)}V${py(XMIN - 5)}`);
+  ln.append("line").attr("class", "line").attr("x1", px(0)).attr("x2", px(80)).attr("y1", py(60)).attr("y2", py(60));
+  ln.append("circle").attr("class", "line").attr("cx", px(40)).attr("cy", py(60)).attr("r", 10 * K);
+  rect(102, 120, 18, 62); rect(114, 120, 30, 50);
+  ln.append("circle").attr("cx", px(40)).attr("cy", py(108)).attr("r", 1.8).attr("fill", "#334155");
+  const a = Math.acos(6 / 10); // D: arc of radius 10 around the spot, outside x = 102
+  ln.append("path").attr("class", "line").attr("d", d3.arc()({ innerRadius: 10 * K, outerRadius: 10 * K,
+    startAngle: Math.PI - a, endAngle: Math.PI + a })).attr("transform", `translate(${px(40)},${py(108)})`);
+  ln.append("rect").attr("x", px(36)).attr("y", py(120) - 5).attr("width", 8 * K).attr("height", 5).attr("fill", "#e5e7eb").attr("opacity", .75);
+})();
+const trajG = zl.append("g"), shotG = zl.append("g");
+let kNow = 1;
+const zoom = d3.zoom().scaleExtent([1, 5]).translateExtent([[0, 0], [PW, PH]]).extent([[0, 0], [PW, PH]])
+  .on("zoom", ev => { zl.attr("transform", ev.transform); kNow = ev.transform.k;
+    shotG.selectAll("circle").attr("r", d => rScale(d.xg) / Math.sqrt(kNow)).attr("stroke-width", 1.4 / kNow);
+    trajG.selectAll("line").attr("stroke-width", 1.1 / kNow);
+    const box = kNow > 1.5; d3.select("#zBox input").property("checked", box); d3.select("#zHalf input").property("checked", !box); });
+pitch.call(zoom).on("dblclick.zoom", null);
+function flyTo(which, dur = 1200) {
+  let t = d3.zoomIdentity;
+  if (which === "box") { const x0 = px(12), x1 = px(68), y0 = py(120) - 8, y1 = py(97);
+    const k = Math.min(PW / (x1 - x0), PH / (y1 - y0));
+    t = d3.zoomIdentity.translate(PW / 2, PH / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2); }
+  pitch.transition().duration(dur).ease(d3.easeCubicInOut).call(zoom.transform, t);
+}
+
+function visible() {
+  return S.filter(s => s.side === state.side && s.m <= state.cur && (!state.grp || s.group === state.grp) &&
+    (state.show === "all" || (state.show === "on" ? s.on : s.goal)));
+}
+function shotTip(ev, s) {
+  const m = M[s.m];
+  showTip(ev, `<div class="t">${s.player}${s.side ? ` <span class="m">(${s.opp})</span>` : ""}</div>
+    <div class="m">MW ${s.m + 1} · ${dateFmt(m.date)} · ${mLabel(m)}</div>
+    <div>${s.min}' · <b style="color:${colorOf(s)}">${s.outcome === "Off T" ? "Off target" : s.outcome}</b></div>
+    <div>xG <b>${fmt2(s.xg)}</b> · ${s.body} · ${s.type}</div>`);
+}
+
+function drawShots(animate) {
+  const data = visible().sort((a, b) => b.xg - a.xg); // big circles underneath
+  const isNew = s => animate && s.m === state.cur;
+  const lines = trajG.selectAll("line").data(data.filter(s => s.goal || isNew(s)), d => d.id);
+  lines.exit().transition().duration(300).attr("opacity", 0).remove();
+  const le = lines.enter().append("line")
+    .attr("x1", d => px(d.y)).attr("y1", d => py(d.x)).attr("x2", d => px(d.y)).attr("y2", d => py(d.x))
+    .attr("stroke", colorOf).attr("stroke-width", 1.1 / kNow).attr("opacity", .9);
+  le.filter(isNew).transition().duration(520).ease(d3.easeCubicOut)
+    .attr("x2", d => px(Math.max(0, Math.min(80, d.ey)))).attr("y2", d => py(Math.min(120, d.ex)))
+    .transition().duration(900).attr("opacity", d => d.goal ? .35 : 0).filter(d => !d.goal).remove();
+  le.filter(d => !isNew(d)).attr("x2", d => px(Math.max(0, Math.min(80, d.ey)))).attr("y2", d => py(Math.min(120, d.ex))).attr("opacity", .35);
+
+  const c = shotG.selectAll("circle").data(data, d => d.id);
+  c.exit().transition().duration(300).attr("r", 0).remove();
+  const ce = c.enter().append("circle").attr("class", "shot")
+    .attr("cx", d => px(d.y)).attr("cy", d => py(d.x)).attr("r", 0)
+    .attr("stroke-width", 1.4 / kNow)
+    .on("mousemove", (ev, d) => { shotTip(ev, d); highlight(d.group); })
+    .on("mouseleave", () => { hideTip(); highlight(null); });
+  ce.merge(c).attr("fill", d => d.goal ? colorOf(d) : colorOf(d) + "22").attr("stroke", d => d.goal ? "#fff" : colorOf(d));
+  ce.transition().delay(d => isNew(d) ? 380 : 0).duration(d => isNew(d) ? 450 : 300).ease(d3.easeBackOut.overshoot(2.2))
+    .attr("r", d => rScale(d.xg) / Math.sqrt(kNow));
+  shotG.selectAll("circle").sort((a, b) => b.xg - a.xg);
+  applyHighlight();
+}
+function highlight(g) { state.hover = g; applyHighlight(); }
+function applyHighlight() {
+  const g = state.hover;
+  shotG.selectAll("circle").attr("opacity", d => !g || d.group === g ? 1 : 0.12);
+  scG.selectAll("g.pt").attr("opacity", d => !g || d.g === g ? 1 : 0.2);
+}
+
+// ---------- scatter: goals vs xG by player (Arsenal) or opposing team ----------
+const SW = 340, SH = 270, sm = { t: 12, r: 14, b: 36, l: 38 };
+const sc = d3.select("#scatter").attr("viewBox", `0 0 ${SW} ${SH}`);
+const sx = d3.scaleLinear().range([sm.l, SW - sm.r]), sy = d3.scaleLinear().range([SH - sm.b, sm.t]);
+const gxA = sc.append("g").attr("class", "axis").attr("transform", `translate(0,${SH - sm.b})`);
+const gyA = sc.append("g").attr("class", "axis").attr("transform", `translate(${sm.l},0)`);
+const diag = sc.append("line").attr("stroke", "#475569").attr("stroke-dasharray", "4 4");
+const diagLab = sc.append("text").attr("class", "axis").attr("fill", "#64748b").attr("font-size", 10);
+sc.append("text").attr("class", "axis").attr("x", SW - sm.r).attr("y", SH - 4).attr("text-anchor", "end").attr("fill", "#94a3b8").attr("font-size", 11).text("Expected goals (xG) →");
+sc.append("text").attr("class", "axis").attr("x", 4).attr("y", sm.t - 2).attr("fill", "#94a3b8").attr("font-size", 11).attr("dy", "0.7em").attr("transform", `rotate(0)`).text("");
+const yLab = sc.append("text").attr("fill", "#94a3b8").attr("font-size", 11).attr("transform", `translate(11,${SH / 2}) rotate(-90)`).attr("text-anchor", "middle").text("Goals →");
+const scG = sc.append("g");
+function groupStats(upto) {
+  const rows = d3.rollups(S.filter(s => s.side === state.side && s.m <= upto), v => ({
+    shots: v.length, goals: v.filter(s => s.goal).length, xg: d3.sum(v, s => s.xg) }), s => s.group);
+  return rows.map(([g, v]) => ({ g, ...v }));
+}
+function drawScatter() {
+  const final = groupStats(37);
+  const mx = Math.max(1, d3.max(final, d => Math.max(d.xg, d.goals))) * 1.06;
+  sx.domain([0, mx]).nice(); sy.domain([0, mx]).nice();
+  const top = sx.domain()[1];
+  gxA.call(d3.axisBottom(sx).ticks(5).tickSizeOuter(0)); gyA.call(d3.axisLeft(sy).ticks(5).tickSizeOuter(0));
+  diag.attr("x1", sx(0)).attr("y1", sy(0)).attr("x2", sx(top)).attr("y2", sy(top));
+  diagLab.attr("x", sx(top * 0.98)).attr("y", sy(top * 0.98) + 14).attr("text-anchor", "end").text("goals = xG");
+  d3.select("#scTitle").text(state.side === 0 ? "Goals vs expected goals, by player" : "Goals vs xG Arsenal conceded, by opponent");
+  const rows = groupStats(state.cur).sort((a, b) => a.goals - b.goals);
+  // greedy label placement: biggest scorers first, skip a label that would collide with one already placed
+  const labelSet = new Set(), placed = [];
+  const order = rows.slice().sort((a, b) => (b.g === state.grp) - (a.g === state.grp) || b.goals - a.goals || b.xg - a.xg);
+  for (const d of order.slice(0, 8)) {
+    const x = sx(d.xg), y = sy(d.goals);
+    if (d.g !== state.grp && (d.goals === 0 || placed.some(q => Math.abs(q[1] - y) < 13 && Math.abs(q[0] - x) < 70))) continue;
+    labelSet.add(d.g); placed.push([x, y]);
+  }
+  const pts = scG.selectAll("g.pt").data(rows, d => d.g);
+  pts.exit().remove();
+  const pe = pts.enter().append("g").attr("class", "pt").style("cursor", "pointer")
+    .attr("transform", `translate(${sx(0)},${sy(0)})`)
+    .on("click", (ev, d) => setGroup(state.grp === d.g ? "" : d.g))
+    .on("mousemove", (ev, d) => { highlight(d.g); showTip(ev, `<div class="t">${d.g}</div><div class="m">through MW ${state.cur + 1}</div>
+      <div>${d.goals} goals from ${d.shots} shots</div><div>xG ${fmt(d.xg)} · ${d.goals - d.xg >= 0 ? "+" : ""}${fmt(d.goals - d.xg)} vs expected</div>`); })
+    .on("mouseleave", () => { hideTip(); highlight(null); });
+  pe.append("circle"); pe.append("text").attr("class", "lab").attr("dy", "0.35em");
+  const all = pe.merge(pts);
+  all.transition().duration(450).ease(d3.easeCubicOut).attr("transform", d => `translate(${sx(d.xg)},${sy(d.goals)})`);
+  const gcol = state.side === 0 ? "#EF0107" : "#fbbf24";
+  all.select("circle").attr("r", d => 3 + Math.sqrt(d.shots) * 0.55)
+    .attr("fill", d => d.g === state.grp ? gcol : gcol + "66").attr("stroke", d => d.g === state.grp ? "#fff" : gcol).attr("stroke-width", 1.2);
+  all.select("text").text(d => labelSet.has(d.g) ? shortName(d.g) : "")
+    .attr("x", d => sx(d.xg) > SW * 0.7 ? -8 : 8).attr("text-anchor", d => sx(d.xg) > SW * 0.7 ? "end" : "start");
+  applyHighlight();
+}
+const shortName = n => state.side === 1 ? n : (n.split(" ").length > 1 ? n.split(" ").slice(-1)[0] : n);
+
+// ---------- stats ----------
+function drawStats() {
+  const vis = S.filter(s => s.side === state.side && s.m <= state.cur && (!state.grp || s.group === state.grp));
+  const goals = vis.filter(s => s.goal).length, xg = d3.sum(vis, s => s.xg), diff = goals - xg;
+  const played = M.slice(0, state.cur + 1);
+  const W = played.filter(m => m.gf > m.ga).length, D = played.filter(m => m.gf === m.ga).length, L = played.length - W - D;
+  const box = vis.filter(s => s.goal && s.x >= 102 && s.y >= 18 && s.y <= 62).length;
+  const who = state.grp || (state.side === 0 ? "Arsenal" : "Opponents");
+  d3.select("#statTitle").text(who);
+  d3.select("#statSub").text(`MW 1–${state.cur + 1} · record ${W}W ${D}D ${L}L`);
+  const card = (k, v, s = "") => `<div class="stat"><div class="k">${k}</div><div class="v">${v}${s ? ` <small>${s}</small>` : ""}</div></div>`;
+  d3.select("#stats").html(
+    card("Shots", vis.length) + card("Goals", goals, "from shots") + card("xG", fmt(xg)) +
+    card("Goals − xG", `<span style="color:${diff >= 0 ? "#34d399" : "#fb7185"}">${fmtS(diff)}</span>`) +
+    card("Conversion", vis.length ? d3.format(".0%")(goals / vis.length) : "–") +
+    card("In the box", goals ? d3.format(".0%")(box / goals) : "–", "of goals"));
+  const own = OWN.filter(o => o.m <= state.cur && o.side === state.side).length;
+  d3.select("#statNote").html(state.grp ? `Showing only <b style="color:var(--text)">${state.grp}</b>. Click the dot again or choose “All” to clear.` :
+    `Scoreline total: <b style="color:var(--text)">${d3.sum(played, m => state.side === 0 ? m.gf : m.ga)}</b> goals ${state.side === 0 ? "scored" : "conceded"}, including ${own} own goal${own === 1 ? "" : "s"}.`);
+}
+
+// ---------- match strip (Observable Plot) ----------
+function drawStrip() {
+  const f = s => !state.grp || s.group === state.grp;
+  const rows = M.map(m => {
+    const a = S.filter(s => s.m === m.i && s.side === 0 && (state.side === 1 || f(s)));
+    const o = S.filter(s => s.m === m.i && s.side === 1 && (state.side === 0 || f(s)));
+    return { ...m, mw: m.i + 1, xgF: d3.sum(a, s => s.xg), xgA: -d3.sum(o, s => s.xg),
+      gF: a.filter(s => s.goal).length, gA: -o.filter(s => s.goal).length, past: m.i <= state.cur };
+  });
+  const el = Plot.plot({
+    width: 1060, height: 210, marginLeft: 40, marginBottom: 30, marginTop: 10,
+    style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter, sans-serif", fontSize: "11px" },
+    x: { type: "band", label: "Matchweek", tickFormat: d => (d % 2 ? d : ""), padding: 0.18 },
+    y: { label: "xG / goals", grid: true, tickFormat: d => Math.abs(d) },
+    marks: [
+      Plot.ruleY([0], { stroke: "#334155" }),
+      Plot.barY(rows, { x: "mw", y: "xgF", fill: "#EF0107", fillOpacity: d => d.past ? 0.85 : 0.18, rx: 2 }),
+      Plot.barY(rows, { x: "mw", y: "xgA", fill: "#64748b", fillOpacity: d => d.past ? 0.9 : 0.18, rx: 2 }),
+      Plot.dot(rows.filter(d => d.gF > 0), { x: "mw", y: "gF", r: 3.2, fill: "#fff", fillOpacity: d => d.past ? 1 : 0.25, stroke: "#0b0f17" }),
+      Plot.dot(rows.filter(d => d.gA < 0), { x: "mw", y: "gA", r: 3.2, fill: "#fbbf24", fillOpacity: d => d.past ? 1 : 0.25, stroke: "#0b0f17" }),
+      Plot.barY([rows[state.cur]], { x: "mw", y1: d3.min(rows, d => Math.min(d.xgA, d.gA)) - 0.2, y2: d3.max(rows, d => Math.max(d.xgF, d.gF)) + 0.2,
+        fill: "none", stroke: "#e5e7eb", strokeWidth: 1.2, rx: 3 }),
+      Plot.tip(rows, Plot.pointerX({ x: "mw", y: "xgF", fill: "#111827", stroke: "#334155",
+        title: d => `MW ${d.mw} · ${dateFmt(d.date)}\n${mLabel(d)}\nxG ${fmt(d.xgF)} – ${fmt(-d.xgA)}\nGoals from shots ${d.gF} – ${-d.gA}` })),
+    ],
+  });
+  el.addEventListener("click", () => { if (el.value) { stop(); setCur(el.value.i, true); } });
+  d3.select("#stripPlot").selectAll("*").remove();
+  d3.select("#stripPlot").node().append(el);
+}
+
+// ---------- controls ----------
+function fillGroups() {
+  const rows = groupStats(37).sort((a, b) => b.shots - a.shots);
+  d3.select("#grpLabel").text(state.side === 0 ? "Player" : "Opponent");
+  const sel = d3.select("#grp"); sel.selectAll("option").remove();
+  sel.append("option").attr("value", "").text(state.side === 0 ? "All players" : "All opponents");
+  rows.forEach(r => sel.append("option").attr("value", r.g).text(`${r.g} (${r.shots})`));
+  sel.property("value", state.grp);
+}
+function setGroup(g) { state.grp = g; d3.select("#grp").property("value", g); render(false); }
+d3.select("#grp").on("change", function () { setGroup(this.value); });
+d3.selectAll("#side input").on("change", function () { state.side = +this.value; state.grp = ""; fillGroups(); drawLegend(); render(false); });
+d3.selectAll("#show input").on("change", function () { state.show = this.value; render(false); });
+d3.selectAll("input[name=zoom]").on("change", function () { flyTo(this.value); });
+d3.select("#slider").on("input", function () { stop(); setCur(+this.value - 1, true); });
+
+function render(animate) {
+  const m = M[state.cur];
+  d3.select("#slider").property("value", state.cur + 1);
+  d3.select("#out").text(`${state.cur + 1} of 38 · ${mLabel(m)}`);
+  d3.select("#pitchTitle").text((state.side === 0 ? "Every Arsenal shot" : "Every shot Arsenal faced") + (state.grp ? ` · ${state.grp}` : ""));
+  drawShots(animate); drawScatter(); drawStats(); drawStrip();
+}
+function setCur(i, animate) { state.cur = Math.max(0, Math.min(37, i)); render(animate); }
+
+let timer = null;
+function play() {
+  if (state.cur >= 37) setCur(0, false);
+  state.playing = true; d3.select("#play").text("❚❚ Pause");
+  clearInterval(timer);
+  timer = setInterval(() => { if (state.cur >= 37) { stop(); return; } setCur(state.cur + 1, true); }, 1100);
+}
+function stop() { state.playing = false; clearInterval(timer); d3.select("#play").text("▶ Play"); }
+d3.select("#play").on("click", () => state.playing ? stop() : play());
+
+fillGroups(); drawLegend(); setCur(0, true); play();
+
+window.__finalFrame = () => { stop(); pitch.interrupt(); pitch.call(zoom.transform, d3.zoomIdentity); setCur(37, false); };
+window.__ready = true;
+</script>
+</body>
+</html>

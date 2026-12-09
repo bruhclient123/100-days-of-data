@@ -9,10 +9,11 @@ Each day explores a different dataset and practices a different chart technique:
 ## Progress
 
 <!-- PROGRESS:START -->
-**6 / 100 days complete**
+**7 / 100 days complete**
 
 | Day | Date | Project | Chart type | Live |
 |---|---|---|---|---|
+| 007 | 2026-12-09 | [The Invincibles' Shot Map: Where Did Arsenal's Goals Come From?](days/day-007) | Animated pitch shot map + linked xG scatter + match strip (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-007/chart.html) |
 | 006 | 2026-12-08 | [Leaving NYC: When Is the Worst Time to Fly Out?](days/day-006) | Month × hour heatmap + linked airline ranking | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-006/chart.html) |
 | 005 | 2026-12-07 | [NBA Dynasties: Who Was the Best Team, Week by Week?](days/day-005) | Animated Elo bar chart race + No. 1 timeline + linked history (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-005/chart.html) |
 | 004 | 2026-12-06 | [Who Greened Their Grid? Renewable Electricity, 2000–2024](days/day-004) | World choropleth + linked movers bar + trend lines | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-004/chart.html) |
