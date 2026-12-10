@@ -1,0 +1,17 @@
+{
+  "day": 8,
+  "date": "2026-12-10",
+  "title": "Richer and Cleaner? Who Cut CO2 While Their Economy Grew",
+  "summary": "71 countries' paths through GDP per person and CO2 per person, 1990\u20132022. Of the 67 that got richer, 22 also cut CO2 per person, led by the UK (\u221257%) and Romania (GDP +372%, CO2 \u221254%). Counting the CO2 in imports shrinks the UK's cut to \u221237% and turns Mexico and Tajikistan into increases.",
+  "dataset": "Our World in Data CO2 and GHG emissions dataset (owid/co2-data), 71 countries, 1990\u20132022",
+  "chart_type": "Connected scatter (log\u2013log paths) + linked change scatter",
+  "skills": [
+    "connected scatterplot",
+    "log scales + labelExpr",
+    "range slider parameter",
+    "radio parameter in calculate",
+    "multi-select click (toggle)",
+    "layered annotations",
+    "linked views"
+  ]
+}
