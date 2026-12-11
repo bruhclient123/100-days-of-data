@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 009 · Home Advantage in International Football</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --violet:#8b7cff; --cyan:#22d3ee; --amber:#fbbf24; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; line-height:1.5; }
+  .intro { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 16px; max-width:880px; }
+  .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-bottom:10px; }
+  button, select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; font:600 13px Inter, sans-serif; cursor:pointer; }
+  button:hover, select:hover { border-color:var(--muted); }
+  #play { min-width:112px; }
+  .seg { display:flex; border:1px solid var(--grid); border-radius:8px; overflow:hidden; flex-wrap:wrap; }
+  .seg label { font-size:13px; padding:6px 10px; cursor:pointer; color:var(--muted); white-space:nowrap; }
+  .seg input { display:none; }
+  .seg label:has(input:checked) { background:var(--panel); color:var(--text); box-shadow:inset 0 -2px 0 var(--violet); }
+  .ctl { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--bg); border:1px solid var(--grid); border-radius:12px; padding:10px; position:relative; }
+  .card h3 { margin:2px 4px 8px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .card h3 small { color:var(--muted); font-weight:400; }
+  .col { display:flex; flex-direction:column; gap:16px; }
+  svg { display:block; width:100%; height:auto; }
+  #map { cursor:grab; touch-action:none; }
+  .country { stroke:#0b0f17; stroke-width:0.5; vector-effect:non-scaling-stroke; cursor:pointer; }
+  .country.hi { stroke:#fff; stroke-width:1.8; }
+  .sphere { fill:#0e1522; stroke:#334155; stroke-width:1; vector-effect:non-scaling-stroke; }
+  .grat { fill:none; stroke:#1e293b; stroke-width:0.5; vector-effect:non-scaling-stroke; }
+  #eraBig { font-size:40px; font-weight:800; fill:#e5e7eb; opacity:.18; pointer-events:none; letter-spacing:-.02em; }
+  .grid2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:16px; margin-top:16px; align-items:start; }
+  @media (max-width:860px) { .grid2 { grid-template-columns:1fr; } }
+  #legend { margin:6px 4px 0; min-height:44px; }
+  #legend svg { width:auto; max-width:100%; }
+  .axis text { fill:var(--muted); font-size:11px; font-family:Inter, sans-serif; }
+  .axis path, .axis line { stroke:var(--grid); }
+  .gridl line { stroke:var(--grid); }
+  .dot { stroke:#0b0f17; stroke-width:0.8; cursor:pointer; }
+  .dot.hi { stroke:#fff; stroke-width:2; }
+  .lab { font-size:11px; fill:var(--text); font-weight:600; pointer-events:none; paint-order:stroke; stroke:#0b0f17; stroke-width:3px; }
+  .note { font-size:12px; color:var(--muted); margin:6px 4px 0; line-height:1.5; }
+  .note b { color:var(--text); }
+  .mgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .mcell { border:1px solid var(--grid); border-radius:10px; padding:6px; cursor:pointer; }
+  .mcell.on { border-color:var(--violet); }
+  .mcell .h { font-size:12px; font-weight:600; display:flex; justify-content:space-between; margin:0 2px 2px; }
+  .mcell .h small { color:var(--muted); font-weight:400; }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:280px; }
+  #tip .t { font-weight:700; }
+  #tip .m { color:var(--muted); }
+  #tip table { border-collapse:collapse; margin-top:3px; }
+  #tip td { padding:1px 8px 1px 0; font-variant-numeric:tabular-nums; }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.5; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Home Advantage: Where Is It Hardest to Win Away in International Football?</h1>
+  <p class="sub">Press <b>Play eras</b> to watch the map recolor era by era, or pick a measure and an era. Hover a country for its home and away record; click it (or a dot, or pick a team) to fly there. Switch to the <b>Globe</b> to spin it, and drag to turn it.</p>
+  <p class="intro">Every men's international since 1872 that was <b>not</b> on neutral ground: <b>__NN__ games</b>. For each national team, the map compares how often it wins <b>at home</b> with how often it wins <b>away</b>. The <b>home edge</b> is the gap between the two, in percentage points. A team needs at least __MIN__ home and __MIN__ away games in an era to be colored. England, Scotland, Wales and Northern Ireland play as separate teams, so the UK stays grey on the map; find them in the scatter or the team list.</p>
+
+  <div class="controls">
+    <div class="seg" id="measure">
+      <label><input type="radio" name="measure" value="edge" checked><span>Home edge</span></label>
+      <label><input type="radio" name="measure" value="home"><span>Home win %</span></label>
+      <label><input type="radio" name="measure" value="away"><span>Away win %</span></label>
+    </div>
+    <div class="seg" id="era"></div>
+    <button id="play">❚❚ Pause</button>
+  </div>
+  <div class="controls">
+    <div class="seg" id="proj">
+      <label><input type="radio" name="proj" value="flat" checked><span>Equal Earth</span></label>
+      <label><input type="radio" name="proj" value="globe"><span>Globe</span></label>
+    </div>
+    <div class="seg" id="cls">
+      <label><input type="radio" name="cls" value="linear" checked><span>Continuous</span></label>
+      <label><input type="radio" name="cls" value="quantize"><span>Quantize (5)</span></label>
+      <label><input type="radio" name="cls" value="quantile"><span>Quantile (5)</span></label>
+    </div>
+    <label class="ctl">Team <select id="team"></select></label>
+    <button id="reset">Reset view</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span id="mapTitle"></span><small id="mapHint">scroll or pinch to zoom, drag to pan</small></h3>
+      <svg id="map"></svg>
+      <div id="legend"></div>
+    </div>
+    <div class="card">
+      <h3><span>Home win % vs away win %</span><small>one dot per team · hover or click</small></h3>
+      <svg id="scatter"></svg>
+      <p class="note" id="scNote"></p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3><span id="contTitle">Median by continent</span><small id="contSub"></small></h3>
+      <div id="cont"></div>
+      <p class="note">Continent medians use teams that sit on the map, plus the four UK teams in Europe.</p>
+    </div>
+    <div class="card" id="multi">
+      <h3><span id="multiTitle">Four eras side by side</span><small>Plot.geo small multiples · click one to select that era</small></h3>
+      <div class="mgrid" id="mgrid"></div>
+    </div>
+  </div>
+  <p class="foot">Data: <a href="https://github.com/martj42/international_results">martj42/international_results</a> (men's full internationals, 1872 to November 2026; neutral-venue games excluded) and <a href="https://github.com/topojson/world-atlas">world-atlas</a> 50m TopoJSON. Win % counts draws as not-wins. Historic teams that the source keeps under the modern name (for example Russia for the Soviet Union) are counted together. Built with D3, Observable Plot and topojson-client · Day 009 of <a href="https://github.com/bruhclient123/100-days-of-data">100 Days of Data</a>.</p>
+</div>
+<div id="tip"></div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script type="application/json" id="topo">/*__TOPO__*/</script>
+<script>
+const RAW = JSON.parse(document.getElementById("data").textContent);
+const TOPO = JSON.parse(document.getElementById("topo").textContent);
+const countries = topojson.feature(TOPO, TOPO.objects.countries).features;
+const borders = topojson.mesh(TOPO, TOPO.objects.countries, (a, b) => a !== b);
+const TEAMS = RAW.teams;
+const ERAS = RAW.eras;
+const idToTeam = new Map(TEAMS.filter(t => t.id).map((t, i) => [t.id, t.t]));
+const teamByName = new Map(TEAMS.map(t => [t.t, t]));
+const featById = new Map(countries.map(f => [f.id, f]));
+const UK_ID = "826";
+
+// stats[era] : Map team -> record
+const STATS = {};
+for (const e of ERAS) {
+  STATS[e.key] = new Map(RAW.stats[e.key].map(([ti, hn, hw, hd, an, aw, ad]) => {
+    const t = TEAMS[ti];
+    return [t.t, { team: t.t, id: t.id, cont: t.c, hn, hw, hd, hl: hn - hw - hd, an, aw, ad, al: an - aw - ad,
+                   home: hw / hn, away: aw / an, edge: hw / hn - aw / an }];
+  }));
+}
+
+const MEASURES = {
+  edge: { label: "Home edge (home win % − away win %)", short: "Home edge", domain: [0, 0.5], fmt: v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + " pts" },
+  home: { label: "Home win %", short: "Home win %", domain: [0.1, 0.8], fmt: v => (v * 100).toFixed(0) + "%" },
+  away: { label: "Away win %", short: "Away win %", domain: [0, 0.6], fmt: v => (v * 100).toFixed(0) + "%" },
+};
+const interp = t => d3.interpolatePlasma(0.1 + 0.88 * t);
+const NODATA = "#1e293b";
+const state = { era: "all", measure: "edge", proj: "flat", cls: "linear", hover: null, playing: true, focus: null };
+
+// ---------- era buttons ----------
+d3.select("#era").selectAll("label").data(ERAS).join("label")
+  .html(d => `<input type="radio" name="era" value="${d.key}" ${d.key === state.era ? "checked" : ""}><span>${d.label}</span>`);
+
+// ---------- team select ----------
+const teamSel = d3.select("#team");
+teamSel.append("option").attr("value", "").text("Pick a team…");
+teamSel.selectAll("option.t").data([...STATS.all.keys()].sort(d3.ascending)).join("option").attr("class", "t")
+  .attr("value", d => d).text(d => d);
+
+// ---------- tooltip ----------
+const tip = d3.select("#tip");
+function showTip(ev, html) {
+  tip.html(html).style("opacity", 1);
+  const w = 290, x = ev.clientX + 14 + w > innerWidth ? ev.clientX - w - 8 : ev.clientX + 14;
+  tip.style("left", Math.max(4, x) + "px").style("top", (ev.clientY + 12) + "px");
+}
+function hideTip() { tip.style("opacity", 0); }
+const pct = v => (v * 100).toFixed(1) + "%";
+function recHtml(name) {
+  const r = STATS[state.era].get(name), era = ERAS.find(e => e.key === state.era).label;
+  if (!r) {
+    const any = STATS.all.get(name);
+    return `<div class="t">${name}</div><div class="m">${era}: fewer than ${RAW.min} home or away games${any ? "" : " in every era"}.</div>`;
+  }
+  return `<div class="t">${name} <span class="m">· ${era}</span></div>
+    <table><tr><td class="m"></td><td class="m">W–D–L</td><td class="m">win %</td></tr>
+    <tr><td>Home</td><td>${r.hw}–${r.hd}–${r.hl}</td><td>${pct(r.home)}</td></tr>
+    <tr><td>Away</td><td>${r.aw}–${r.ad}–${r.al}</td><td>${pct(r.away)}</td></tr></table>
+    <div style="margin-top:3px">Home edge <b>${MEASURES.edge.fmt(r.edge)}</b></div>`;
+}
+
+// ---------- color scale (continuous / quantize / quantile) ----------
+let color;
+function makeColor() {
+  const m = MEASURES[state.measure], vals = [...STATS[state.era].values()].map(r => r[state.measure]);
+  if (state.cls === "linear") {
+    const s = d3.scaleSequential(interp).domain(m.domain).clamp(true);
+    color = Object.assign(v => s(v), { kind: "linear", domain: m.domain });
+  } else {
+    const range = d3.quantize(interp, 5);
+    const s = state.cls === "quantize" ? d3.scaleQuantize().domain(m.domain).range(range)
+                                       : d3.scaleQuantile().domain(vals).range(range);
+    const th = state.cls === "quantize" ? s.thresholds() : s.quantiles();
+    color = Object.assign(v => s(Math.max(m.domain[0] - 1, v)), { kind: "threshold", th, range });
+  }
+}
+function drawLegend() {
+  const m = MEASURES[state.measure], tf = state.measure === "edge" ? (v => (v >= 0 ? "+" : "") + Math.round(v * 100)) : (v => Math.round(v * 100) + "%");
+  const opts = color.kind === "linear"
+    ? { type: "linear", domain: m.domain, interpolate: interp }
+    : { type: "threshold", domain: color.th, range: color.range };
+  const el = Plot.legend({ color: { ...opts, label: m.label + (state.measure === "edge" ? " (pts)" : "") + (state.cls === "quantile" ? " · equal-count classes" : state.cls === "quantize" ? " · equal-width classes" : ""), tickFormat: tf },
+    width: 380, style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter, sans-serif", fontSize: "11px" } });
+  d3.select("#legend").html("").append(() => el);
+  d3.select("#legend").append("span").attr("class", "note").style("margin-left", "0")
+    .html(`<span style="display:inline-block;width:11px;height:11px;background:${NODATA};border-radius:2px;vertical-align:-1px;margin-right:5px"></span>too few games / no team / UK (4 teams)`);
+}
+const fillOf = f => {
+  const name = idToTeam.get(f.id); const r = name && STATS[state.era].get(name);
+  return r ? color(r[state.measure]) : NODATA;
+};
+
+// ---------- map ----------
+const W = 960, H = 500;
+const svg = d3.select("#map").attr("viewBox", `0 0 ${W} ${H}`);
+const sphere = { type: "Sphere" };
+const flatProj = d3.geoEqualEarth().fitExtent([[8, 8], [W - 8, H - 8]], sphere);
+const globeProj = d3.geoOrthographic().fitExtent([[W / 2 - 240, 10], [W / 2 + 240, H - 10]], sphere).rotate([-10, -20]).clipAngle(90);
+let proj = flatProj;
+const path = d3.geoPath(flatProj);
+const zg = svg.append("g");
+const sphereP = zg.append("path").attr("class", "sphere").datum(sphere);
+const gratP = zg.append("path").attr("class", "grat").datum(d3.geoGraticule10());
+const cg = zg.append("g");
+const cpaths = cg.selectAll("path").data(countries).join("path").attr("class", "country")
+  .attr("fill", NODATA)
+  .on("pointerenter", (ev, f) => { setHover(idToTeam.get(f.id) || null, f); })
+  .on("pointermove", (ev, f) => {
+    const name = idToTeam.get(f.id);
+    showTip(ev, f.id === UK_ID ? `<div class="t">United Kingdom</div><div class="m">England, Scotland, Wales and Northern Ireland play as four separate teams. Find them in the scatter or the team list.</div>`
+      : name ? recHtml(name) : `<div class="t">${f.properties.name}</div><div class="m">No national team in the data.</div>`);
+  })
+  .on("pointerleave", () => { setHover(null); hideTip(); })
+  .on("click", (ev, f) => { const n = idToTeam.get(f.id); if (n) focusTeam(n); });
+const eraBig = svg.append("text").attr("id", "eraBig").attr("x", 40).attr("y", H - 22);
+const label = zg.append("text").attr("class", "lab").attr("text-anchor", "middle").style("font-size", "13px");
+
+function redrawPaths() {
+  path.projection(proj);
+  sphereP.attr("d", path); gratP.attr("d", path); cpaths.attr("d", path);
+  placeLabel();
+}
+function placeLabel() {
+  const f = state.focus && featById.get(teamByName.get(state.focus)?.id);
+  if (!f) { label.text(""); return; }
+  const c = d3.geoCentroid(f), p = proj(c);
+  const visible = state.proj === "flat" || d3.geoDistance(c, [-proj.rotate()[0], -proj.rotate()[1]]) < Math.PI / 2;
+  if (!p || !visible) { label.text(""); return; }
+  const k = state.proj === "flat" ? d3.zoomTransform(svg.node()).k : 1;
+  label.attr("x", p[0]).attr("y", p[1] - 10 / k).style("font-size", (13 / k) + "px").style("stroke-width", (3 / k) + "px").text(state.focus);
+}
+
+// flat-map zoom
+const zoom = d3.zoom().scaleExtent([1, 12]).translateExtent([[0, 0], [W, H]])
+  .on("zoom", ev => { if (state.proj === "flat") { zg.attr("transform", ev.transform); placeLabel(); } });
+svg.call(zoom).on("dblclick.zoom", null);
+
+// globe spin + drag
+let spinning = false, lastT = null;
+function frame(t) {
+  if (state.proj === "globe" && spinning) {
+    if (lastT != null) { const r = proj.rotate(); proj.rotate([r[0] + (t - lastT) * 0.012, r[1], r[2]]); redrawPaths(); }
+    lastT = t;
+  } else lastT = null;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+const drag = d3.drag().filter(() => state.proj === "globe")
+  .on("start", () => { spinning = false; svg.interrupt("fly"); })
+  .on("drag", ev => { const r = proj.rotate(), k = 75 / proj.scale(); proj.rotate([r[0] + ev.dx * k, Math.max(-80, Math.min(80, r[1] - ev.dy * k)), r[2]]); redrawPaths(); });
+svg.call(drag);
+
+function setProj(p) {
+  state.proj = p;
+  spinning = p === "globe";
+  svg.interrupt("fly");
+  proj = p === "flat" ? flatProj : globeProj;
+  svg.call(zoom.transform, d3.zoomIdentity);
+  zg.attr("transform", null);
+  svg.on(".zoom", null);
+  if (p === "flat") svg.call(zoom).on("dblclick.zoom", null);
+  d3.select("#mapHint").text(p === "flat" ? "scroll or pinch to zoom, drag to pan" : "drag to turn the globe · Reset to spin again");
+  zg.style("opacity", 0.2).transition().duration(500).style("opacity", 1);
+  redrawPaths();
+}
+
+function flyTo(name) {
+  const t = teamByName.get(name), f = t && featById.get(t.id);
+  if (!f) return;
+  if (state.proj === "flat") {
+    const [[x0, y0], [x1, y1]] = d3.geoPath(flatProj).bounds(f);
+    const k = Math.min(8, 0.45 / Math.max((x1 - x0) / W, (y1 - y0) / H));
+    const tr = d3.zoomIdentity.translate(W / 2, H / 2).scale(Math.max(1.5, k)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    svg.transition("fly").duration(1400).ease(d3.easeCubicInOut).call(zoom.transform, tr);
+  } else {
+    spinning = false;
+    const c = d3.geoCentroid(f), r0 = proj.rotate(), r1 = [-c[0], -c[1] * 0.8, 0];
+    // shortest way round
+    let dl = r1[0] - r0[0]; dl = ((dl + 540) % 360) - 180; r1[0] = r0[0] + dl;
+    const ir = d3.interpolate(r0, r1);
+    svg.transition("fly").duration(1400).ease(d3.easeCubicInOut).tween("rotate", () => t => { proj.rotate(ir(t)); redrawPaths(); });
+  }
+}
+
+// ---------- scatter ----------
+const SW = 440, SH = 380, sm = { l: 52, r: 12, t: 12, b: 38 };
+const sx = d3.scaleLinear().domain([0, 0.85]).range([sm.l, SW - sm.r]);
+const sy = d3.scaleLinear().domain([0, 0.85]).range([SH - sm.b, sm.t]);
+const rr = d3.scaleSqrt().domain([0, 1200]).range([1.5, 9]);
+const sc = d3.select("#scatter").attr("viewBox", `0 0 ${SW} ${SH}`);
+sc.append("g").attr("class", "gridl").attr("transform", `translate(0,${SH - sm.b})`).call(d3.axisBottom(sx).ticks(5).tickSize(-(SH - sm.t - sm.b)).tickFormat("")).select(".domain").remove();
+sc.append("g").attr("class", "gridl").attr("transform", `translate(${sm.l},0)`).call(d3.axisLeft(sy).ticks(5).tickSize(-(SW - sm.l - sm.r)).tickFormat("")).select(".domain").remove();
+sc.append("g").attr("class", "axis").attr("transform", `translate(0,${SH - sm.b})`).call(d3.axisBottom(sx).ticks(5, "%"));
+sc.append("g").attr("class", "axis").attr("transform", `translate(${sm.l},0)`).call(d3.axisLeft(sy).ticks(5, "%"));
+sc.append("text").attr("x", (sm.l + SW - sm.r) / 2).attr("y", SH - 6).attr("text-anchor", "middle").attr("fill", "#e5e7eb").attr("font-size", 12).text("Away win %");
+sc.append("text").attr("transform", `translate(11,${(sm.t + SH - sm.b) / 2}) rotate(-90)`).attr("text-anchor", "middle").attr("fill", "#e5e7eb").attr("font-size", 12).text("Home win %");
+sc.append("line").attr("x1", sx(0)).attr("y1", sy(0)).attr("x2", sx(0.85)).attr("y2", sy(0.85)).attr("stroke", "#64748b").attr("stroke-dasharray", "4 4");
+sc.append("text").attr("x", sx(0.62)).attr("y", sy(0.66)).attr("fill", "#64748b").attr("font-size", 10.5).attr("transform", `rotate(-${Math.atan2(sy(0) - sy(0.85), sx(0.85) - sx(0)) * 180 / Math.PI} ${sx(0.62)} ${sy(0.66)})`).text("no home edge");
+const regL = sc.append("line").attr("stroke", "#e5e7eb").attr("stroke-width", 1.8).attr("opacity", 0.85);
+const rText = sc.append("text").attr("x", sm.l + 8).attr("y", sm.t + 14).attr("fill", "#e5e7eb").attr("font-size", 12).attr("font-weight", 600);
+const dg = sc.append("g");
+const slabels = sc.append("g");
+
+function linreg(pts) {
+  const n = pts.length, mx = d3.mean(pts, d => d[0]), my = d3.mean(pts, d => d[1]);
+  let sxy = 0, sxx = 0, syy = 0;
+  for (const [x, y] of pts) { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; syy += (y - my) ** 2; }
+  const b = sxy / sxx; return { a: my - b * mx, b, r: sxy / Math.sqrt(sxx * syy), n };
+}
+function drawScatter(dur = 900) {
+  const rows = [...STATS[state.era].values()];
+  const t = sc.transition().duration(dur).ease(d3.easeCubicInOut);
+  dg.selectAll("circle").data(rows, d => d.team).join(
+    enter => enter.append("circle").attr("class", "dot").attr("cx", d => sx(d.away)).attr("cy", d => sy(d.home)).attr("r", 0)
+      .attr("fill", d => color(d[state.measure]))
+      .on("pointerenter", (ev, d) => setHover(d.team))
+      .on("pointermove", (ev, d) => showTip(ev, recHtml(d.team)))
+      .on("pointerleave", () => { setHover(null); hideTip(); })
+      .on("click", (ev, d) => focusTeam(d.team)),
+    update => update,
+    exit => exit.transition(t).attr("r", 0).remove()
+  ).transition(t).attr("cx", d => sx(d.away)).attr("cy", d => sy(d.home)).attr("r", d => rr(d.hn + d.an)).attr("fill", d => color(d[state.measure]));
+  const L = linreg(rows.map(d => [d.away, d.home]));
+  const x0 = d3.min(rows, d => d.away), x1 = d3.max(rows, d => d.away);
+  regL.transition(t).attr("x1", sx(x0)).attr("y1", sy(L.a + L.b * x0)).attr("x2", sx(x1)).attr("y2", sy(L.a + L.b * x1));
+  rText.text(`r = ${L.r.toFixed(2)} · ${L.n} teams`);
+  const above = rows.filter(d => d.home > d.away).length;
+  const med = d3.median(rows, d => d.edge);
+  d3.select("#scNote").html(`<b>${above} of ${rows.length}</b> teams win more often at home than away (above the dashed line). Median home edge: <b>${MEASURES.edge.fmt(med)}</b>. The solid line is the least-squares fit: strong away teams are strong at home too, but almost everyone sits above the diagonal.`);
+  drawScatterLabels();
+}
+function drawScatterLabels() {
+  const rows = [...STATS[state.era].values()];
+  const top = rows.slice().sort((a, b) => b.edge - a.edge).slice(0, 3).map(d => d.team);
+  const names = [...new Set([...top, state.focus, state.hover].filter(n => n && STATS[state.era].has(n)))];
+  slabels.selectAll("text").data(names, d => d).join("text").attr("class", "lab")
+    .attr("x", d => sx(STATS[state.era].get(d).away) + 7).attr("y", d => sy(STATS[state.era].get(d).home) + 4)
+    .attr("text-anchor", d => STATS[state.era].get(d).away > 0.6 ? "end" : "start")
+    .attr("dx", d => STATS[state.era].get(d).away > 0.6 ? -14 : 0).text(d => d);
+}
+
+// ---------- continent bars (Plot) ----------
+function drawCont() {
+  const m = MEASURES[state.measure];
+  const rows = [...STATS[state.era].values()].filter(d => d.cont);
+  const agg = d3.rollups(rows, v => ({ med: d3.median(v, d => d[state.measure]), n: v.length }), d => d.cont)
+    .map(([cont, o]) => ({ cont, ...o })).sort((a, b) => b.med - a.med);
+  d3.select("#contTitle").text(`Median ${m.short.toLowerCase()} by continent`);
+  d3.select("#contSub").text(ERAS.find(e => e.key === state.era).label);
+  const el = Plot.plot({
+    width: 420, height: 200, marginLeft: 116, marginRight: 64, marginTop: 6, marginBottom: 26,
+    style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter, sans-serif", fontSize: "11px" },
+    x: { domain: [0, state.measure === "edge" ? 0.4 : m.domain[1]], grid: true, tickFormat: state.measure === "edge" ? (v => "+" + Math.round(v * 100)) : (v => Math.round(v * 100) + "%"), label: null, ticks: 4 },
+    y: { domain: agg.map(d => d.cont), label: null },
+    marks: [
+      Plot.barX(agg, { y: "cont", x: "med", fill: d => color(d.med), rx: 3, insetTop: 3, insetBottom: 3 }),
+      Plot.text(agg, { y: "cont", x: "med", text: d => `${m.fmt(d.med)} · ${d.n}`, dx: 6, textAnchor: "start", fill: "#e5e7eb" }),
+      Plot.tip(agg, Plot.pointerY({ y: "cont", x: "med", title: d => `${d.cont}\nmedian ${m.short.toLowerCase()}: ${m.fmt(d.med)}\nteams: ${d.n}` })),
+    ],
+  });
+  d3.select("#cont").html("").append(() => el);
+}
+
+// ---------- small multiples (Plot.geo) ----------
+const SM_ERAS = ERAS.filter(e => e.key !== "all");
+const land = { type: "FeatureCollection", features: countries };
+function drawMulti() {
+  const m = MEASURES[state.measure];
+  d3.select("#multiTitle").text(`${m.short} in four eras, side by side`);
+  const s = d3.scaleSequential(interp).domain(m.domain).clamp(true);
+  const cells = d3.select("#mgrid").selectAll("div.mcell").data(SM_ERAS, d => d.key).join(enter => {
+    const c = enter.append("div").attr("class", "mcell").on("click", (ev, d) => { stopPlay(); setEra(d.key); });
+    c.append("div").attr("class", "h"); c.append("div").attr("class", "p"); return c;
+  });
+  cells.classed("on", d => d.key === state.era);
+  cells.select(".h").html(d => `<span>${d.label}</span><small>${STATS[d.key].size} teams · median ${m.fmt(d3.median([...STATS[d.key].values()], r => r[state.measure]))}</small>`);
+  cells.select(".p").each(function (d) {
+    const st = STATS[d.key];
+    const el = Plot.plot({
+      width: 250, height: 130, margin: 0, projection: { type: "equal-earth", domain: sphere },
+      style: { background: "transparent" },
+      marks: [
+        Plot.sphere({ fill: "#0e1522", stroke: "#1e293b" }),
+        Plot.geo(land, { fill: f => { const n = idToTeam.get(f.id), r = n && st.get(n); return r ? s(r[state.measure]) : NODATA; }, stroke: "#0b0f17", strokeWidth: 0.2 }),
+      ],
+    });
+    d3.select(this).html("").append(() => el);
+  });
+}
+
+// ---------- shared update ----------
+function update(dur = 900) {
+  makeColor();
+  drawLegend();
+  const m = MEASURES[state.measure];
+  d3.select("#mapTitle").text(`${m.short} · ${ERAS.find(e => e.key === state.era).label}`);
+  eraBig.text(ERAS.find(e => e.key === state.era).label);
+  cpaths.transition("fill").duration(dur).attr("fill", fillOf);
+  drawScatter(dur);
+  drawCont();
+  d3.selectAll("#mgrid .mcell").classed("on", d => d.key === state.era);
+  d3.selectAll("#era input").property("checked", function () { return this.value === state.era; });
+}
+function setEra(k) { state.era = k; update(); }
+function setHover(name) {
+  state.hover = name;
+  cpaths.classed("hi", f => name && (idToTeam.get(f.id) === name || idToTeam.get(f.id) === state.focus) || (!name && state.focus && idToTeam.get(f.id) === state.focus));
+  cpaths.filter(".hi").raise();
+  dg.selectAll("circle").classed("hi", d => d.team === name || d.team === state.focus).filter(".hi").raise();
+  drawScatterLabels();
+}
+function focusTeam(name) {
+  state.focus = name || null;
+  teamSel.property("value", name || "");
+  setHover(null);
+  if (name) flyTo(name);
+  placeLabel();
+}
+
+// ---------- controls ----------
+d3.selectAll("#measure input").on("change", function () { state.measure = this.value; drawMulti(); update(); });
+d3.selectAll("#cls input").on("change", function () { state.cls = this.value; update(500); });
+d3.selectAll("#era input").on("change", function () { stopPlay(); setEra(this.value); });
+d3.selectAll("#proj input").on("change", function () { setProj(this.value); });
+teamSel.on("change", function () { stopPlay(); focusTeam(this.value); });
+d3.select("#reset").on("click", () => {
+  state.focus = null; teamSel.property("value", ""); setHover(null); placeLabel();
+  if (state.proj === "flat") svg.transition("fly").duration(900).call(zoom.transform, d3.zoomIdentity);
+  else { spinning = true; }
+});
+
+// play through the four eras, then settle on "All time"
+const ORDER = [...SM_ERAS.map(e => e.key), "all"];
+let timer = null, step = 0;
+function tick() {
+  setEra(ORDER[step]);
+  step += 1;
+  if (step >= ORDER.length) { stopPlay(); step = 0; return; }
+  timer = setTimeout(tick, 2200);
+}
+function startPlay() { state.playing = true; d3.select("#play").text("❚❚ Pause"); if (step === 0) step = 0; tick(); }
+function stopPlay() { state.playing = false; clearTimeout(timer); timer = null; d3.select("#play").text("▶ Play eras"); }
+d3.select("#play").on("click", () => state.playing ? stopPlay() : (step = 0, startPlay()));
+
+// ---------- init ----------
+redrawPaths();
+makeColor();
+drawMulti();
+update(0);
+startPlay();
+
+window.__finalFrame = () => {
+  stopPlay(); step = 0;
+  state.era = "all"; state.measure = "edge"; state.cls = "linear";
+  d3.selectAll("#measure input").property("checked", function () { return this.value === "edge"; });
+  drawMulti(); update(0);
+  const top = [...STATS.all.values()].sort((a, b) => b.edge - a.edge)[0];
+  state.focus = top.team; setHover(null); placeLabel();
+  cpaths.interrupt("fill").attr("fill", fillOf);
+};
+window.__ready = true;
+</script>
+</body>
+</html>

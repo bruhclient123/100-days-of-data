@@ -9,10 +9,11 @@ Each day explores a different dataset and practices a different chart technique:
 ## Progress
 
 <!-- PROGRESS:START -->
-**8 / 100 days complete**
+**9 / 100 days complete**
 
 | Day | Date | Project | Chart type | Live |
 |---|---|---|---|---|
+| 009 | 2026-12-11 | [Home Advantage: Where Is It Hardest to Win Away in International Football?](days/day-009) | Animated world choropleth + spinning globe + linked home-vs-away scatter (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-009/chart.html) |
 | 008 | 2026-12-10 | [Richer and Cleaner? Who Cut CO2 While Their Economy Grew](days/day-008) | Connected scatter (log–log paths) + linked change scatter | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-008/chart.html) |
 | 007 | 2026-12-09 | [The Invincibles' Shot Map: Where Did Arsenal's Goals Come From?](days/day-007) | Animated pitch shot map + linked xG scatter + match strip (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-007/chart.html) |
 | 006 | 2026-12-08 | [Leaving NYC: When Is the Worst Time to Fly Out?](days/day-006) | Month × hour heatmap + linked airline ranking | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-006/chart.html) |

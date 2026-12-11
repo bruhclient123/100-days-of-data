@@ -1,0 +1,23 @@
+{
+  "day": 9,
+  "date": "2026-12-11",
+  "title": "Home Advantage: Where Is It Hardest to Win Away in International Football?",
+  "summary": "Home and away records for 207 national teams across 36,848 non-neutral internationals since 1872. Hosts won 50.8% of games and visitors 26.5%; the typical team wins 23 points more often at home, and Guinea (+51) has the biggest edge.",
+  "dataset": "Every men's international football match since 1872 (martj42/international_results) + world-atlas 50m TopoJSON",
+  "chart_type": "Animated world choropleth + spinning globe + linked home-vs-away scatter (D3 + Plot)",
+  "skills": [
+    "JavaScript",
+    "D3",
+    "Observable Plot",
+    "TopoJSON",
+    "choropleth",
+    "color transitions",
+    "quantize vs quantile classification",
+    "orthographic globe",
+    "requestAnimationFrame",
+    "d3.zoom fly-to",
+    "linked views",
+    "regression + correlation",
+    "Plot.geo small multiples"
+  ]
+}
