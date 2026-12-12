@@ -1,5 +1,27 @@
 [
   {
+    "day": 10,
+    "date": "2026-12-12",
+    "title": "NYC's Air Got Cleaner Everywhere. Did the Dirtiest Neighborhoods Catch Up?",
+    "summary": "Street-level PM2.5, NO2, black carbon and nitric oxide for NYC's 59 community districts, 2009\u20132025. Every district improved on all four. Citywide PM2.5 fell 40%, and the gap between the dirtiest and cleanest district shrank from 7.3 to 4.0 \u00b5g/m\u00b3, because the most polluted districts had the biggest drops.",
+    "dataset": "NYC Community Air Survey via the NYC Environment & Health Data Portal (nychealth/EHDP-data) + NYC community district TopoJSON (nycehs/NYC_geography)",
+    "chart_type": "Dumbbell chart + linked NYC choropleth + trend lines",
+    "skills": [
+      "dumbbell chart",
+      "dropdown parameter",
+      "range slider parameter",
+      "transform_pivot",
+      "geoshape lookup (inline TopoJSON)",
+      "click selection across three views",
+      "sort by computed field",
+      "linked views"
+    ],
+    "slug": "day-010",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-010/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-010/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-010"
+  },
+  {
     "day": 9,
     "date": "2026-12-11",
     "title": "Home Advantage: Where Is It Hardest to Win Away in International Football?",
