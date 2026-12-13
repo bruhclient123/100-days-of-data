@@ -1,5 +1,31 @@
 [
   {
+    "day": 11,
+    "date": "2026-12-13",
+    "title": "Arsenal Women's Passing Network: Who Holds the Team Together?",
+    "summary": "Arsenal Women's passes from 79 Women's Super League matches, drawn as a passing network that flows and re-forms by season and by match. Leah Williamson was the hub in 2018\u201319, 2019\u201320 and 2020\u201321 (in 22%, 24% and 25% of completed passes); in 2023\u201324 Lotte Wubben-Moy took over at 23%, while Williamson, with 9 appearances, fell to 12%.",
+    "dataset": "StatsBomb open event data: 79 Arsenal Women matches in the FA Women's Super League, 2018\u201319, 2019\u201320, 2020\u201321 and 2023\u201324 (statsbomb/open-data)",
+    "chart_type": "Animated passing network with flowing passes + linked involvement bars + match strip (D3 + Plot)",
+    "skills": [
+      "JavaScript",
+      "D3",
+      "Observable Plot",
+      "passing network",
+      "network graph",
+      "keyed transitions",
+      "requestAnimationFrame particles",
+      "d3.zoom fly-to",
+      "play/scrub controls",
+      "linked views",
+      "Plot.barX",
+      "Plot.pointerX"
+    ],
+    "slug": "day-011",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-011/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-011/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-011"
+  },
+  {
     "day": 10,
     "date": "2026-12-12",
     "title": "NYC's Air Got Cleaner Everywhere. Did the Dirtiest Neighborhoods Catch Up?",

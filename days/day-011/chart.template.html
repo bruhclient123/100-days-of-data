@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 011 · Arsenal Women's Passing Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --ars:#EF0107; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; line-height:1.5; }
+  .sub b { color:var(--text); }
+  .intro { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 16px; max-width:880px; }
+  .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:10px; }
+  button, select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; font:600 13px Inter, sans-serif; cursor:pointer; }
+  button:hover, select:hover { border-color:var(--muted); }
+  select { max-width:100%; }
+  #play { min-width:118px; }
+  .seg { display:flex; flex-wrap:wrap; border:1px solid var(--grid); border-radius:8px; overflow:hidden; }
+  .seg label { font-size:13px; padding:6px 10px; cursor:pointer; color:var(--muted); }
+  .seg input { display:none; }
+  .seg label:has(input:checked) { background:var(--panel); color:var(--text); box-shadow: inset 0 -2px 0 var(--ars); }
+  label.ctl { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  label.ctl input[type=range] { accent-color:var(--ars); width:120px; }
+  label.ctl output { color:var(--text); font-variant-numeric:tabular-nums; min-width:18px; }
+  .scrub { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); flex:1; min-width:260px; flex-wrap:wrap; }
+  .scrub input { flex:1; accent-color:var(--ars); min-width:140px; }
+  .scrub output { color:var(--text); font-variant-numeric:tabular-nums; min-width:250px; }
+  @media (max-width:600px) { .scrub { min-width:0; width:100%; } .scrub output { min-width:0; width:100%; } }
+  .grid { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--bg); border:1px solid var(--grid); border-radius:12px; padding:10px; }
+  .card h3 { margin:2px 4px 8px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h3 small { color:var(--muted); font-weight:400; }
+  .col { display:flex; flex-direction:column; gap:16px; }
+  svg { display:block; width:100%; height:auto; }
+  #pitch { cursor:grab; touch-action:none; }
+  .line { fill:none; stroke:#273449; stroke-width:1.2; vector-effect:non-scaling-stroke; }
+  .turf { fill:#0d1420; }
+  .edge { stroke:var(--ars); stroke-linecap:round; cursor:pointer; }
+  .node circle { stroke:#0b0f17; stroke-width:2; cursor:pointer; }
+  .node.sub circle { stroke-dasharray:3 2; stroke:#94a3b8; }
+  .node text { font-family:Inter, sans-serif; font-weight:600; fill:var(--text); pointer-events:none; paint-order:stroke; stroke:#0b0f17; stroke-width:3px; stroke-linejoin:round; }
+  .ball { fill:#fff; pointer-events:none; }
+  .dir { fill:#475569; font-size:12px; font-family:Inter, sans-serif; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--muted); margin:8px 4px 2px; align-items:center; }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .legend .bar { display:inline-block; width:22px; height:4px; background:var(--ars); border-radius:2px; margin-right:5px; vertical-align:2px; }
+  .stats { display:grid; grid-template-columns:0.9fr 0.8fr 1.3fr; gap:8px; }
+  .stat { background:var(--panel); border-radius:10px; padding:8px 10px; min-width:0; }
+  .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .stat .v { font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat .v small { font-size:12px; font-weight:500; color:var(--muted); }
+  .note { font-size:12px; color:var(--muted); margin:8px 4px 0; line-height:1.5; }
+  .note b { color:var(--text); }
+  #strip { margin-top:16px; }
+  #stripPlot svg { cursor:pointer; }
+  .row2 { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:16px; margin-top:16px; }
+  @media (max-width:860px) { .row2 { grid-template-columns:1fr; } }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:270px; }
+  #tip .t { font-weight:700; }
+  #tip .m { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.5; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Arsenal Women's Passing Network: Who Holds the Team Together?</h1>
+  <p class="sub">Pick a <b>season</b>, then press <b>Play matches</b> to watch the network re-form game by game, or drag the slider. Hover a player or a link for details; click a player to fly in on her connections (scroll to zoom, double-click to reset). Click a bar in the match strip to jump to that game.</p>
+  <p class="intro">Each circle is an Arsenal player, placed at the <b>average spot</b> where she passed and received the ball (Arsenal attack <b>left to right</b>). Its size is her <b>involvement</b>: the share of the team's completed passes she either played or received. Red links join players who passed to each other a lot, and the white dots flowing along them are those passes, in the direction they went. The data covers every Women's Super League match StatsBomb has published for Arsenal: four seasons, 79 games.</p>
+
+  <div class="controls">
+    <div class="seg" id="season"></div>
+    <label class="ctl">Match <select id="match"></select></label>
+    <label class="ctl">Links shown <input id="links" type="range" min="10" max="60" step="1" value="28"><output id="linksOut">28</output></label>
+    <label class="ctl"><input id="flow" type="checkbox" checked style="accent-color:var(--ars)"> Flowing passes</label>
+  </div>
+  <div class="controls">
+    <button id="play">▶ Play matches</button>
+    <div class="scrub"><span>Whole season</span><input id="slider" type="range" min="0" max="20" step="1" value="0"><output id="out"></output></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span id="netTitle">Passing network</span><small><button id="reset" style="padding:3px 9px;font-size:12px">Reset zoom</button></small></h3>
+      <svg id="pitch"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3><span id="statTitle">Season</span><small id="statSub"></small></h3>
+        <div class="stats" id="stats"></div>
+        <p class="note" id="statNote"></p>
+      </div>
+      <div class="card">
+        <h3><span>Involvement: share of completed passes</span><small>hover a bar</small></h3>
+        <div id="bars"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card" id="strip">
+      <h3><span>Completed passes in every match (79)</span><small>colour = result · hover for the hub, click to jump</small></h3>
+      <div id="stripPlot"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span>The hub, season by season</span><small>involvement share</small></h3>
+      <div id="hubPlot"></div>
+    </div>
+  </div>
+  <p class="foot">Data: <a href="https://github.com/statsbomb/open-data">StatsBomb open data</a>, FA Women's Super League 2018–19, 2019–20, 2020–21 and 2023–24: every Arsenal match StatsBomb has released (20, 15, 22 and 22 games, so two seasons are partial). Links count completed passes between two players in both directions. A season network shows players with at least 450 minutes; shares are out of all of Arsenal's completed passes. Dashed circles in a match are substitutes. Built with D3 and Observable Plot · Day 011 of <a href="https://github.com/bruhclient123/100-days-of-data">100 Days of Data</a>.</p>
+</div>
+<div id="tip"></div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const RAW = JSON.parse(document.getElementById("data").textContent);
+const SEASONS = RAW.seasons, M = RAW.matches, V = RAW.views;
+const GROUPS = { GK: ["Goalkeeper", "#fbbf24"], DEF: ["Defender", "#22d3ee"], MID: ["Midfielder", "#8b7cff"], FWD: ["Forward", "#f472b6"] };
+const RES = { W: "#34d399", D: "#fbbf24", L: "#fb7185" };
+const ARS = "#EF0107";
+const fmtP = d3.format(".0%"), fmtP1 = d3.format(".1%"), fmtN = d3.format(",");
+const fmtDate = d => d3.timeFormat("%-d %b %Y")(new Date(d + "T12:00:00"));
+const surname = n => { const parts = n.split(" "); return parts.length > 1 ? parts.slice(1).join(" ") : n; };
+const matchLabel = m => `${m.home ? "vs" : "at"} ${m.opp} · ${m.gf}–${m.ga} ${m.res} · ${fmtDate(m.date)}`;
+
+const state = { season: SEASONS[0], idx: 0, links: 28, flow: true, hover: null, playing: false };
+const seasonMatches = s => M.filter(m => m.season === s);
+const viewKey = () => state.idx === 0 ? `s:${state.season}` : `m:${seasonMatches(state.season)[state.idx - 1].i}`;
+
+const tip = d3.select("#tip");
+function showTip(ev, html) { tip.html(html).style("opacity", 1);
+  const w = 280, x = ev.clientX + 14 + w > innerWidth ? ev.clientX - w - 8 : ev.clientX + 14;
+  tip.style("left", x + "px").style("top", Math.min(ev.clientY + 14, innerHeight - 140) + "px"); }
+const hideTip = () => tip.style("opacity", 0);
+
+// ---------- controls ----------
+d3.select("#season").selectAll("label").data(SEASONS).join("label")
+  .html(s => `<input type="radio" name="season" value="${s}"${s === state.season ? " checked" : ""}><span>${s}</span>`)
+  .on("change", (ev, s) => { stop(); setSeason(s, 0); });
+const matchSel = d3.select("#match").on("change", function () { stop(); setIdx(+this.value); });
+const slider = d3.select("#slider").on("input", function () { stop(); setIdx(+this.value); });
+d3.select("#links").on("input", function () { state.links = +this.value; d3.select("#linksOut").text(this.value); render(false); });
+d3.select("#flow").on("change", function () { state.flow = this.checked; rebuildBalls(); });
+d3.select("#play").on("click", () => state.playing ? stop() : play());
+d3.select("#reset").on("click", () => resetZoom());
+
+function syncControls() {
+  const ms = seasonMatches(state.season);
+  d3.selectAll("#season input").property("checked", function () { return this.value === state.season; });
+  matchSel.selectAll("option").data([null, ...ms]).join("option")
+    .attr("value", (d, i) => i).text((d, i) => d ? `${i}. ${matchLabel(d)}` : `Whole season (${ms.length} matches)`);
+  matchSel.property("value", state.idx);
+  slider.attr("max", ms.length).property("value", state.idx);
+  d3.select("#out").text(state.idx === 0 ? `Whole season · ${ms.length} matches` : `Match ${state.idx}/${ms.length}: ${matchLabel(ms[state.idx - 1])}`);
+}
+
+// ---------- pitch ----------
+const S = 7, PAD = 14, W = 120 * S + 2 * PAD, H = 80 * S + 2 * PAD + 18;
+const px = x => PAD + x * S, py = y => PAD + y * S;
+const svg = d3.select("#pitch").attr("viewBox", `0 0 ${W} ${H}`);
+const zoomG = svg.append("g");
+const pitchG = zoomG.append("g");
+pitchG.append("rect").attr("class", "turf").attr("x", px(0)).attr("y", py(0)).attr("width", 120 * S).attr("height", 80 * S).attr("rx", 4);
+const L = (x1, y1, x2, y2) => pitchG.append("line").attr("class", "line").attr("x1", px(x1)).attr("y1", py(y1)).attr("x2", px(x2)).attr("y2", py(y2));
+const R = (x, y, w, h) => pitchG.append("rect").attr("class", "line").attr("x", px(x)).attr("y", py(y)).attr("width", w * S).attr("height", h * S);
+R(0, 0, 120, 80); L(60, 0, 60, 80); R(0, 18, 18, 44); R(102, 18, 18, 44); R(0, 30, 6, 20); R(114, 30, 6, 20);
+pitchG.append("circle").attr("class", "line").attr("cx", px(60)).attr("cy", py(40)).attr("r", 10 * S);
+[[12, 40], [108, 40], [60, 40]].forEach(([x, y]) => pitchG.append("circle").attr("cx", px(x)).attr("cy", py(y)).attr("r", 2).attr("fill", "#273449"));
+svg.append("text").attr("class", "dir").attr("x", W / 2).attr("y", H - 4).attr("text-anchor", "middle").text("Arsenal attack this way  →");
+const edgeG = zoomG.append("g"), ballG = zoomG.append("g"), nodeG = zoomG.append("g");
+
+let zk = 1;
+const zoom = d3.zoom().scaleExtent([1, 5]).translateExtent([[0, 0], [W, H]])
+  .on("zoom", ev => { zoomG.attr("transform", ev.transform); zk = ev.transform.k; nodeG.selectAll("text").attr("font-size", 12 / Math.sqrt(zk)); ballG.selectAll("circle").attr("r", 2.6 / Math.sqrt(zk)); })
+  .on("start", () => svg.style("cursor", "grabbing")).on("end", () => svg.style("cursor", "grab"));
+svg.call(zoom).on("dblclick.zoom", null).on("dblclick", () => resetZoom());
+function resetZoom() { svg.transition().duration(900).call(zoom.transform, d3.zoomIdentity); state.focus = null; }
+function flyTo(name) {
+  const v = V[viewKey()], partners = new Set([name]);
+  topEdges(v).forEach(e => { if (e[0] === name) partners.add(e[1]); if (e[1] === name) partners.add(e[0]); });
+  const pts = v.nodes.filter(n => partners.has(n.p));
+  const [x0, x1] = d3.extent(pts, n => px(n.x)), [y0, y1] = d3.extent(pts, n => py(n.y));
+  const k = Math.min(4, 0.8 / Math.max((x1 - x0 + 80) / W, (y1 - y0 + 80) / H));
+  const t = d3.zoomIdentity.translate(W / 2, H / 2).scale(Math.max(1, k)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  svg.transition().duration(1100).ease(d3.easeCubicInOut).call(zoom.transform, t);
+}
+
+const pos = new Map(); // player -> {x, y, tx, ty}  (animated in the rAF loop)
+const rScale = share => 5 + Math.sqrt(share) * 52;
+let curNodes = [], curEdges = [], edgeMax = 1;
+const topEdges = v => v.edges.slice(0, state.links);
+const key = e => e[0] + "|" + e[1];
+
+function render(animate = true) {
+  const v = V[viewKey()];
+  curNodes = v.nodes; curEdges = topEdges(v);
+  edgeMax = d3.max(v.edges, e => e[2] + e[3]) || 1;
+  const wScale = d3.scaleSqrt().domain([0, edgeMax]).range([0.5, 11]);
+  const dur = animate ? 900 : 250;
+  const t = svg.transition().duration(dur).ease(d3.easeCubicInOut);
+
+  // nudge overlapping circles apart (collision force on the target spots) so names stay readable
+  const sim = v.nodes.map(n => ({ p: n.p, x: n.x, y: n.y, ox: n.x, oy: n.y, r: (rScale(n.share) + 9) / S }));
+  d3.forceSimulation(sim).force("collide", d3.forceCollide(d => d.r).strength(0.9))
+    .force("x", d3.forceX(d => d.ox).strength(0.25)).force("y", d3.forceY(d => d.oy).strength(0.25)).stop().tick(160);
+  sim.forEach(d => { d.x = Math.max(2, Math.min(118, d.x)); d.y = Math.max(2, Math.min(76, d.y)); });
+  const target = new Map(sim.map(d => [d.p, d]));
+  v.nodes.forEach(n => {
+    const p = pos.get(n.p), t2 = target.get(n.p);
+    if (!p) pos.set(n.p, { x: 60, y: 40, tx: t2.x, ty: t2.y });
+    else { p.tx = t2.x; p.ty = t2.y; }
+  });
+
+  edgeG.selectAll("line.edge").data(curEdges, key).join(
+    enter => enter.append("line").attr("class", "edge").attr("stroke-width", 0).attr("stroke-opacity", 0)
+      .on("mouseenter", (ev, e) => { state.hoverEdge = e; highlight(); showTip(ev, edgeTip(e)); })
+      .on("mousemove", (ev, e) => showTip(ev, edgeTip(e)))
+      .on("mouseleave", () => { state.hoverEdge = null; highlight(); hideTip(); }),
+    update => update,
+    exit => exit.transition(t).attr("stroke-width", 0).attr("stroke-opacity", 0).remove()
+  ).transition(t).attr("stroke-width", e => wScale(e[2] + e[3])).attr("stroke-opacity", e => 0.25 + 0.55 * (e[2] + e[3]) / edgeMax);
+
+  const nodes = nodeG.selectAll("g.node").data(v.nodes, n => n.p).join(
+    enter => {
+      const g = enter.append("g").attr("class", "node");
+      g.append("circle").attr("r", 0);
+      g.append("text").attr("text-anchor", "middle").attr("font-size", 12 / Math.sqrt(zk)).attr("opacity", 0);
+      g.on("mouseenter", (ev, n) => { state.hover = n.p; highlight(); showTip(ev, nodeTip(n.p)); })
+       .on("mousemove", (ev, n) => showTip(ev, nodeTip(n.p)))
+       .on("mouseleave", () => { state.hover = null; highlight(); hideTip(); })
+       .on("click", (ev, n) => { ev.stopPropagation(); flyTo(n.p); });
+      return g;
+    },
+    update => update,
+    exit => exit.call(x => x.transition(t).style("opacity", 0).remove().on("end", () => {}))
+      .each(n => setTimeout(() => { if (!curNodes.find(c => c.p === n.p)) pos.delete(n.p); }, dur + 50))
+  );
+  nodes.style("opacity", 1).classed("sub", n => viewKey().startsWith("m:") && !n.st);
+  nodes.select("circle").transition(t).attr("r", n => rScale(n.share)).attr("fill", n => GROUPS[n.g][1]);
+  nodes.select("text").text(n => surname(n.p)).transition(t).attr("opacity", 1).attr("dy", n => rScale(n.share) + 13);
+  nodes.sort((a, b) => b.share - a.share);
+
+  rebuildBalls();
+  renderSide(v);
+  renderStrip();
+  renderHub();
+  highlight();
+  syncControls();
+}
+
+// ---------- flowing passes (requestAnimationFrame) ----------
+let balls = [];
+function rebuildBalls() {
+  balls = [];
+  if (state.flow) {
+    curEdges.forEach(e => {
+      [[e[0], e[1], e[2]], [e[1], e[0], e[3]]].forEach(([a, b, n]) => {
+        const k = Math.max(n > 0 ? 1 : 0, Math.round(5 * n / edgeMax));
+        for (let i = 0; i < k; i++) balls.push({ a, b, phase: (i + Math.random() * 0.5) / k, n, edge: e });
+      });
+    });
+  }
+  ballG.selectAll("circle").data(balls).join("circle").attr("class", "ball").attr("r", 2.6 / Math.sqrt(zk));
+}
+
+let last = performance.now(), frozen = false;
+function tick(now) {
+  const dt = Math.min(64, now - last); last = now;
+  const ease = 1 - Math.pow(0.0035, dt / 1000);
+  pos.forEach(p => { p.x += (p.tx - p.x) * ease; p.y += (p.ty - p.y) * ease; });
+  nodeG.selectAll("g.node").attr("transform", n => { const p = pos.get(n.p); return p ? `translate(${px(p.x)},${py(p.y)})` : null; });
+  edgeG.selectAll("line.edge").each(function (e) {
+    const a = pos.get(e[0]), b = pos.get(e[1]); if (!a || !b) return;
+    this.setAttribute("x1", px(a.x)); this.setAttribute("y1", py(a.y)); this.setAttribute("x2", px(b.x)); this.setAttribute("y2", py(b.y));
+  });
+  if (!frozen) balls.forEach(bl => { bl.phase = (bl.phase + dt / 1700) % 1; });
+  ballG.selectAll("circle").each(function (bl) {
+    const a = pos.get(bl.a), b = pos.get(bl.b); if (!a || !b) return;
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, off = 0.9; // offset each direction to its own side
+    const ox = -dy / len * off, oy = dx / len * off;
+    this.setAttribute("cx", px(a.x + dx * bl.phase + ox)); this.setAttribute("cy", py(a.y + dy * bl.phase + oy));
+    const dim = (state.hover && bl.a !== state.hover && bl.b !== state.hover) || (state.hoverEdge && bl.edge !== state.hoverEdge);
+    this.setAttribute("opacity", dim ? 0.06 : 0.85 * Math.sin(Math.PI * bl.phase) + 0.1);
+  });
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// ---------- highlight + tooltips ----------
+function highlight() {
+  const h = state.hover, he = state.hoverEdge;
+  const partners = new Set();
+  if (h) curEdges.forEach(e => { if (e[0] === h) partners.add(e[1]); if (e[1] === h) partners.add(e[0]); });
+  edgeG.selectAll("line.edge").attr("opacity", e => he ? (e === he ? 1 : 0.12) : h ? (e[0] === h || e[1] === h ? 1 : 0.08) : 1);
+  nodeG.selectAll("g.node").attr("opacity", n => he ? (n.p === he[0] || n.p === he[1] ? 1 : 0.3) : h ? (n.p === h || partners.has(n.p) ? 1 : 0.25) : 1)
+    .select("circle").attr("stroke", n => n.p === h ? "#fff" : null);
+  d3.selectAll("#bars rect.bar").attr("opacity", d => !h || d.p === h ? 1 : 0.3);
+  renderHub();
+}
+function nodeTip(name) {
+  const v = V[viewKey()], n = v.nodes.find(d => d.p === name);
+  const partners = v.edges.filter(e => e[0] === name || e[1] === name).slice(0, 3)
+    .map(e => `${surname(e[0] === name ? e[1] : e[0])} ${e[2] + e[3]}`).join(" · ");
+  const mins = viewKey().startsWith("s:") ? `${n.apps} apps, ${fmtN(n.min)} min` : `${n.min} min${n.st ? "" : " (sub)"}`;
+  return `<div class="t">${name}</div><div class="m">${GROUPS[n.g][0]} · ${mins}</div>
+    In <b>${fmtP1(n.share)}</b> of completed passes<br>Passes completed to a teammate: ${fmtN(n.made)}<br>Passes received: ${fmtN(n.rec)}<br>
+    Pass completion: ${fmtP(n.comp)} of ${fmtN(n.att)}<br><span class="m">Top partners: ${partners || "–"}</span>`;
+}
+function edgeTip(e) {
+  return `<div class="t">${surname(e[0])} ↔ ${surname(e[1])}</div>${e[0]} → ${surname(e[1])}: <b>${e[2]}</b><br>${e[1]} → ${surname(e[0])}: <b>${e[3]}</b><br><span class="m">${e[2] + e[3]} completed passes between them</span>`;
+}
+
+// ---------- side panel ----------
+function renderSide(v) {
+  const isSeason = state.idx === 0, ms = seasonMatches(state.season);
+  const m = isSeason ? null : ms[state.idx - 1];
+  const rows = isSeason ? ms : [m];
+  const passes = d3.sum(rows, r => r.passes), comp = d3.sum(rows, r => r.completed);
+  const hub = v.nodes[0];
+  d3.select("#netTitle").text(isSeason ? `${state.season} passing network · ${ms.length} matches` : `${m.home ? "vs" : "at"} ${m.opp}, ${m.gf}–${m.ga} · ${fmtDate(m.date)}`);
+  d3.select("#statTitle").text(isSeason ? `${state.season} season` : `Match ${state.idx} of ${ms.length}`);
+  const W_ = d3.sum(rows, r => r.res === "W"), D_ = d3.sum(rows, r => r.res === "D"), L_ = d3.sum(rows, r => r.res === "L");
+  d3.select("#statSub").text(isSeason ? `${W_}W ${D_}D ${L_}L in these matches` : `${m.res === "W" ? "Win" : m.res === "D" ? "Draw" : "Loss"}`);
+  const tiles = [
+    ["Passes", isSeason ? `${Math.round(passes / rows.length)}<small> /match</small>` : fmtN(passes)],
+    ["Completed", fmtP(comp / passes)],
+    ["Hub", `${surname(hub.p)}`],
+  ];
+  d3.select("#stats").selectAll(".stat").data(tiles).join(e => e.append("div").attr("class", "stat").html('<div class="k"></div><div class="v"></div>'))
+    .call(s => { s.select(".k").text(d => d[0]); s.select(".v").html(d => d[1]); });
+  const top = curEdges[0];
+  d3.select("#statNote").html(`<b>${hub.p}</b> was involved in ${fmtP1(hub.share)} of ${fmtN(v.total)} completed passes. ` +
+    (top ? `Busiest link: <b>${surname(top[0])} ↔ ${surname(top[1])}</b>, ${top[2] + top[3]} passes.` : ""));
+
+  const data = v.nodes.slice(0, 12);
+  const plot = Plot.plot({
+    width: 380, height: 24 + data.length * 21, marginLeft: 118, marginRight: 40, marginTop: 4, marginBottom: 20,
+    style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter, sans-serif", fontSize: "11px" },
+    x: { label: null, tickFormat: "%", ticks: 4, grid: true, domain: [0, Math.max(0.3, d3.max(data, d => d.share))] },
+    y: { label: null, domain: data.map(d => d.p), tickFormat: surname },
+    marks: [
+      Plot.barX(data, { x: "share", y: "p", fill: d => GROUPS[d.g][1], rx: 3, className: "bar" }),
+      Plot.text(data, { x: "share", y: "p", text: d => fmtP1(d.share), dx: 4, textAnchor: "start", fill: "#e5e7eb" }),
+    ],
+  });
+  plot.querySelectorAll("g[aria-label=grid] line").forEach(l => l.setAttribute("stroke", "#1e293b"));
+  d3.select("#bars").node().replaceChildren(plot);
+  d3.select(plot).selectAll("g.bar rect, rect.bar").each(function (_, i) { d3.select(this).classed("bar", true).datum(data[i]); })
+    .style("cursor", "pointer")
+    .on("mouseenter", (ev, d) => { state.hover = d.p; highlight(); showTip(ev, nodeTip(d.p)); })
+    .on("mousemove", (ev, d) => showTip(ev, nodeTip(d.p)))
+    .on("mouseleave", () => { state.hover = null; highlight(); hideTip(); })
+    .on("click", (ev, d) => flyTo(d.p));
+}
+
+// ---------- match strip (Observable Plot) ----------
+const seasonStart = SEASONS.map(s => M.find(m => m.season === s).i);
+function renderStrip() {
+  const cur = state.idx === 0 ? null : seasonMatches(state.season)[state.idx - 1].i;
+  const plot = Plot.plot({
+    width: 660, height: 200, marginLeft: 40, marginBottom: 26, marginTop: 18,
+    style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter, sans-serif", fontSize: "11px" },
+    x: { type: "band", domain: M.map(m => m.i), axis: null, padding: 0.18 },
+    y: { label: null, grid: true, domain: [0, 900] },
+    marks: [
+      Plot.barY(M, { x: "i", y: "completed", fill: d => RES[d.res], fillOpacity: d => d.season === state.season ? (cur === null || d.i === cur ? 1 : 0.45) : 0.18, rx: 1.5 }),
+      Plot.ruleX(seasonStart.slice(1), { x: d => d, stroke: "#334155", dx: -3.5 }),
+      Plot.text(SEASONS, { x: s => seasonStart[SEASONS.indexOf(s)], y: 900, text: d => d, textAnchor: "start", dy: -8, fill: d => d === state.season ? "#e5e7eb" : "#64748b", fontWeight: 600 }),
+      Plot.ruleY([0], { stroke: "#334155" }),
+      Plot.tip(M, Plot.pointerX({ x: "i", y: "completed", fill: "#111827", stroke: "#334155",
+        title: d => `${d.season} · ${fmtDate(d.date)}\n${d.home ? "vs" : "at"} ${d.opp}  ${d.gf}–${d.ga} (${d.res})\n${d.completed} of ${d.passes} passes completed\nHub: ${d.hub} (${fmtP(d.hubShare)})` })),
+    ],
+  });
+  plot.querySelectorAll("g[aria-label=y-grid] line").forEach(l => l.setAttribute("stroke", "#1e293b"));
+  plot.addEventListener("click", () => {
+    const d = plot.value; if (!d) return;
+    stop(); setSeason(d.season, seasonMatches(d.season).findIndex(m => m.i === d.i) + 1);
+  });
+  const holder = document.getElementById("stripPlot");
+  holder.replaceChildren(plot);
+  const lg = document.createElement("div"); lg.className = "legend";
+  lg.innerHTML = Object.entries(RES).map(([k, c]) => `<span><i style="background:${c};border-radius:2px"></i>${{ W: "Win", D: "Draw", L: "Loss" }[k]}</span>`).join("");
+  holder.appendChild(lg);
+}
+
+// ---------- hub over time (Observable Plot) ----------
+const hubRows = [];
+SEASONS.forEach(s => V[`s:${s}`].nodes.forEach(n => hubRows.push({ season: s, p: n.p, share: n.share })));
+const hubPlayers = new Set(SEASONS.flatMap(s => V[`s:${s}`].nodes.slice(0, 2).map(n => n.p)));
+const labelled = new Set(SEASONS.map(s => V[`s:${s}`].nodes[0].p));
+function renderHub() {
+  const rows = hubRows.filter(r => hubPlayers.has(r.p) || r.p === state.hover);
+  const hl = state.hover && rows.some(r => r.p === state.hover) ? state.hover : "Leah Williamson";
+  const plot = Plot.plot({
+    width: 380, height: 200, marginLeft: 36, marginRight: 92, marginTop: 14, marginBottom: 26,
+    style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter, sans-serif", fontSize: "11px" },
+    x: { type: "point", domain: SEASONS, label: null, padding: 0.3 },
+    y: { tickFormat: "%", grid: true, label: null, domain: [Math.min(0.1, d3.min(rows, r => r.share)), 0.27], ticks: 4 },
+    marks: [
+      Plot.line(rows, { x: "season", y: "share", z: "p", stroke: d => d.p === hl ? ARS : "#475569", strokeWidth: d => d.p === hl ? 2.5 : 1.3 }),
+      Plot.dot(rows, { x: "season", y: "share", fill: d => d.p === hl ? ARS : "#64748b", r: d => d.p === hl ? 4 : 2.5, stroke: d => d.season === state.season ? "#fff" : null }),
+      Plot.text(rows.filter(r => labelled.has(r.p) || r.p === hl), Plot.selectLast({ x: "season", y: "share", z: "p", text: d => surname(d.p), dx: 6, textAnchor: "start", fill: d => d.p === hl ? "#e5e7eb" : "#94a3b8" })),
+      Plot.tip(rows, Plot.pointer({ x: "season", y: "share", z: "p", fill: "#111827", stroke: "#334155", title: d => `${d.p}\n${d.season}: ${fmtP1(d.share)}` })),
+    ],
+  });
+  plot.querySelectorAll("g[aria-label=y-grid] line").forEach(l => l.setAttribute("stroke", "#1e293b"));
+  document.getElementById("hubPlot").replaceChildren(plot);
+}
+
+// ---------- state changes + play ----------
+function setSeason(s, idx = 0) { state.season = s; state.idx = idx; render(true); }
+function setIdx(i) { state.idx = i; render(true); }
+let timer = null;
+function play() {
+  state.playing = true; d3.select("#play").text("❚❚ Pause");
+  const n = seasonMatches(state.season).length;
+  if (state.idx >= n) state.idx = 0;
+  const step = () => {
+    if (!state.playing) return;
+    if (state.idx >= n) { setIdx(0); stop(); return; }
+    setIdx(state.idx + 1);
+    timer = setTimeout(step, 1600);
+  };
+  step();
+}
+function stop() { state.playing = false; clearTimeout(timer); d3.select("#play").text("▶ Play matches"); }
+
+// legend
+d3.select("#legend").html(Object.values(GROUPS).map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join("") +
+  `<span><span class="bar"></span>link width = passes between the pair</span><span><i style="background:#fff;width:6px;height:6px"></i>a pass in flight</span>`);
+
+render(true);
+window.__ready = true;
+window.__finalFrame = () => {
+  stop(); state.season = "2020–21"; state.idx = 0; render(false);
+  pos.forEach(p => { p.x = p.tx; p.y = p.ty; });
+  setTimeout(() => { state.hover = "Leah Williamson"; highlight(); frozen = true; }, 700);
+};
+</script>
+</body>
+</html>

@@ -9,10 +9,11 @@ Each day explores a different dataset and practices a different chart technique:
 ## Progress
 
 <!-- PROGRESS:START -->
-**10 / 100 days complete**
+**11 / 100 days complete**
 
 | Day | Date | Project | Chart type | Live |
 |---|---|---|---|---|
+| 011 | 2026-12-13 | [Arsenal Women's Passing Network: Who Holds the Team Together?](days/day-011) | Animated passing network with flowing passes + linked involvement bars + match strip (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-011/chart.html) |
 | 010 | 2026-12-12 | [NYC's Air Got Cleaner Everywhere. Did the Dirtiest Neighborhoods Catch Up?](days/day-010) | Dumbbell chart + linked NYC choropleth + trend lines | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-010/chart.html) |
 | 009 | 2026-12-11 | [Home Advantage: Where Is It Hardest to Win Away in International Football?](days/day-009) | Animated world choropleth + spinning globe + linked home-vs-away scatter (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-009/chart.html) |
 | 008 | 2026-12-10 | [Richer and Cleaner? Who Cut CO2 While Their Economy Grew](days/day-008) | Connected scatter (log–log paths) + linked change scatter | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-008/chart.html) |
