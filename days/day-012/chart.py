@@ -59,6 +59,110 @@ def load() -> pd.DataFrame:
     return df
 
 
+FINDINGS_CSS = """
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { background: #0b0f17; color: #e5e7eb; font-family: Inter, ui-sans-serif, system-ui, sans-serif; margin: 0; padding: 16px; }
+    #vis { overflow-x: auto; }
+    .vega-bindings { color: #e5e7eb; font-size: 14px; padding: 4px 16px 0; }
+    .vega-bindings label { margin-right: 6px; }
+    .findings { max-width: 860px; padding: 8px 16px 40px; line-height: 1.6; }
+    .findings h2 { font-size: 20px; font-weight: 600; margin: 28px 0 6px; }
+    .findings h3 { font-size: 15px; font-weight: 600; margin: 22px 0 4px; color: #e5e7eb; }
+    .findings p, .findings li { color: #cbd5e1; font-size: 15px; }
+    .findings .lede { color: #e5e7eb; font-size: 16px; }
+    .findings strong { color: #e5e7eb; }
+    .findings .note { color: #94a3b8; font-size: 13px; border-top: 1px solid #1e293b; padding-top: 12px; margin-top: 26px; }
+  </style>
+"""
+
+
+def add_findings(html_path: Path, findings: str) -> None:
+    """Put a written summary of the findings under the chart on the day's page."""
+    html = html_path.read_text()
+    html = html.replace("</head>", FINDINGS_CSS + "</head>", 1)
+    html = html.replace("</body>", findings + "\n</body>", 1)
+    html_path.write_text(html)
+
+
+def findings_html(df: pd.DataFrame) -> str:
+    """Every number below is computed here from the saved data."""
+    c = df[df.cont != "World"]
+    n = c.code.nunique()
+
+    def q(col, y, p):
+        return c.loc[c.year == y, col].quantile(p)
+
+    def spread(col, y):
+        return round(q(col, y, 0.75) - q(col, y, 0.25), 2)
+
+    def ext(col, y, fn):
+        s = c[c.year == y].set_index("country")[col]
+        k = getattr(s, fn)()
+        return k, s[k]
+
+    lo50, lo50v = ext("e0", 1950, "idxmin")
+    hi50, hi50v = ext("e0", 1950, "idxmax")
+    lo19, lo19v = ext("e0", 2019, "idxmin")
+    hi19, hi19v = ext("e0", 2019, "idxmax")
+    w0 = c.pivot(index="country", columns="year", values="e0")
+    w65 = c.pivot(index="country", columns="year", values="e65")
+    g0, g65 = (w0[2019] - w0[1950]), (w65[2019] - w65[1950])
+    conts = c.drop_duplicates("country").set_index("country").cont
+    by_cont = g65.groupby(conts).median()
+    kor0, kor65 = w0.loc["South Korea"], w65.loc["South Korea"]
+    fell = int((w0[2021] < w0[2019]).sum())
+    f = lambda x: f"{round(x, 2):g}"
+
+    return f"""
+<section class="findings">
+  <h2>What I found</h2>
+  <p class="lede">Since 1950, people everywhere have come to live much longer, and newborns' life expectancy is now far more similar
+  from country to country. The gap hasn't gone away, though. It has moved to old age: once people reach 65, where they live
+  makes a bigger difference than it did in 1950.</p>
+
+  <h3>1. At birth, countries converged</h3>
+  <p>In 1950 the middle half of the {n} countries and territories spanned <strong>{f(spread('e0', 1950))} years</strong>
+  of life expectancy at birth. By 2019 that was <strong>{f(spread('e0', 2019))} years</strong>, while the median country
+  went from {f(q('e0', 1950, .5))} to {f(q('e0', 2019, .5))}. The extremes moved closer too: {lo50} ({f(lo50v)}) to {hi50} ({f(hi50v)})
+  in 1950, and {lo19} ({f(lo19v)}) to {hi19} ({f(hi19v)}) in 2019. On the ridgelines you can see this as the shapes sliding right and
+  getting narrower each decade.</p>
+
+  <h3>2. After 65, they pulled apart</h3>
+  <p>Switch to <em>at 65</em> and the picture flips. The middle half of countries spanned only <strong>{f(spread('e65', 1950))} years</strong>
+  in 1950 and <strong>{f(spread('e65', 2019))} years</strong> in 2019. At 80 it's the same: {f(spread('e80', 1950))} years in 1950
+  and {f(spread('e80', 2019))} in 2019. The ridges get flatter and wider over time instead of narrower.</p>
+
+  <h3>3. Why I think this happens</h3>
+  <p>The median country gained <strong>{f(g0.median())} years</strong> of life expectancy at birth from 1950 to 2019, but only
+  <strong>{f(g65.median())} years</strong> at 65. That says most of the progress came from more people surviving childhood
+  and early adulthood, the area where countries that started far behind caught up. Gains after 65 were much less even:
+  the median country in Africa added {f(by_cont['Africa'])} years at 65, compared with {f(by_cont['Europe'])} in Europe.
+  My interpretation, which this dataset can't test directly, is that surviving childhood depends on basics that spread
+  around the world, like vaccines, clean water and better nutrition, while living longer after 65 depends on expensive,
+  ongoing care for chronic disease, which richer health systems provide more of.</p>
+
+  <h3>4. South Korea is the extreme case</h3>
+  <p>Click any dot to follow a country. South Korea, selected by default, went from {f(kor0[1950])} years at birth in 1950 to
+  {f(kor0[2019])} in 2019, a rise of {f(g0['South Korea'])} years, the largest of any country. It also gained
+  {f(g65['South Korea'])} years at 65, tied with Singapore for the largest increase. It went from the bottom of the 1950 ridge
+  to near the top of the 2019 one.</p>
+
+  <h3>5. 2020–21 broke the trend</h3>
+  <p>Life expectancy at birth was lower in 2021 than in 2019 in <strong>{fell} of {n}</strong> countries. Those were the first
+  two years of the COVID-19 pandemic. The spread at 65 also grew again, to {f(spread('e65', 2021))} years.</p>
+
+  <h3>Bottom line</h3>
+  <p>"Everyone lives longer now" is true, but inequality between countries didn't disappear. It moved from whether you
+  survive childhood to how long you live once you're old.</p>
+
+  <p class="note">How to read this: these are period life expectancies (UN World Population Prospects via Our World in Data).
+  Every country or territory counts once, so Monaco weighs the same as India in the ridgelines and percentiles.
+  "Middle half" means the 25th to 75th percentile of countries.</p>
+</section>"""
+
+
 df = load()
 # Keep the inline data small: yearly values carry only the code; names, continents
 # and jitter live in a 236-row lookup table joined in the browser.
@@ -213,5 +317,6 @@ if __name__ == "__main__":
     from PIL import Image
     png = HERE / "chart.png"
     Image.open(png).convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT).save(png, optimize=True)
+    add_findings(HERE / "chart.html", findings_html(df))
     print(meta["summary"])
     print("Saved day 012")

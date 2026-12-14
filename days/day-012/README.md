@@ -25,5 +25,10 @@ Almost every country lives longer than it did in 1950. But did the countries get
 - **South Korea is the extreme case.** Its life expectancy at birth was 21.3 in 1950 and 83.7 in 2019, a 62.4-year rise, the largest of any country (North Korea is second at 59.4).
 - **2021 broke the trend.** Life expectancy at birth was lower in 2021 than in 2019 in 183 of the 235 countries, and the middle-50% spread at 65 grew again to 4.8 years.
 
+## What it means
+"Everyone lives longer now" is true, but inequality between countries didn't disappear. It moved from whether you survive childhood to how long you live once you're old. The median country gained 22.7 years at birth from 1950 to 2019 but only 4.9 years at 65, so most of the progress came from more people surviving childhood and early adulthood, where countries that started far behind caught up. My interpretation, which this dataset can't test directly, is that surviving childhood depends on basics that spread around the world (vaccines, clean water, better nutrition), while living longer after 65 depends on expensive, ongoing care for chronic disease that richer health systems provide more of. One caveat: every country or territory counts once, so Monaco weighs the same as India in the percentiles.
+
+The interactive page has the full written summary under the chart.
+
 ## Skills practiced
 Ridgeline plot · `transform_density` · faceted layers · radio parameter inside `calculate` · range-slider parameter · jitter with `yOffset` · quantile aggregates (q1/q3) · click selection across views · expression titles · `transform_lookup`
