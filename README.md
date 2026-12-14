@@ -9,10 +9,11 @@ Each day explores a different dataset and practices a different chart technique:
 ## Progress
 
 <!-- PROGRESS:START -->
-**11 / 100 days complete**
+**12 / 100 days complete**
 
 | Day | Date | Project | Chart type | Live |
 |---|---|---|---|---|
+| 012 | 2026-12-14 | [Life Expectancy Since 1950: The Gap Closed at Birth, but Widened at 65](days/day-012) | Ridgeline (faceted density) + linked strip plot + country history | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-012/chart.html) |
 | 011 | 2026-12-13 | [Arsenal Women's Passing Network: Who Holds the Team Together?](days/day-011) | Animated passing network with flowing passes + linked involvement bars + match strip (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-011/chart.html) |
 | 010 | 2026-12-12 | [NYC's Air Got Cleaner Everywhere. Did the Dirtiest Neighborhoods Catch Up?](days/day-010) | Dumbbell chart + linked NYC choropleth + trend lines | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-010/chart.html) |
 | 009 | 2026-12-11 | [Home Advantage: Where Is It Hardest to Win Away in International Football?](days/day-009) | Animated world choropleth + spinning globe + linked home-vs-away scatter (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-009/chart.html) |
