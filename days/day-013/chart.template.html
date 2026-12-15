@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 013 · NFL Scorigami</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --new:#fbbf24; --hi:#22d3ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; line-height:1.5; }
+  .sub b { color:var(--text); }
+  .intro { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 16px; max-width:880px; }
+  .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:10px; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; font:600 13px Inter, sans-serif; cursor:pointer; }
+  button:hover { border-color:var(--muted); }
+  #play { min-width:96px; }
+  .seg { display:flex; flex-wrap:wrap; border:1px solid var(--grid); border-radius:8px; overflow:hidden; }
+  .seg label { font-size:13px; padding:6px 10px; cursor:pointer; color:var(--muted); }
+  .seg input { display:none; }
+  .seg label:has(input:checked) { background:var(--panel); color:var(--text); box-shadow: inset 0 -2px 0 var(--new); }
+  .scrub { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); flex:1; min-width:240px; }
+  .scrub input { flex:1; accent-color:var(--new); min-width:120px; }
+  .scrub output { color:var(--text); font-weight:700; font-size:15px; font-variant-numeric:tabular-nums; min-width:40px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--bg); border:1px solid var(--grid); border-radius:12px; padding:10px; min-width:0; }
+  .card h3 { margin:2px 4px 8px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h3 small { color:var(--muted); font-weight:400; }
+  .col { display:flex; flex-direction:column; gap:16px; min-width:0; }
+  svg { display:block; width:100%; height:auto; }
+  #board { cursor:grab; touch-action:none; }
+  .cell { cursor:pointer; }
+  .ring { fill:none; stroke:var(--new); pointer-events:none; }
+  .ax text { fill:var(--muted); font:500 10px Inter, sans-serif; }
+  .ax .ttl { fill:var(--text); font:600 11px Inter, sans-serif; }
+  .legendrow { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:6px 4px 0; font-size:12px; color:var(--muted); }
+  .legendrow .sw { display:inline-block; width:11px; height:11px; border-radius:2px; vertical-align:-1px; margin-right:5px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .stat { background:var(--panel); border-radius:10px; padding:8px 10px; min-width:0; }
+  .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .stat .v { font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; white-space:nowrap; }
+  .stat .v small { font-size:12px; font-weight:500; color:var(--muted); }
+  #selTitle { font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; margin:0 4px; }
+  .selmeta { font-size:12.5px; color:var(--muted); line-height:1.55; margin:4px 4px 6px; }
+  .selmeta b { color:var(--text); font-weight:600; }
+  .note { font-size:12px; color:var(--muted); margin:8px 4px 0; line-height:1.5; }
+  .note b { color:var(--text); }
+  #bottom { margin-top:16px; }
+  #barsPlot svg { cursor:pointer; }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:290px; }
+  #tip .t { font-weight:700; font-size:14px; }
+  #tip .m { color:var(--muted); }
+  #tip .n { color:var(--new); font-weight:600; }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.5; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>NFL Scorigami: Are Brand-New Final Scores Running Out?</h1>
+  <p class="sub">Press <b>Play</b> to watch a century of NFL final scores fill the board season by season, or drag the slider. Hover a square for its story, click one to fly in and see when it happened. Hover the bars at the bottom to light up the scores a season added.</p>
+  <p class="intro">"Scorigami" is a final score that has <b>never happened before</b> in NFL history. Each square below is one possible final score: the winner's points across, the loser's points down. Lit squares have happened at least once; <b style="color:var(--new)">amber rings</b> mark scores that were brand new in the season on the slider.</p>
+
+  <div class="controls">
+    <button id="play">▶ Play</button>
+    <div class="scrub">Season <input id="season" type="range" step="1"><output id="seasonOut"></output></div>
+    <div class="seg" id="mode">
+      <label><input type="radio" name="mode" value="count" checked>Times it happened</label>
+      <label><input type="radio" name="mode" value="era">Season first seen</label>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Every final score, winner × loser <small>scroll to zoom · drag to pan · double-click to reset</small></h3>
+      <svg id="board"></svg>
+      <div class="legendrow">
+        <span id="legend"></span>
+        <span><span class="sw" style="background:none;border:1.5px solid var(--new);border-radius:50%"></span>new this season</span>
+        <span style="display:flex;gap:8px;margin-left:auto"><button id="fly">Fly to the crowded corner</button><button id="reset">Reset zoom</button></span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="stats">
+        <div class="stat"><div class="k">Games so far</div><div class="v" id="sGames"></div></div>
+        <div class="stat"><div class="k">Distinct scores</div><div class="v" id="sDistinct"></div></div>
+        <div class="stat"><div class="k">New this season</div><div class="v" id="sNew"></div></div>
+        <div class="stat"><div class="k">Happened only once</div><div class="v" id="sOnce"></div></div>
+      </div>
+      <div class="card">
+        <h3>Selected score <small>click any square</small></h3>
+        <div id="selTitle"></div>
+        <div class="selmeta" id="selMeta"></div>
+        <div id="selPlot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="bottom">
+    <h3>How often did a game end in a never-before-seen score? <small>share of each season's games · hover to light up that season's new scores · click to jump</small></h3>
+    <div id="barsPlot"></div>
+    <p class="note" id="barsNote"></p>
+  </div>
+
+  <p class="foot">Data: <a href="https://github.com/fivethirtyeight/nfl-elo-game">FiveThirtyEight NFL Elo games</a> for 1920–1998 (includes the AFL's 1960–69 games) and <a href="https://github.com/nflverse/nfldata">nflverse games</a> from 1999, regular season and playoffs. Teams are shown with the franchise codes the sources use (e.g. 1940s Rams games appear as LAR). Day 013 of <a href="https://github.com/bruhclient123/100-days-of-data">100 Days of Data</a>.</p>
+</div>
+<div id="tip"></div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const SEASONS = DATA.seasons, S0 = SEASONS[0], S1 = SEASONS[SEASONS.length - 1];
+const MAXW = d3.max(DATA.cells, d => d.w), MAXL = d3.max(DATA.cells, d => d.l);
+const byKey = new Map(DATA.cells.map(d => [d.w + "-" + d.l, d]));
+DATA.cells.forEach(d => { d.key = d.w + "-" + d.l; d.firstSeason = d.s[0]; });
+const perSeason = new Map(DATA.perSeason.map(d => [d.season, d]));
+DATA.perSeason.forEach(d => d.pct = d.new / d.games);
+
+let season = S1, mode = "count", selected = null, hoverSeason = null, playing = null;
+
+// ---------- board ----------
+const C = 10, M = { t: 34, r: 12, b: 10, l: 40 };
+const W = M.l + (MAXW + 1) * C + M.r, H = M.t + (MAXL + 1) * C + M.b;
+const svg = d3.select("#board").attr("viewBox", [0, 0, W, H]);
+svg.append("rect").attr("width", W).attr("height", H).attr("fill", "#0b0f17");
+const view = svg.append("g");
+const x = w => M.l + w * C, y = l => M.t + l * C;
+
+// all possible squares (winner >= loser)
+const slots = [];
+for (let w = 0; w <= MAXW; w++) for (let l = 0; l <= Math.min(w, MAXL); l++) slots.push({ w, l, key: w + "-" + l, cell: byKey.get(w + "-" + l) || null });
+
+const ax = view.append("g").attr("class", "ax");
+for (let w = 0; w <= MAXW; w += 5) ax.append("text").attr("x", x(w) + C / 2).attr("y", M.t - 6).attr("text-anchor", "middle").text(w);
+for (let l = 0; l <= MAXL; l += 5) ax.append("text").attr("x", M.l - 6).attr("y", y(l) + C / 2 + 3.5).attr("text-anchor", "end").text(l);
+ax.append("text").attr("class", "ttl").attr("x", M.l).attr("y", 12).text("Winner's points →");
+ax.append("text").attr("class", "ttl").attr("transform", `translate(12,${M.t}) rotate(90)`).text("Loser's points →");
+
+selected = slots.find(d => d.key === "20-17");
+const cells = view.append("g").selectAll("rect").data(slots, d => d.key).join("rect")
+  .attr("class", "cell").attr("x", d => x(d.w) + 0.6).attr("y", d => y(d.l) + 0.6)
+  .attr("width", C - 1.2).attr("height", C - 1.2).attr("rx", 1.5)
+  .attr("fill", "#111827").attr("stroke", "none");
+const rings = view.append("g");
+const selBox = view.append("rect").attr("fill", "none").attr("stroke", "#fff").attr("stroke-width", 1.6).attr("width", C + 1).attr("height", C + 1).attr("rx", 2).attr("pointer-events", "none");
+
+const countThrough = (cell, s) => cell ? d3.bisectRight(cell.s, s) : 0;
+const countColor = d3.scaleSequentialLog([1, d3.max(DATA.cells, d => d.s.length)], d3.interpolateRgbBasis(["#3b2f7a", "#8b7cff", "#22d3ee", "#a3e635", "#fbbf24"]));
+const eraColor = d3.scaleSequential([S0, S1], d3.interpolateRgbBasis(["#f472b6", "#8b7cff", "#22d3ee", "#34d399"]));
+const EMPTY = "#111827";
+
+function fillOf(d) {
+  const n = countThrough(d.cell, season);
+  if (!n) return EMPTY;
+  if (hoverSeason != null && d.cell.firstSeason !== hoverSeason) return "#1f2937";
+  return mode === "count" ? countColor(n) : eraColor(d.cell.firstSeason);
+}
+
+function drawLegend() {
+  const el = document.getElementById("legend");
+  el.innerHTML = "";
+  const leg = mode === "count"
+    ? Plot.legend({ color: { type: "log", domain: countColor.domain(), interpolate: countColor.interpolator() }, label: "Times it happened", width: 210, tickFormat: "~s", style: { background: "transparent", color: "#94a3b8" } })
+    : Plot.legend({ color: { type: "linear", domain: eraColor.domain(), interpolate: eraColor.interpolator() }, label: "Season first seen", width: 210, tickFormat: "d", style: { background: "transparent", color: "#94a3b8" } });
+  el.appendChild(leg);
+}
+
+function render(animate = true) {
+  const t = animate ? cells.transition().duration(playing ? 220 : 450) : cells;
+  t.attr("fill", fillOf);
+  // rings for brand-new scores this season
+  const fresh = hoverSeason == null ? slots.filter(d => d.cell && d.cell.firstSeason === season) : [];
+  rings.selectAll("circle").data(fresh, d => d.key).join(
+    enter => enter.append("circle").attr("cx", d => x(d.w) + C / 2).attr("cy", d => y(d.l) + C / 2)
+      .attr("class", "ring").attr("fill", "none").attr("stroke", "#fbbf24").attr("r", C * 2.2).attr("stroke-width", 2).attr("opacity", 0)
+      .call(e => e.transition().duration(500).attr("r", C * 0.85).attr("opacity", 1).attr("stroke-width", 1.4)),
+    update => update,
+    exit => exit.transition().duration(250).attr("opacity", 0).remove());
+  if (selected) selBox.attr("x", x(selected.w) - 0.5).attr("y", y(selected.l) - 0.5).attr("opacity", 1); else selBox.attr("opacity", 0);
+  updateStats();
+  updateSelected();
+  updateBars();
+}
+
+// ---------- zoom ----------
+const zoom = d3.zoom().scaleExtent([1, 8]).translateExtent([[0, 0], [W, H]]).on("zoom", e => view.attr("transform", e.transform));
+svg.call(zoom).on("dblclick.zoom", null);
+svg.on("dblclick", () => svg.transition().duration(900).call(zoom.transform, d3.zoomIdentity));
+function flyTo(x0, y0, x1, y1, ms = 1100) {
+  const k = Math.min(8, 0.92 / Math.max((x1 - x0) / W, (y1 - y0) / H));
+  const tr = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  svg.transition().duration(ms).ease(d3.easeCubicInOut).call(zoom.transform, tr);
+}
+document.getElementById("fly").onclick = () => flyTo(x(0) - 30, y(0) - 30, x(38), y(31));
+document.getElementById("reset").onclick = () => svg.transition().duration(900).call(zoom.transform, d3.zoomIdentity);
+
+// ---------- tooltip ----------
+const tip = d3.select("#tip");
+function showTip(ev, html) {
+  tip.html(html).style("opacity", 1);
+  const r = tip.node().getBoundingClientRect();
+  let lx = ev.clientX + 14, ly = ev.clientY + 14;
+  if (lx + r.width > innerWidth - 8) lx = ev.clientX - r.width - 14;
+  if (ly + r.height > innerHeight - 8) ly = ev.clientY - r.height - 14;
+  tip.style("left", lx + "px").style("top", ly + "px");
+}
+const hideTip = () => tip.style("opacity", 0);
+const fmt = d3.format(",");
+cells.on("pointermove", (ev, d) => {
+  const n = countThrough(d.cell, season);
+  let h = `<div class="t">${d.w}–${d.l}</div>`;
+  if (!n) h += `<div class="m">${d.w === 1 || d.l === 1 ? "A 1-point final score is all but impossible." : "Never happened through " + season + "."}</div>` +
+    (d.cell ? `<div class="m">It finally happens in ${d.cell.firstSeason}.</div>` : "");
+  else {
+    h += `<div>Happened <b>${fmt(n)}</b> time${n > 1 ? "s" : ""} through ${season}</div>`;
+    if (d.cell.firstSeason === season) h += `<div class="n">Scorigami this season!</div>`;
+    h += `<div class="m">First: ${d.cell.first}</div>`;
+    if (n > 1 && season === S1) h += `<div class="m">Most recent: ${d.cell.last}</div>`;
+  }
+  showTip(ev, h);
+}).on("pointerleave", hideTip)
+  .on("click", (ev, d) => {
+    selected = d.cell ? d : { ...d };
+    flyTo(x(d.w) - C * 7, y(d.l) - C * 5, x(d.w) + C * 8, y(d.l) + C * 6, 900);
+    render(false);
+  });
+
+// ---------- stats ----------
+function updateStats() {
+  let games = 0, news = 0;
+  for (const d of DATA.perSeason) if (d.season <= season) games += d.games;
+  const ps = perSeason.get(season);
+  let distinct = 0, once = 0;
+  for (const c of DATA.cells) { const n = countThrough(c, season); if (n) distinct++; if (n === 1) once++; }
+  document.getElementById("sGames").textContent = fmt(games);
+  document.getElementById("sDistinct").textContent = fmt(distinct);
+  document.getElementById("sNew").innerHTML = `${ps.new} <small>of ${ps.games} games</small>`;
+  document.getElementById("sOnce").textContent = fmt(once);
+}
+
+// ---------- selected score ----------
+function updateSelected() {
+  const d = selected;
+  document.getElementById("selTitle").textContent = d ? `${d.w}–${d.l}` : "";
+  const cell = d && d.cell, n = countThrough(cell, season);
+  const meta = document.getElementById("selMeta");
+  const box = document.getElementById("selPlot");
+  box.innerHTML = "";
+  if (!cell) { meta.innerHTML = "This score has <b>never happened</b> in an NFL game."; return; }
+  if (!n) { meta.innerHTML = `Not yet seen by ${season}. First happened in <b>${cell.firstSeason}</b>: ${cell.first}.`; return; }
+  meta.innerHTML = `Happened <b>${fmt(n)}</b> time${n > 1 ? "s" : ""} through ${season}.<br>First: ${cell.first}` + (n > 1 && season === S1 ? `<br>Most recent: ${cell.last}` : "");
+  const counts = d3.rollups(cell.s.filter(s => s <= season), v => v.length, s => s).map(([s, c]) => ({ s, c }));
+  box.appendChild(Plot.plot({
+    width: 340, height: 120, marginLeft: 30, marginBottom: 24, marginTop: 20,
+    style: { background: "transparent", color: "#94a3b8", fontSize: "10px", fontFamily: "Inter, sans-serif" },
+    x: { domain: [S0, S1 + 1], tickFormat: "d", ticks: 6, label: null },
+    y: { label: "Games", grid: true, ticks: 3, tickFormat: "d" },
+    marks: [
+      Plot.ruleX([season + 0.5], { stroke: "#fbbf24", strokeDasharray: "3,3" }),
+      Plot.rectY(counts, { x1: "s", x2: d => d.s + 1, y: "c", fill: "#22d3ee", inset: 0.3 }),
+      Plot.tickX(counts.slice(0, 1), { x: d => d.s + 0.5, stroke: "#fbbf24", strokeWidth: 2 }),
+      Plot.ruleY([0], { stroke: "#334155" }),
+      Plot.tip(counts, Plot.pointerX({ x: d => d.s + 0.5, y: "c", title: d => `${d.s}: ${d.c} game${d.c > 1 ? "s" : ""}` }))
+    ]
+  }));
+}
+
+// ---------- bars: share of games that were scorigami ----------
+let barsPlot;
+function updateBars() {
+  const box = document.getElementById("barsPlot");
+  box.innerHTML = "";
+  const roll = DATA.perSeason.map((d, i, a) => {
+    const w = a.slice(Math.max(0, i - 9), i + 1);
+    return { season: d.season, avg: d3.sum(w, v => v.new) / d3.sum(w, v => v.games) };
+  });
+  barsPlot = Plot.plot({
+    width: 1060, height: 210, marginLeft: 44, marginBottom: 28,
+    style: { background: "transparent", color: "#94a3b8", fontSize: "11px", fontFamily: "Inter, sans-serif" },
+    x: { domain: [S0, S1 + 1], tickFormat: "d", ticks: 12, label: null },
+    y: { label: "Games ending in a new score", tickFormat: "%", grid: true, ticks: 5 },
+    marks: [
+      Plot.rectY(DATA.perSeason, { x1: "season", x2: d => d.season + 1, y: "pct", inset: 0.4,
+        fill: d => d.season === season ? "#fbbf24" : d.season > season ? "#1e293b" : "#8b7cff" }),
+      Plot.line(roll, { x: d => d.season + 0.5, y: "avg", stroke: "#22d3ee", strokeWidth: 2 }),
+      Plot.text([roll[roll.length - 1]], { x: d => d.season + 0.5, y: "avg", text: () => "10-season average", dy: -12, textAnchor: "end", fill: "#22d3ee", fontSize: 11 }),
+      Plot.ruleY([0], { stroke: "#334155" }),
+      Plot.tip(DATA.perSeason, Plot.pointerX({ x: d => d.season + 0.5, y: "pct",
+        title: d => `${d.season}: ${d.new} new score${d.new === 1 ? "" : "s"} in ${d.games} games (${d3.format(".1%")(d.pct)})` }))
+    ]
+  });
+  barsPlot.addEventListener("input", () => {
+    const v = barsPlot.value;
+    const hs = v ? v.season : null;
+    if (hs !== hoverSeason) { hoverSeason = hs != null && hs <= season ? hs : null; cells.transition().duration(200).attr("fill", fillOf); rings.selectAll("circle").attr("opacity", hoverSeason == null ? 1 : 0); }
+  });
+  barsPlot.addEventListener("click", () => { if (barsPlot.value) { stop(); setSeason(barsPlot.value.season); } });
+  barsPlot.addEventListener("pointerleave", () => { hoverSeason = null; cells.transition().duration(200).attr("fill", fillOf); rings.selectAll("circle").attr("opacity", 1); });
+  box.appendChild(barsPlot);
+}
+
+// ---------- controls ----------
+const slider = document.getElementById("season");
+slider.min = S0; slider.max = S1; slider.value = season;
+const out = document.getElementById("seasonOut");
+function setSeason(s, animate = true) { season = +s; slider.value = season; out.textContent = season; render(animate); }
+slider.oninput = () => { stop(); setSeason(slider.value); };
+d3.selectAll("#mode input").on("change", function () { mode = this.value; drawLegend(); render(true); });
+const playBtn = document.getElementById("play");
+function stop() { if (playing) { playing.stop(); playing = null; playBtn.textContent = "▶ Play"; } }
+playBtn.onclick = () => {
+  if (playing) return stop();
+  if (season >= S1) setSeason(S0, false);
+  playBtn.textContent = "❚❚ Pause";
+  let last = 0;
+  playing = d3.interval(() => {
+    if (season >= S1) return stop();
+    setSeason(season + 1);
+  }, 280);
+};
+
+const lastP = DATA.perSeason[DATA.perSeason.length - 1];
+document.getElementById("barsNote").innerHTML = `Through ${DATA.latestDate}: <b>${fmt(DATA.nGames)}</b> games and <b>${fmt(DATA.cells.length)}</b> different final scores. The ${S1} season (games played so far) has produced <b>${lastP.new}</b> new ones in ${lastP.games} games.`;
+
+drawLegend();
+setSeason(S1, false);
+window.__finalFrame = () => { stop(); setSeason(S1, false); svg.call(zoom.transform, d3.zoomIdentity); };
+window.__ready = true;
+</script>
+</body>
+</html>

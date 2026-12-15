@@ -1,0 +1,23 @@
+{
+  "day": 13,
+  "date": "2026-12-15",
+  "title": "NFL Scorigami: Are Brand-New Final Scores Running Out?",
+  "summary": "All 18,442 NFL final scores from 1920 to 2026-12-14 on one animated Scorigami board. In the 1920s, 21.9% of games ended in a never-before-seen score; in every decade since the 1980s it has stayed between 2.6% and 3.4%, so new scores keep coming, and the 2026 season has already added 8 in 208 games.",
+  "dataset": "Every NFL game's final score, 1920 to December 2026: FiveThirtyEight NFL Elo games (fivethirtyeight/nfl-elo-game) for 1920–1998, incl. the 1960–69 AFL, and nflverse games (nflverse/nfldata) from 1999",
+  "chart_type": "Animated score grid (Scorigami) + linked new-scores-per-season bars + score history strip (D3 + Plot)",
+  "skills": [
+    "JavaScript",
+    "D3",
+    "Observable Plot",
+    "Scorigami grid",
+    "heatmap",
+    "log color scale",
+    "color transitions",
+    "play/scrub controls",
+    "d3.zoom fly-to",
+    "linked views",
+    "Plot.barY",
+    "Plot.pointerX",
+    "Plot.tickX"
+  ]
+}
