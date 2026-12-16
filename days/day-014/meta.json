@@ -1,0 +1,20 @@
+{
+  "day": 14,
+  "date": "2026-12-16",
+  "title": "Uber in New York, 2014: Was It Just a Manhattan Thing?",
+  "summary": "4.5 million Uber pickups from 2014 on a map of NYC. 78.0% of NYC pickups were in Manhattan, but the outer-borough share rose from 19.5% on weekdays to 29.5% on weekends, and from April to September Brooklyn grew 2.37\u00d7 and Queens 3.50\u00d7 while Manhattan grew 1.68\u00d7.",
+  "dataset": "4.5 million Uber pickups in NYC, April\u2013September 2014 (NYC TLC via FiveThirtyEight, fivethirtyeight/uber-tlc-foil-response) + NYC community district TopoJSON (nycehs/NYC_geography)",
+  "chart_type": "Gridded pickup map (lon/lat squares on TopoJSON) + linked hourly share lines + indexed growth lines",
+  "skills": [
+    "longitude/latitude encoding",
+    "binned point map on geoshape basemap",
+    "log color scale",
+    "point-in-polygon (shapely)",
+    "click selection drives a map filter",
+    "radio parameter in filter expressions",
+    "legend-bound selection across views",
+    "transform_lookup",
+    "indexed growth lines",
+    "text readout from a selection"
+  ]
+}

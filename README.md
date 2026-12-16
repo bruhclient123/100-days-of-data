@@ -9,10 +9,11 @@ Each day explores a different dataset and practices a different chart technique:
 ## Progress
 
 <!-- PROGRESS:START -->
-**13 / 100 days complete**
+**14 / 100 days complete**
 
 | Day | Date | Project | Chart type | Live |
 |---|---|---|---|---|
+| 014 | 2026-12-16 | [Uber in New York, 2014: Was It Just a Manhattan Thing?](days/day-014) | Gridded pickup map (lon/lat squares on TopoJSON) + linked hourly share lines + indexed growth lines | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-014/chart.html) |
 | 013 | 2026-12-15 | [NFL Scorigami: Are Brand-New Final Scores Running Out?](days/day-013) | Animated score grid (Scorigami) + linked new-scores-per-season bars + score history strip (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-013/chart.html) |
 | 012 | 2026-12-14 | [Life Expectancy Since 1950: The Gap Closed at Birth, but Widened at 65](days/day-012) | Ridgeline (faceted density) + linked strip plot + country history | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-012/chart.html) |
 | 011 | 2026-12-13 | [Arsenal Women's Passing Network: Who Holds the Team Together?](days/day-011) | Animated passing network with flowing passes + linked involvement bars + match strip (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-011/chart.html) |
