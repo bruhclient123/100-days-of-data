@@ -1,5 +1,34 @@
 [
   {
+    "day": 15,
+    "date": "2026-12-17",
+    "title": "Arsenal's Bogey Teams: Who Has Arsenal Struggled Against in the Premier League?",
+    "summary": "Across 1,309 Premier League matches since 1992\u201393, Arsenal have taken 1.90 points per game overall but only 1.15 against Liverpool (18 W, 24 D, 26 L) and 1.25 against Manchester United. Over rolling 5-season windows the bogey team kept changing, from Liverpool and Manchester United to Chelsea and, since 2019\u201320, Manchester City.",
+    "dataset": "Every Arsenal Premier League match, 1992\u201393 to September 2026: footballcsv/england (1992\u201393 to 2009\u201310) and openfootball/football.json (2010\u201311 on)",
+    "chart_type": "Animated force-directed beeswarm + linked head-to-head results strip + rolling-window lines (D3 + Plot)",
+    "skills": [
+      "JavaScript",
+      "D3",
+      "Observable Plot",
+      "beeswarm",
+      "d3.forceSimulation",
+      "forceCollide",
+      "keyed enter/update/exit",
+      "transitions",
+      "play/scrub controls",
+      "rolling windows",
+      "linked views",
+      "Plot.cell",
+      "Plot.line",
+      "Plot.pointer",
+      "Plot.legend"
+    ],
+    "slug": "day-015",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-015/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-015/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-015"
+  },
+  {
     "day": 14,
     "date": "2026-12-16",
     "title": "Uber in New York, 2014: Was It Just a Manhattan Thing?",

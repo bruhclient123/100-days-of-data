@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 015 · Arsenal's Bogey Teams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --ars:#EF0107; --win:#34d399; --draw:#64748b; --loss:#fb7185; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; line-height:1.5; }
+  .sub b { color:var(--text); }
+  .intro { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 16px; max-width:880px; }
+  .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:12px; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; font:600 13px Inter, sans-serif; cursor:pointer; }
+  button:hover { border-color:var(--muted); }
+  #play { min-width:96px; }
+  .seg { display:flex; flex-wrap:wrap; border:1px solid var(--grid); border-radius:8px; overflow:hidden; }
+  .seg label { font-size:13px; padding:6px 10px; cursor:pointer; color:var(--muted); }
+  .seg input { display:none; }
+  .seg label:has(input:checked) { background:var(--panel); color:var(--text); box-shadow: inset 0 -2px 0 var(--ars); }
+  .scrub { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:13px; color:var(--muted); flex:1; min-width:240px; }
+  .scrub input { flex:1; accent-color:var(--ars); min-width:120px; }
+  .scrub output { color:var(--text); font-weight:700; font-size:15px; font-variant-numeric:tabular-nums; min-width:130px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--bg); border:1px solid var(--grid); border-radius:12px; padding:10px; min-width:0; }
+  .card h3 { margin:2px 4px 8px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h3 small { color:var(--muted); font-weight:400; }
+  .col { display:flex; flex-direction:column; gap:16px; min-width:0; }
+  svg { display:block; width:100%; height:auto; }
+  .bub { cursor:pointer; }
+  .bub circle { stroke:#0b0f17; stroke-width:1.5; }
+  .bub.sel circle { stroke:#fff; stroke-width:2.5; }
+  .bub text { fill:#0b0f17; font:700 10px Inter, sans-serif; text-anchor:middle; pointer-events:none; }
+  .ax text { fill:var(--muted); font:500 11px Inter, sans-serif; }
+  .ax .ttl { fill:var(--text); font:600 11.5px Inter, sans-serif; }
+  .ax line { stroke:var(--grid); }
+  .avg line { stroke:#e5e7eb; stroke-dasharray:4 4; stroke-opacity:.6; }
+  .avg text { fill:var(--text); font:600 11px Inter, sans-serif; }
+  .legendrow { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:4px 4px 0; font-size:12px; color:var(--muted); }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .stat { background:var(--panel); border-radius:10px; padding:8px 10px; min-width:0; }
+  .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .stat .v { font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; white-space:nowrap; }
+  #selTitle { font-size:24px; font-weight:800; margin:0 4px; }
+  .selmeta { font-size:12.5px; color:var(--muted); line-height:1.6; margin:4px 4px 6px; }
+  .selmeta b { color:var(--text); font-weight:600; }
+  .rec { display:flex; height:10px; border-radius:5px; overflow:hidden; margin:6px 4px 10px; }
+  .rec div { transition:flex-grow .6s ease; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 4px 8px; }
+  .chips button { padding:3px 9px; font-size:12px; border-radius:999px; }
+  .chips button.on { border-color:var(--text); }
+  .note { font-size:12px; color:var(--muted); margin:8px 4px 0; line-height:1.5; }
+  .note b { color:var(--text); }
+  #bottom { margin-top:16px; }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:280px; }
+  #tip .t { font-weight:700; font-size:14px; }
+  #tip .m { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.5; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Arsenal's Bogey Teams: Who Has Arsenal Struggled Against in the Premier League?</h1>
+  <p class="sub">Press <b>Play</b> to watch every Premier League season since 1992–93 roll by, or drag the slider. Switch between <b>every season so far</b> and a <b>rolling 5-season window</b> to see who the hardest opponent was at the time. Hover a bubble for the record, click one to see every match against them.</p>
+  <p class="intro">Each bubble is one club Arsenal has played in the Premier League. It sits at <b>Arsenal's points per game</b> against that club (0 = lost every match, 3 = won every match) and grows with the number of meetings. The dashed line is Arsenal's average against everyone in the same seasons, so bubbles far to its <b style="color:var(--loss)">left</b> are the bogey teams.</p>
+
+  <div class="controls">
+    <button id="play">▶ Play</button>
+    <div class="scrub">Up to <input id="season" type="range" step="1"><output id="seasonOut"></output></div>
+    <div class="seg" id="mode">
+      <label><input type="radio" name="mode" value="all" checked>Every season so far</label>
+      <label><input type="radio" name="mode" value="roll">Last 5 seasons</label>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span id="swarmTitle"></span><small>bubble size = matches played</small></h3>
+      <svg id="swarm"></svg>
+      <div class="legendrow"><span id="legend"></span></div>
+    </div>
+    <div class="col">
+      <div class="stats">
+        <div class="stat"><div class="k">Matches</div><div class="v" id="sN"></div></div>
+        <div class="stat"><div class="k">Pts / game</div><div class="v" id="sP"></div></div>
+        <div class="stat"><div class="k">Toughest</div><div class="v" id="sT"></div></div>
+      </div>
+      <div class="card">
+        <h3><span>Arsenal vs <span id="selName"></span></span><small>click any bubble</small></h3>
+        <div class="selmeta" id="selMeta"></div>
+        <div class="rec" id="rec"><div style="background:var(--win)"></div><div style="background:var(--draw)"></div><div style="background:var(--loss)"></div></div>
+        <div id="selPlot"></div>
+        <p class="note">Every league meeting, Arsenal home on top and away below. Shaded seasons are inside the current window.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="bottom">
+    <h3>Who was the bogey team? Points per game over rolling 5-season windows <small>hover for values · click a name to select it</small></h3>
+    <div class="chips" id="chips"></div>
+    <div id="linesPlot"></div>
+    <p class="note" id="linesNote"></p>
+  </div>
+
+  <p class="foot">Data: Premier League results from <a href="https://github.com/footballcsv/england">footballcsv/england</a> (1992–93 to 2009–10) and <a href="https://github.com/openfootball/football.json">openfootball/football.json</a> (2010–11 on), league matches only. A win is 3 points, a draw 1 (the Premier League has always used 3 points for a win). <span id="footLatest"></span> Day 015 of <a href="https://github.com/bruhclient123/100-days-of-data">100 Days of Data</a>.</p>
+</div>
+<div id="tip"></div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const TEAMS = DATA.teams;
+const M = DATA.matches.map(([season, date, opp, home, gf, ga]) => ({
+  season, date, opp, home: !!home, gf, ga,
+  res: gf > ga ? "W" : gf < ga ? "L" : "D", pts: gf > ga ? 3 : gf === ga ? 1 : 0
+}));
+const S0 = DATA.first, S1 = DATA.last;
+const seasonLabel = y => `${y}–${String((y + 1) % 100).padStart(2, "0")}`;
+const RES = { W: "var(--win)", D: "var(--draw)", L: "var(--loss)" };
+const RESC = { W: "#34d399", D: "#64748b", L: "#fb7185" };
+const fmt2 = d3.format(".2f");
+
+let season = S1, mode = "all", selected = TEAMS.findIndex(t => t.name === "Liverpool"), playing = null;
+
+const windowOf = (s, m) => m === "all" ? [S0, s] : [Math.max(S0, s - 4), s];
+function record(rows) {
+  const n = rows.length, w = rows.filter(d => d.res === "W").length, d_ = rows.filter(d => d.res === "D").length;
+  const pts = d3.sum(rows, d => d.pts);
+  return { n, w, d: d_, l: n - w - d_, pts, ppg: n ? pts / n : NaN, gf: d3.sum(rows, d => d.gf), ga: d3.sum(rows, d => d.ga) };
+}
+function standings(s, m) {
+  const [a, b] = windowOf(s, m);
+  const rows = M.filter(d => d.season >= a && d.season <= b);
+  const by = d3.group(rows, d => d.opp);
+  const list = [...by].map(([opp, r]) => ({ opp, ...record(r) }));
+  return { a, b, all: record(rows), list };
+}
+
+// ---------- beeswarm (D3 + forceSimulation) ----------
+const W = 720, H = 400, P = { t: 26, r: 24, b: 54, l: 24 };
+const svg = d3.select("#swarm").attr("viewBox", [0, 0, W, H]);
+const x = d3.scaleLinear([0, 3], [P.l, W - P.r]);
+const cy = P.t + (H - P.t - P.b) / 2;
+const color = d3.scaleLinear([0, 1.9, 3], ["#fb7185", "#475569", "#34d399"]).clamp(true);
+
+// background bands: worse / better than average get set on update
+const ax = svg.append("g").attr("class", "ax");
+ax.selectAll("line").data(d3.range(0, 3.01, 0.5)).join("line")
+  .attr("x1", d => x(d)).attr("x2", d => x(d)).attr("y1", P.t).attr("y2", H - P.b + 4);
+ax.selectAll("text.tick").data(d3.range(0, 3.01, 0.5)).join("text").attr("class", "tick")
+  .attr("x", d => x(d)).attr("y", H - P.b + 18).attr("text-anchor", "middle").text(d => d.toFixed(1));
+ax.append("text").attr("class", "ttl").attr("x", (P.l + W - P.r) / 2).attr("y", H - 12).attr("text-anchor", "middle")
+  .text("Arsenal's points per game against the club →");
+ax.append("text").attr("x", P.l).attr("y", H - 12).text("◀ lost every game");
+ax.append("text").attr("x", W - P.r).attr("y", H - 12).attr("text-anchor", "end").text("won every game ▶");
+
+const avg = svg.append("g").attr("class", "avg");
+avg.append("line").attr("y1", P.t - 4).attr("y2", H - P.b + 4);
+const avgText = avg.append("text").attr("y", P.t - 10).attr("text-anchor", "middle");
+
+const gB = svg.append("g");
+const nodes = new Map();      // opp -> node (persistent positions)
+let r = d3.scaleSqrt([0, 70], [0, 26]);
+const sim = d3.forceSimulation()
+  .force("x", d3.forceX(d => d.tx).strength(0.6))
+  .force("y", d3.forceY(cy).strength(0.06))
+  .force("c", d3.forceCollide(d => d.cr + 1.5).iterations(3))
+  .alphaDecay(0.03)
+  .on("tick", ticked);
+
+function ticked() {
+  gB.selectAll("g.bub").attr("transform", d => {
+    d.x = Math.max(P.l + d.cr, Math.min(W - P.r - d.cr, d.x));
+    d.y = Math.max(P.t + d.cr, Math.min(H - P.b - d.cr, d.y));
+    return `translate(${d.x},${d.y})`;
+  });
+}
+
+const tip = d3.select("#tip");
+function showTip(ev, html) {
+  tip.html(html).style("opacity", 1);
+  const t = tip.node(), bw = t.offsetWidth, bh = t.offsetHeight;
+  let lx = ev.clientX + 14, ly = ev.clientY + 14;
+  if (lx + bw > innerWidth - 8) lx = ev.clientX - bw - 14;
+  if (ly + bh > innerHeight - 8) ly = ev.clientY - bh - 14;
+  tip.style("left", lx + "px").style("top", ly + "px");
+}
+const hideTip = () => tip.style("opacity", 0);
+
+function updateSwarm(st, animate = true) {
+  const maxN = d3.max(st.list, d => d.n) || 1;
+  r = d3.scaleSqrt([0, maxN], [0, mode === "all" ? 25 : 22]);
+  color.domain([0, st.all.ppg, 3]);
+  st.list.forEach(d => {
+    let n = nodes.get(d.opp);
+    if (!n) { n = { opp: d.opp, x: x(d.ppg) + (Math.random() - 0.5) * 4, y: cy + (Math.random() - 0.5) * 20, cr: 0 }; nodes.set(d.opp, n); }
+    Object.assign(n, d, { tx: x(d.ppg), tr: r(d.n) });
+  });
+  const live = st.list.map(d => nodes.get(d.opp));
+  const g = gB.selectAll("g.bub").data(live, d => d.opp).join(
+    enter => {
+      const e = enter.append("g").attr("class", "bub").attr("transform", d => `translate(${d.x},${d.y})`);
+      e.append("circle").attr("r", 0);
+      e.append("text").attr("dy", "0.35em");
+      e.on("pointermove", (ev, d) => {
+        const t = TEAMS[d.opp];
+        showTip(ev, `<div class="t">Arsenal vs ${t.name}</div>
+          <div class="m">${st0().a === st0().b ? seasonLabel(st0().a) : seasonLabel(st0().a) + " to " + seasonLabel(st0().b)}</div>
+          <div><b>${d.w}</b> W · <b>${d.d}</b> D · <b>${d.l}</b> L in ${d.n} match${d.n > 1 ? "es" : ""}</div>
+          <div>Goals ${d.gf}–${d.ga} · <b>${fmt2(d.ppg)}</b> points per game</div>`);
+      }).on("pointerleave", hideTip).on("click", (ev, d) => { select(d.opp); });
+      return e;
+    },
+    update => update,
+    exit => exit.call(s => s.select("circle").transition().duration(400).attr("r", 0)).transition().duration(400).remove()
+  );
+  g.classed("sel", d => d.opp === selected);
+  g.sort((a, b) => b.n - a.n);
+  const t = animate ? d3.transition().duration(700).ease(d3.easeCubicOut) : null;
+  const circ = g.select("circle"), txt = g.select("text");
+  (t ? circ.transition(t) : circ).attr("r", d => d.tr).attr("fill", d => color(d.ppg));
+  txt.text(d => d.tr >= 11 ? TEAMS[d.opp].code : "").style("font-size", d => d.tr >= 18 ? "11px" : "9px");
+  live.forEach(d => d.cr = d.tr);   // collide on target radius so the swarm settles while circles grow
+  sim.nodes(live);
+  sim.force("x").x(d => d.tx);
+  sim.force("c").radius(d => d.cr + 1.5);
+  sim.alpha(animate ? 0.9 : 1).restart();
+  if (!animate) { sim.stop(); for (let i = 0; i < 400; i++) sim.tick(); ticked(); }
+  const ax_ = x(st.all.ppg);
+  (animate ? avg.transition(t) : avg).attr("transform", `translate(${ax_},0)`);
+  avgText.text(`Arsenal vs everyone: ${fmt2(st.all.ppg)}`);
+}
+let _st = null; const st0 = () => _st;
+
+function drawLegend(st) {
+  const el = Plot.legend({ color: { type: "linear", domain: [0, st.all.ppg, 3], range: ["#fb7185", "#475569", "#34d399"], label: "Points per game vs that club (grey = Arsenal's average)" },
+    width: 300, style: { background: "transparent", color: "#94a3b8", fontSize: "11px" } });
+  d3.select("#legend").selectAll("*").remove();
+  d3.select("#legend").node().append(el);
+}
+
+// ---------- selected club panel (Plot) ----------
+function updateSelected(st) {
+  const t = TEAMS[selected];
+  d3.select("#selName").text(t.name);
+  const inW = st.list.find(d => d.opp === selected);
+  const allRows = M.filter(d => d.opp === selected);
+  const all = record(allRows);
+  const win = inW || { n: 0 };
+  const wtxt = st.a === st.b ? seasonLabel(st.a) : `${seasonLabel(st.a)} to ${seasonLabel(st.b)}`;
+  d3.select("#selMeta").html(win.n
+    ? `<b>${wtxt}:</b> ${win.w} W · ${win.d} D · ${win.l} L, goals ${win.gf}–${win.ga}, <b>${fmt2(win.ppg)}</b> pts/game (Arsenal's average: ${fmt2(st.all.ppg)})<br>
+       <b>All ${all.n} meetings:</b> ${all.w} W · ${all.d} D · ${all.l} L, ${fmt2(all.ppg)} pts/game`
+    : `<b>${wtxt}:</b> no league meetings.<br><b>All ${all.n} meetings:</b> ${all.w} W · ${all.d} D · ${all.l} L, ${fmt2(all.ppg)} pts/game`);
+  const rec = win.n ? win : { w: 0, d: 0, l: 0 };
+  d3.select("#rec").selectAll("div").data([rec.w, rec.d, rec.l]).style("flex-grow", d => d).style("flex-basis", "0");
+  const el = Plot.plot({
+    width: 380, height: 118, marginLeft: 44, marginBottom: 26, marginTop: 6, marginRight: 8,
+    style: { background: "transparent", color: "#94a3b8", fontSize: "10.5px" },
+    x: { domain: [S0 - 0.5, S1 + 0.5], ticks: [1995, 2005, 2015, 2025], tickFormat: d => `'${String(d % 100).padStart(2, "0")}`, label: null },
+    y: { domain: ["Home", "Away"], label: null },
+    marks: [
+      Plot.rectX([{ x1: st.a - 0.5, x2: st.b + 0.5 }], { x1: "x1", x2: "x2", fill: "#EF0107", fillOpacity: 0.13 }),
+      Plot.rect(allRows, { x1: d => d.season - 0.5, x2: d => d.season + 0.5, y: d => d.home ? "Home" : "Away", fill: d => RESC[d.res], inset: 0.6, rx: 2 }),
+      Plot.tip(allRows, Plot.pointer({ x: "season", y: d => d.home ? "Home" : "Away",
+        title: d => `${d.date} · ${d.home ? "Arsenal " + d.gf + "–" + d.ga + " " + TEAMS[d.opp].short : TEAMS[d.opp].short + " " + d.ga + "–" + d.gf + " Arsenal"}\n${{ W: "Arsenal win", D: "Draw", L: "Arsenal loss" }[d.res]}` }))
+    ]
+  });
+  d3.select("#selPlot").selectAll("*").remove();
+  d3.select("#selPlot").node().append(el);
+}
+
+// ---------- rolling lines (Plot) ----------
+const T20 = d3.rollups(M, v => record(v), d => d.opp).filter(([, v]) => v.n >= 20).sort((a, b) => a[1].ppg - b[1].ppg);
+const FOCUS = T20.slice(0, 5).map(d => d[0]);
+const LINE_COLORS = ["#fb7185", "#fbbf24", "#22d3ee", "#60a5fa", "#a3e635", "#8b7cff"];
+const roll = [];
+const rollAll = [];
+const bogey = [];
+for (let s = S0 + 4; s <= S1; s++) {
+  const st = standings(s, "roll");
+  rollAll.push({ season: s, ppg: st.all.ppg });
+  st.list.forEach(d => roll.push({ season: s, opp: d.opp, ppg: d.ppg, n: d.n, w: d.w, d: d.d, l: d.l }));
+  const elig = st.list.filter(d => d.n >= 6).sort((a, b) => a.ppg - b.ppg || b.n - a.n)[0];
+  bogey.push({ season: s, opp: elig.opp, ppg: elig.ppg });
+}
+function chipList() {
+  const ids = [...FOCUS];
+  if (!ids.includes(selected)) ids.push(selected);
+  return ids;
+}
+function updateLines() {
+  const ids = chipList();
+  const col = new Map(ids.map((id, i) => [id, LINE_COLORS[i % LINE_COLORS.length]]));
+  d3.select("#chips").selectAll("button").data(ids, d => d).join("button")
+    .classed("on", d => d === selected)
+    .html(d => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col.get(d)};margin-right:5px"></span>${TEAMS[d].short}`)
+    .on("click", (ev, d) => select(d));
+  const rows = roll.filter(d => ids.includes(d.opp));
+  const el = Plot.plot({
+    width: 1060, height: 300, marginLeft: 44, marginBottom: 40, marginTop: 34, marginRight: 16,
+    style: { background: "transparent", color: "#94a3b8", fontSize: "11px" },
+    x: { domain: [S0 + 4 - 0.5, S1 + 0.5], label: "Last season of the 5-season window →", tickFormat: d => seasonLabel(d), ticks: d3.range(1996, S1 + 1, 4) },
+    y: { domain: [0, 3.4], grid: true, label: "↑ Arsenal pts per game vs club", ticks: [0, 0.5, 1, 1.5, 2, 2.5, 3] },
+    marks: [
+      Plot.ruleX([season], { stroke: "#EF0107", strokeOpacity: season >= S0 + 4 ? 0.8 : 0, strokeWidth: 1.5 }),
+      Plot.line(rollAll, { x: "season", y: "ppg", stroke: "#e5e7eb", strokeDasharray: "4 4", strokeOpacity: 0.6 }),
+      Plot.text(rollAll.slice(-1), { x: "season", y: "ppg", text: () => "vs everyone", dx: -4, dy: -10, textAnchor: "end", fill: "#e5e7eb", fontSize: 10.5 }),
+      Plot.line(rows, { x: "season", y: "ppg", z: "opp", stroke: d => col.get(d.opp), strokeWidth: d => d.opp === selected ? 3.2 : 1.6, strokeOpacity: d => d.opp === selected ? 1 : 0.55, curve: "monotone-x" }),
+      Plot.rect(bogey, { x1: d => d.season - 0.5, x2: d => d.season + 0.5, y1: 3.14, y2: 3.38, fill: d => col.get(d.opp) || "#475569", inset: 0.5 }),
+      Plot.text(bogey.filter((d, i) => i === 0 || bogey[i - 1].opp !== d.opp), { x: d => d.season - 0.5, y: 3.26, text: d => TEAMS[d.opp].code, fill: "#0b0f17", fontWeight: 700, fontSize: 9, textAnchor: "start", dx: 3 }),
+      Plot.dot(rows, Plot.pointer({ x: "season", y: "ppg", r: 5, fill: d => col.get(d.opp), stroke: "#0b0f17" })),
+      Plot.tip(rows, Plot.pointer({ x: "season", y: "ppg",
+        title: d => `${TEAMS[d.opp].name}\n${seasonLabel(d.season - 4)} to ${seasonLabel(d.season)}\n${d.w} W · ${d.d} D · ${d.l} L (${d.n} matches)\n${fmt2(d.ppg)} pts per game` }))
+    ]
+  });
+  d3.select("#linesPlot").selectAll("*").remove();
+  d3.select("#linesPlot").node().append(el);
+  // linked: hovering a line point lights up that bubble
+  el.addEventListener("input", () => {
+    const v = el.value;
+    gB.selectAll("g.bub").style("opacity", d => !v || d.opp === v.opp ? 1 : 0.25);
+  });
+  el.addEventListener("click", () => { if (el.value) select(el.value.opp); });
+  const runs = [];
+  bogey.forEach((d, i) => { if (i === 0 || bogey[i - 1].opp !== d.opp) runs.push({ opp: d.opp, a: d.season, b: d.season }); else runs[runs.length - 1].b = d.season; });
+  d3.select("#linesNote").html(`The strip along the top names the toughest opponent in each 5-season window (at least 6 meetings), listed by the window's last season: ` +
+    runs.map(r => `<b>${TEAMS[r.opp].short}</b> ${seasonLabel(r.a)}${r.a !== r.b ? " to " + seasonLabel(r.b) : ""}`).join(" → ") + ".");
+}
+
+// ---------- controls ----------
+const slider = d3.select("#season").attr("min", S0).attr("max", S1).property("value", season);
+function setSeason(s, animate = true) {
+  season = s;
+  slider.property("value", s);
+  _st = standings(season, mode);
+  const st = _st;
+  d3.select("#seasonOut").text(st.a === st.b ? seasonLabel(s) : `${seasonLabel(st.a)} → ${seasonLabel(s)}`);
+  d3.select("#swarmTitle").text(mode === "all" ? `Every Premier League meeting, ${seasonLabel(st.a)} to ${seasonLabel(st.b)}` : `Rolling window: ${seasonLabel(st.a)} to ${seasonLabel(st.b)}`);
+  d3.select("#sN").text(st.all.n);
+  d3.select("#sP").text(fmt2(st.all.ppg));
+  const tough = st.list.filter(d => d.n >= (mode === "all" ? Math.min(20, 2 * (st.b - st.a + 1)) : 6)).sort((a, b) => a.ppg - b.ppg || b.n - a.n)[0];
+  d3.select("#sT").text(tough ? TEAMS[tough.opp].code : "–").attr("title", tough ? TEAMS[tough.opp].name : "");
+  updateSwarm(st, animate);
+  drawLegend(st);
+  updateSelected(st);
+  updateLines();
+}
+function select(opp) {
+  selected = opp;
+  gB.selectAll("g.bub").classed("sel", d => d.opp === selected);
+  updateSelected(_st);
+  updateLines();
+}
+slider.on("input", ev => { stop(); setSeason(+ev.target.value); });
+d3.selectAll("#mode input").on("change", ev => { mode = ev.target.value; setSeason(season); });
+function stop() { if (playing) { clearInterval(playing); playing = null; d3.select("#play").text("▶ Play"); } }
+d3.select("#play").on("click", () => {
+  if (playing) return stop();
+  if (season >= S1) setSeason(mode === "all" ? S0 : S0 + 4);
+  d3.select("#play").text("❚❚ Pause");
+  playing = setInterval(() => { if (season >= S1) return stop(); setSeason(season + 1); }, 1100);
+});
+d3.select("#footLatest").text(`The ${seasonLabel(S1)} season is included up to ${d3.timeFormat("%B %-d, %Y")(new Date(DATA.latestDate + "T12:00"))} (${DATA.lastSeasonGames} Arsenal matches).`);
+
+setSeason(S1, false);
+window.__finalFrame = () => { stop(); mode = "all"; d3.select("#mode input[value=all]").property("checked", true); select(TEAMS.findIndex(t => t.name === "Liverpool")); setSeason(S1, false); };
+window.__ready = true;
+</script>
+</body>
+</html>
