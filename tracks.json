@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ml",
+    "name": "Machine learning & neural networks",
+    "asks": "scikit-learn, Keras, TensorFlow or PyTorch; classification, regression, clustering; model evaluation",
+    "seen_in": "Leidos Data Science, Grainger Data Science, Visa Data & AI, Trane AI & Analytics",
+    "days": [
+      16
+    ]
+  },
+  {
+    "id": "stats",
+    "name": "Statistics & experimentation",
+    "asks": "statistical modeling, regression, distributions, A/B testing and experimentation",
+    "seen_in": "Grainger Data Science, Grainger BI (A/B testing), Booz Allen, Merck Biostatistics",
+    "days": [
+      16,
+      15,
+      12,
+      9,
+      8,
+      7,
+      2
+    ]
+  },
+  {
+    "id": "forecast",
+    "name": "Time series & forecasting",
+    "asks": "time-series modeling, trends over time, forecasting",
+    "seen_in": "Constellation Load Forecasting, Grainger Data Science",
+    "days": [
+      8,
+      5,
+      4,
+      3
+    ]
+  },
+  {
+    "id": "bi",
+    "name": "Dashboards & BI",
+    "asks": "Tableau / Power BI style dashboards, KPIs, filters and drill-downs, Excel pivots",
+    "seen_in": "Regeneron Dashboards, Grainger BI, Live Nation Venue Analytics, LPL Financial, Volvo BI",
+    "days": [
+      10,
+      6,
+      1
+    ]
+  },
+  {
+    "id": "sql",
+    "name": "SQL & data wrangling",
+    "asks": "SQL (Snowflake, Teradata), joins, aggregation, cleaning and combining sources",
+    "seen_in": "Grainger BI, Grainger Data Science, Trane AI & Analytics, Live Nation Venue Analytics",
+    "days": [
+      14,
+      13,
+      6,
+      2
+    ]
+  },
+  {
+    "id": "geo",
+    "name": "Geospatial & mapping",
+    "asks": "maps, choropleths, location data, GIS-style joins",
+    "seen_in": "MTA, NYC agencies, Empire Center policy data, Booz Allen",
+    "days": [
+      14,
+      10,
+      9,
+      4
+    ]
+  },
+  {
+    "id": "nlp",
+    "name": "NLP & text mining",
+    "asks": "text mining, entity extraction, summarization, LLM tools",
+    "seen_in": "Leidos Data Science, Grainger Data Science, Live Nation (LLM use)",
+    "days": []
+  },
+  {
+    "id": "js",
+    "name": "Interactive JavaScript (D3)",
+    "asks": "D3.js and web-based interactive visualization",
+    "seen_in": "Leidos (Tableau or D3.js preferred), data-viz and newsroom roles",
+    "days": [
+      16,
+      15,
+      13,
+      11,
+      9,
+      7,
+      5,
+      3
+    ]
+  },
+  {
+    "id": "public",
+    "name": "Public sector & policy data",
+    "asks": "government and civic data, policy research",
+    "seen_in": "MTA Emerging Talent, NYC/NYS agencies, Empire Center Policy Data Analyst",
+    "days": [
+      14,
+      10
+    ]
+  },
+  {
+    "id": "sports",
+    "name": "Sports & entertainment analytics",
+    "asks": "sports and live-event data, performance and fan analytics",
+    "seen_in": "Live Nation Venue Analytics, FOX News Media Data Analytics",
+    "days": [
+      16,
+      15,
+      13,
+      11,
+      9,
+      7,
+      5,
+      3
+    ]
+  }
+]

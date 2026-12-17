@@ -105,6 +105,7 @@ meta = {
     "summary": "Slopegraphs of 10 barley varieties at 6 Minnesota farms. At five farms, 48 of 50 variety yields fell from 1931 to 1932, but at Morris all 10 rose, by 12.2 bushels per acre on average.",
     "dataset": "Barley yields, Minnesota 1931–1932 (vega_datasets)",
     "chart_type": "Faceted slopegraphs (small multiples)",
+    "tracks": ["sql", "stats"],
     "skills": ["slopegraph", "faceting", "dropdown parameter", "hover selection", "pivot and merge"],
 }
 

@@ -176,6 +176,7 @@ meta = {
     "summary": "",  # filled in below from the data
     "dataset": "Our World in Data CO2 and GHG emissions dataset (owid/co2-data), 71 countries, 1990–2022",
     "chart_type": "Connected scatter (log–log paths) + linked change scatter",
+    "tracks": ["stats", "forecast"],
     "skills": ["connected scatterplot", "log scales + labelExpr", "range slider parameter", "radio parameter in calculate",
                "multi-select click (toggle)", "layered annotations", "linked views"],
 }

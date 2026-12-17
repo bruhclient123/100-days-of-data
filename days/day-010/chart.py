@@ -217,6 +217,7 @@ meta = {
     ),
     "dataset": "NYC Community Air Survey via the NYC Environment & Health Data Portal (nychealth/EHDP-data) + NYC community district TopoJSON (nycehs/NYC_geography)",
     "chart_type": "Dumbbell chart + linked NYC choropleth + trend lines",
+    "tracks": ["public", "geo", "bi"],
     "skills": ["dumbbell chart", "dropdown parameter", "range slider parameter", "transform_pivot",
                "geoshape lookup (inline TopoJSON)", "click selection across three views", "sort by computed field",
                "linked views"],

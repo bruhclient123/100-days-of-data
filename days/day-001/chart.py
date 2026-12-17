@@ -75,6 +75,7 @@ meta = {
     "summary": "Four years of daily Seattle weather. Dragging across the year recounts the weather types for the selected days. Summer is about 3 in 4 days sunny, and winter flips to rain and fog.",
     "dataset": "Seattle weather 2012–2015 (vega_datasets)",
     "chart_type": "Linked scatter + bar (brushing)",
+    "tracks": ["bi"],
     "skills": ["interval selection", "linked views", "legend binding", "vconcat", "size encoding"],
 }
 

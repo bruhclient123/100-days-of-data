@@ -1,0 +1,32 @@
+{
+  "day": 16,
+  "date": "2026-12-17",
+  "title": "Can a Neural Network Predict Premier League Results?",
+  "summary": "A small PyTorch neural network trained on 9,990 Premier League games picked the right result in 52.8% of the 1,518 games from 2022–23 to 2025–26, well above always picking the home team (44.5%) but no better than a one-input logistic regression on the Elo gap (53.9%). It never once predicted a draw.",
+  "dataset": "Every Premier League result, 1992–93 to September 2026: footballcsv/england (1992–93 to 2009–10) and openfootball/football.json (2010–11 on)",
+  "chart_type": "Animated neural-network training replay + linked loss curves, match predictions and calibration (PyTorch + D3 + Plot)",
+  "skills": [
+    "JavaScript",
+    "D3",
+    "Observable Plot",
+    "PyTorch",
+    "neural network (MLP)",
+    "feature engineering",
+    "Elo ratings",
+    "time-based train/validation/test split",
+    "early stopping",
+    "logistic regression baseline",
+    "log loss + Brier score",
+    "calibration plot",
+    "permutation importance",
+    "forward pass in JavaScript",
+    "play/scrub controls",
+    "linked views"
+  ],
+  "tracks": [
+    "ml",
+    "stats",
+    "js",
+    "sports"
+  ]
+}

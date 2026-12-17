@@ -242,6 +242,7 @@ META = {
     "summary": "",
     "dataset": "StatsBomb open event data: 79 Arsenal Women matches in the FA Women's Super League, 2018–19, 2019–20, 2020–21 and 2023–24 (statsbomb/open-data)",
     "chart_type": "Animated passing network with flowing passes + linked involvement bars + match strip (D3 + Plot)",
+    "tracks": ["js", "sports"],
     "skills": ["JavaScript", "D3", "Observable Plot", "passing network", "network graph", "keyed transitions",
                "requestAnimationFrame particles", "d3.zoom fly-to", "play/scrub controls", "linked views",
                "Plot.barX", "Plot.pointerX"],

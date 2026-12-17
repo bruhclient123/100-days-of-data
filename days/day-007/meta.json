@@ -16,5 +16,10 @@
     "play/scrub controls",
     "linked views",
     "Plot.pointerX"
+  ],
+  "tracks": [
+    "js",
+    "sports",
+    "stats"
   ]
 }

@@ -15,5 +15,10 @@
     "play/scrub controls",
     "linked views",
     "Plot.cell timeline"
+  ],
+  "tracks": [
+    "js",
+    "sports",
+    "forecast"
   ]
 }

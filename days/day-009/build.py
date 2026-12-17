@@ -201,6 +201,7 @@ META = {
     "summary": "",
     "dataset": "Every men's international football match since 1872 (martj42/international_results) + world-atlas 50m TopoJSON",
     "chart_type": "Animated world choropleth + spinning globe + linked home-vs-away scatter (D3 + Plot)",
+    "tracks": ["js", "geo", "stats", "sports"],
     "skills": ["JavaScript", "D3", "Observable Plot", "TopoJSON", "choropleth", "color transitions",
                "quantize vs quantile classification", "orthographic globe", "requestAnimationFrame",
                "d3.zoom fly-to", "linked views", "regression + correlation", "Plot.geo small multiples"],

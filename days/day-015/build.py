@@ -179,6 +179,7 @@ META = {
     "summary": "",
     "dataset": "Every Arsenal Premier League match, 1992–93 to September 2026: footballcsv/england (1992–93 to 2009–10) and openfootball/football.json (2010–11 on)",
     "chart_type": "Animated force-directed beeswarm + linked head-to-head results strip + rolling-window lines (D3 + Plot)",
+    "tracks": ["js", "sports", "stats"],
     "skills": ["JavaScript", "D3", "Observable Plot", "beeswarm", "d3.forceSimulation", "forceCollide",
                "keyed enter/update/exit", "transitions", "play/scrub controls", "rolling windows",
                "linked views", "Plot.cell", "Plot.line", "Plot.pointer", "Plot.legend"],

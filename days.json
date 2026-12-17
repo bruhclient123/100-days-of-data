@@ -1,5 +1,41 @@
 [
   {
+    "day": 16,
+    "date": "2026-12-17",
+    "title": "Can a Neural Network Predict Premier League Results?",
+    "summary": "A small PyTorch neural network trained on 9,990 Premier League games picked the right result in 52.8% of the 1,518 games from 2022\u201323 to 2025\u201326, well above always picking the home team (44.5%) but no better than a one-input logistic regression on the Elo gap (53.9%). It never once predicted a draw.",
+    "dataset": "Every Premier League result, 1992\u201393 to September 2026: footballcsv/england (1992\u201393 to 2009\u201310) and openfootball/football.json (2010\u201311 on)",
+    "chart_type": "Animated neural-network training replay + linked loss curves, match predictions and calibration (PyTorch + D3 + Plot)",
+    "skills": [
+      "JavaScript",
+      "D3",
+      "Observable Plot",
+      "PyTorch",
+      "neural network (MLP)",
+      "feature engineering",
+      "Elo ratings",
+      "time-based train/validation/test split",
+      "early stopping",
+      "logistic regression baseline",
+      "log loss + Brier score",
+      "calibration plot",
+      "permutation importance",
+      "forward pass in JavaScript",
+      "play/scrub controls",
+      "linked views"
+    ],
+    "tracks": [
+      "ml",
+      "stats",
+      "js",
+      "sports"
+    ],
+    "slug": "day-016",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-016/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-016/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-016"
+  },
+  {
     "day": 15,
     "date": "2026-12-17",
     "title": "Arsenal's Bogey Teams: Who Has Arsenal Struggled Against in the Premier League?",
@@ -22,6 +58,11 @@
       "Plot.line",
       "Plot.pointer",
       "Plot.legend"
+    ],
+    "tracks": [
+      "js",
+      "sports",
+      "stats"
     ],
     "slug": "day-015",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-015/chart.html",
@@ -46,6 +87,11 @@
       "transform_lookup",
       "indexed growth lines",
       "text readout from a selection"
+    ],
+    "tracks": [
+      "public",
+      "geo",
+      "sql"
     ],
     "slug": "day-014",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-014/chart.html",
@@ -74,6 +120,11 @@
       "Plot.pointerX",
       "Plot.tickX"
     ],
+    "tracks": [
+      "js",
+      "sports",
+      "sql"
+    ],
     "slug": "day-013",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-013/chart.html",
     "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-013/chart.png",
@@ -96,6 +147,9 @@
       "aggregate quantiles (q1/q3)",
       "click selection across views",
       "expression titles"
+    ],
+    "tracks": [
+      "stats"
     ],
     "slug": "day-012",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-012/chart.html",
@@ -123,6 +177,10 @@
       "Plot.barX",
       "Plot.pointerX"
     ],
+    "tracks": [
+      "js",
+      "sports"
+    ],
     "slug": "day-011",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-011/chart.html",
     "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-011/chart.png",
@@ -144,6 +202,11 @@
       "click selection across three views",
       "sort by computed field",
       "linked views"
+    ],
+    "tracks": [
+      "public",
+      "geo",
+      "bi"
     ],
     "slug": "day-010",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-010/chart.html",
@@ -172,6 +235,12 @@
       "regression + correlation",
       "Plot.geo small multiples"
     ],
+    "tracks": [
+      "js",
+      "geo",
+      "stats",
+      "sports"
+    ],
     "slug": "day-009",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-009/chart.html",
     "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-009/chart.png",
@@ -192,6 +261,10 @@
       "multi-select click (toggle)",
       "layered annotations",
       "linked views"
+    ],
+    "tracks": [
+      "stats",
+      "forecast"
     ],
     "slug": "day-008",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-008/chart.html",
@@ -217,6 +290,11 @@
       "linked views",
       "Plot.pointerX"
     ],
+    "tracks": [
+      "js",
+      "sports",
+      "stats"
+    ],
     "slug": "day-007",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-007/chart.html",
     "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-007/chart.png",
@@ -237,6 +315,10 @@
       "cross-dataset filter",
       "labelExpr",
       "linked views"
+    ],
+    "tracks": [
+      "bi",
+      "sql"
     ],
     "slug": "day-006",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-006/chart.html",
@@ -261,6 +343,11 @@
       "linked views",
       "Plot.cell timeline"
     ],
+    "tracks": [
+      "js",
+      "sports",
+      "forecast"
+    ],
     "slug": "day-005",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-005/chart.html",
     "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-005/chart.png",
@@ -281,6 +368,10 @@
       "window rank transform",
       "point selection across views",
       "linked views"
+    ],
+    "tracks": [
+      "geo",
+      "forecast"
     ],
     "slug": "day-004",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-004/chart.html",
@@ -304,6 +395,11 @@
       "linked views",
       "line race"
     ],
+    "tracks": [
+      "js",
+      "sports",
+      "forecast"
+    ],
     "slug": "day-003",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-003/chart.html",
     "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-003/chart.png",
@@ -323,6 +419,10 @@
       "hover selection",
       "pivot and merge"
     ],
+    "tracks": [
+      "sql",
+      "stats"
+    ],
     "slug": "day-002",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-002/chart.html",
     "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-002/chart.png",
@@ -341,6 +441,9 @@
       "legend binding",
       "vconcat",
       "size encoding"
+    ],
+    "tracks": [
+      "bi"
     ],
     "slug": "day-001",
     "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-001/chart.html",

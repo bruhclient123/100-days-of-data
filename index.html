@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>100 Days of Data · Elhadji Keita</title>
-  <meta name="description" content="One interactive data visualization every day for 100 days, built with Python and Vega-Altair.">
+  <meta name="description" content="One interactive data project every day for 100 days: Python, Vega-Altair, D3, Observable Plot and PyTorch, organized into specialization tracks.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
   <main>
     <section class="section" style="padding-top:60px">
       <div class="section-head">
-        <p class="kicker mono">Daily practice · Python + Vega-Altair</p>
+        <p class="kicker mono">Daily practice · Python · Altair · D3 · PyTorch</p>
         <h2>100 Days of <span class="grad">Data</span></h2>
         <p class="muted">A new interactive visualization every day, each with a new dataset and a new technique. Click any chart to explore it, or open the code to see how it's built.</p>
       </div>
@@ -31,6 +31,8 @@
         <div class="progress-bar"><span id="progress-fill"></span></div>
         <span class="mono muted" id="progress-label">0 / 100</span>
       </div>
+      <div class="track-filter" id="tracks" aria-label="Filter by specialization"></div>
+      <p class="muted track-note" id="track-note"></p>
       <div class="daily-grid" id="grid"><div class="daily-empty muted">Loading…</div></div>
     </section>
   </main>
@@ -38,17 +40,42 @@
     <span>© Elhadji Keita</span>
     <a href="https://bruhclient123.github.io/">← Back to portfolio</a>
   </footer>
+  <style>
+    .track-filter { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; }
+    .track-filter button { font:500 13px Inter, sans-serif; color:inherit; background:rgba(148,163,184,.08); border:1px solid rgba(148,163,184,.25); border-radius:999px; padding:6px 12px; cursor:pointer; }
+    .track-filter button:hover { border-color:rgba(148,163,184,.6); }
+    .track-filter button.on { background:rgba(139,124,255,.18); border-color:#8b7cff; }
+    .track-filter button small { opacity:.65; margin-left:4px; }
+    .track-note { font-size:13px; min-height:1.2em; margin:4px 0 18px; }
+    .day-tracks { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; }
+    .day-tracks span { font-size:11px; color:#c4b5fd; border:1px solid rgba(139,124,255,.4); border-radius:999px; padding:2px 8px; }
+  </style>
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    fetch("days.json", { cache: "no-store" }).then(r => r.json()).then(days => {
+    Promise.all([
+      fetch("days.json", { cache: "no-store" }).then(r => r.json()),
+      fetch("tracks.json", { cache: "no-store" }).then(r => r.json()).catch(() => [])
+    ]).then(([days, tracks]) => {
       document.getElementById("progress-label").textContent = `${days.length} / 100`;
       requestAnimationFrame(() => document.getElementById("progress-fill").style.width = `${Math.min(days.length, 100)}%`);
-      document.getElementById("grid").innerHTML = days.map(d => `
+      const tname = Object.fromEntries(tracks.map(t => [t.id, t.name]));
+      let active = null;
+      const bar = document.getElementById("tracks"), note = document.getElementById("track-note");
+      const draw = () => {
+        bar.innerHTML = [`<button data-id="" class="${active ? "" : "on"}">All<small>${days.length}</small></button>`]
+          .concat(tracks.map(t => `<button data-id="${esc(t.id)}" class="${active === t.id ? "on" : ""}">${esc(t.name)}<small>${t.days.length || "soon"}</small></button>`)).join("");
+        const t = tracks.find(t => t.id === active);
+        note.innerHTML = t ? `<strong>${esc(t.name)}</strong> · what postings ask for: ${esc(t.asks)}` : "";
+        render(active ? days.filter(d => (d.tracks || []).includes(active)) : days);
+      };
+      bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; active = b.dataset.id || null; draw(); });
+      const render = list => document.getElementById("grid").innerHTML = list.length ? list.map(d => `
         <article class="day-card">
           <a class="day-thumb" href="days/${esc(d.slug)}/chart.html"><img src="days/${esc(d.slug)}/chart.png" alt="${esc(d.title)}" loading="lazy"></a>
           <div class="day-body">
             <div class="day-meta mono"><span class="day-num">Day ${String(d.day).padStart(3, "0")} · ${esc(d.date)}</span></div>
             <h3>${esc(d.title)}</h3>
+            <div class="day-tracks">${(d.tracks || []).map(t => `<span>${esc(tname[t] || t)}</span>`).join("")}</div>
             <p>${esc(d.summary)}</p>
             <ul class="chips">${(d.skills || []).slice(0, 4).map(s => `<li>${esc(s)}</li>`).join("")}</ul>
             <div class="day-links">
@@ -56,7 +83,8 @@
               <a href="${esc(d.code_url)}" target="_blank" rel="noopener">Code</a>
             </div>
           </div>
-        </article>`).join("");
+        </article>`).join("") : `<div class="daily-empty muted">No days in this track yet. It's on the schedule.</div>`;
+      draw();
     });
   </script>
 </body>

@@ -18,5 +18,9 @@
     "linked views",
     "Plot.barX",
     "Plot.pointerX"
+  ],
+  "tracks": [
+    "js",
+    "sports"
   ]
 }

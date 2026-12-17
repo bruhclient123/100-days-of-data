@@ -2,8 +2,8 @@
   "day": 12,
   "date": "2026-12-14",
   "title": "Life Expectancy Since 1950: The Gap Closed at Birth, but Widened at 65",
-  "summary": "Life expectancy for 235 countries and territories, 1950\u20132021, as ridgelines. The middle half of countries went from 19.25 years apart at birth in 1950 to 10.7 in 2019, but for people who reached 65 the spread grew from 1.6 to 4.35 years.",
-  "dataset": "Life expectancy at different ages, 235 countries and territories, 1950\u20132021 (UN WPP via Our World in Data, TidyTuesday 2023-12-05)",
+  "summary": "Life expectancy for 235 countries and territories, 1950–2021, as ridgelines. The middle half of countries went from 19.25 years apart at birth in 1950 to 10.7 in 2019, but for people who reached 65 the spread grew from 1.6 to 4.35 years.",
+  "dataset": "Life expectancy at different ages, 235 countries and territories, 1950–2021 (UN WPP via Our World in Data, TidyTuesday 2023-12-05)",
   "chart_type": "Ridgeline (faceted density) + linked strip plot + country history",
   "skills": [
     "ridgeline plot",
@@ -15,5 +15,8 @@
     "aggregate quantiles (q1/q3)",
     "click selection across views",
     "expression titles"
+  ],
+  "tracks": [
+    "stats"
   ]
 }

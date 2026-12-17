@@ -45,6 +45,7 @@ def rebuild_index() -> list[dict]:
     entries.sort(key=lambda m: m["day"], reverse=True)
     (ROOT / "days.json").write_text(json.dumps(entries, indent=2) + "\n")
     _update_readme(entries)
+    _update_tracks(entries)
     return entries
 
 
@@ -64,6 +65,31 @@ def _update_readme(entries: list[dict]) -> None:
         text,
         flags=re.S,
     )
+    readme.write_text(text)
+
+
+def _update_tracks(entries: list[dict]) -> None:
+    """Rebuild tracks.json (for the gallery filters) and the README specializations table."""
+    from tracks import TRACKS
+
+    counts = {k: [m for m in entries if k in m.get("tracks", [])] for k in TRACKS}
+    (ROOT / "tracks.json").write_text(json.dumps(
+        [{"id": k, **v, "days": [m["day"] for m in counts[k]]} for k, v in TRACKS.items()], indent=2) + "\n")
+    rows = ["| Track | What internship postings ask for | Roles it lines up with | Days so far |", "|---|---|---|---|"]
+    for k, v in TRACKS.items():
+        days = sorted(counts[k], key=lambda m: m["day"])
+        links = ", ".join(f"[{m['day']:03d}](days/{m['slug']})" for m in days) or "coming soon"
+        rows.append(f"| **{v['name']}** | {v['asks']} | {v['seen_in']} | {links} |")
+    readme = ROOT / "README.md"
+    text = readme.read_text()
+    block = "<!-- TRACKS:START -->\n" + "\n".join(rows) + "\n<!-- TRACKS:END -->"
+    if "<!-- TRACKS:START -->" in text:
+        text = re.sub(r"<!-- TRACKS:START -->.*<!-- TRACKS:END -->", block, text, flags=re.S)
+    else:
+        intro = ("## Specializations\n\nEvery day is tagged with one or more specialization tracks. The tracks follow the skills "
+                 "that data science and data analyst internship postings ask for, so the project builds toward those roles "
+                 "and not only toward charts.\n\n")
+        text = text.replace("## Progress", intro + block + "\n\n## Progress", 1)
     readme.write_text(text)
 
 

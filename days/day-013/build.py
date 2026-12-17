@@ -150,6 +150,7 @@ META = {
     "summary": "",
     "dataset": "Every NFL game's final score, 1920 to December 2026: FiveThirtyEight NFL Elo games (fivethirtyeight/nfl-elo-game) for 1920–1998, incl. the 1960–69 AFL, and nflverse games (nflverse/nfldata) from 1999",
     "chart_type": "Animated score grid (Scorigami) + linked new-scores-per-season bars + score history strip (D3 + Plot)",
+    "tracks": ["js", "sports", "sql"],
     "skills": ["JavaScript", "D3", "Observable Plot", "Scorigami grid", "heatmap", "log color scale",
                "color transitions", "play/scrub controls", "d3.zoom fly-to", "linked views",
                "Plot.barY", "Plot.pointerX", "Plot.tickX"],

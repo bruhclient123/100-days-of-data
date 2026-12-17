@@ -19,5 +19,10 @@
     "Plot.barY",
     "Plot.pointerX",
     "Plot.tickX"
+  ],
+  "tracks": [
+    "js",
+    "sports",
+    "sql"
   ]
 }

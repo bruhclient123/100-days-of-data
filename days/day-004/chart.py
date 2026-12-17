@@ -199,6 +199,7 @@ meta = {
     "summary": "A year-by-year world map of renewable electricity, 2000–2024. The world went from 18.7% to 31.9%, and Denmark (+73.7 pts), Portugal and Germany gained the most. Ghana, the Philippines and Peru went the other way: their electricity generation roughly tripled while the renewable share fell.",
     "dataset": "Our World in Data energy dataset (owid/energy-data) + world-atlas TopoJSON",
     "chart_type": "World choropleth + linked movers bar + trend lines",
+    "tracks": ["geo", "forecast"],
     "skills": ["geoshape choropleth", "TopoJSON lookup", "Equal Earth projection", "range slider parameter",
                "window rank transform", "point selection across views", "linked views"],
 }

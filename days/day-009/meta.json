@@ -19,5 +19,11 @@
     "linked views",
     "regression + correlation",
     "Plot.geo small multiples"
+  ],
+  "tracks": [
+    "js",
+    "geo",
+    "stats",
+    "sports"
   ]
 }

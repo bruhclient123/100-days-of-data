@@ -148,6 +148,7 @@ META = {
     "summary": "",
     "dataset": "FiveThirtyEight NBA Elo ratings, every game 1946–47 to 2014–15 (fivethirtyeight/data)",
     "chart_type": "Animated Elo bar chart race + No. 1 timeline + linked history (D3 + Plot)",
+    "tracks": ["js", "sports", "forecast"],
     "skills": ["JavaScript", "D3", "Observable Plot", "bar chart race", "requestAnimationFrame",
                "keyed joins", "play/scrub controls", "linked views", "Plot.cell timeline"],
 }

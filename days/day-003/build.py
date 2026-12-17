@@ -136,6 +136,7 @@ META = {
     "summary": "",  # filled in main() from the data
     "dataset": "Premier League results 2019–20 to 2025–26 (openfootball/football.json)",
     "chart_type": "Animated points race + linked gap chart (D3 + Plot)",
+    "tracks": ["js", "sports", "forecast"],
     "skills": ["JavaScript", "D3", "Observable Plot", "transitions", "requestAnimationFrame",
                "play/scrub controls", "linked views", "line race"],
 }

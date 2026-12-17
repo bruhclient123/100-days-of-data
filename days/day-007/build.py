@@ -160,6 +160,7 @@ META = {
     "summary": "",
     "dataset": "StatsBomb open event data: all 38 Arsenal Premier League matches of 2003–04 (statsbomb/open-data)",
     "chart_type": "Animated pitch shot map + linked xG scatter + match strip (D3 + Plot)",
+    "tracks": ["js", "sports", "stats"],
     "skills": ["JavaScript", "D3", "Observable Plot", "shot map", "expected goals (xG)", "transitions",
                "d3.zoom fly-to", "play/scrub controls", "linked views", "Plot.pointerX"],
 }

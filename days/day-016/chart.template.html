@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 016 · Neural Network vs the Premier League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --pos:#22d3ee; --neg:#fb7185; --acc:#8b7cff; --H:#34d399; --D:#64748b; --A:#fbbf24; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; line-height:1.5; }
+  .sub b { color:var(--text); }
+  .intro { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 16px; max-width:900px; }
+  .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:12px; }
+  button, select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; font:600 13px Inter, sans-serif; cursor:pointer; }
+  button:hover, select:hover { border-color:var(--muted); }
+  #play { min-width:150px; }
+  .seg { display:flex; flex-wrap:wrap; border:1px solid var(--grid); border-radius:8px; overflow:hidden; }
+  .seg label { font-size:13px; padding:6px 10px; cursor:pointer; color:var(--muted); }
+  .seg input { display:none; }
+  .seg label:has(input:checked) { background:var(--panel); color:var(--text); box-shadow: inset 0 -2px 0 var(--acc); }
+  .scrub { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:13px; color:var(--muted); flex:1; min-width:240px; }
+  .scrub input { flex:1; accent-color:var(--acc); min-width:120px; }
+  .scrub output { color:var(--text); font-weight:700; font-size:15px; font-variant-numeric:tabular-nums; min-width:90px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--bg); border:1px solid var(--grid); border-radius:12px; padding:10px; min-width:0; }
+  .card h3 { margin:2px 4px 8px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h3 small { color:var(--muted); font-weight:400; }
+  .col { display:flex; flex-direction:column; gap:16px; min-width:0; }
+  svg { display:block; max-width:100%; height:auto; }
+  #net { width:100%; }
+  .lbl { fill:var(--muted); font:500 10.5px Inter, sans-serif; }
+  .lbl.v { fill:var(--text); font-weight:600; }
+  .layer { fill:var(--text); font:600 11px Inter, sans-serif; text-anchor:middle; }
+  .node { stroke:#0b0f17; stroke-width:1.5; }
+  .out text { font:600 12px Inter, sans-serif; fill:var(--text); }
+  .match { font-size:13px; color:var(--muted); margin:0 4px 6px; line-height:1.5; }
+  .match b { color:var(--text); }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .stat { background:var(--panel); border-radius:10px; padding:8px 10px; min-width:0; }
+  .stat .k { font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; line-height:1.3; }
+  .stat .v { font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .stat.hi { box-shadow: inset 0 0 0 1px var(--acc); }
+  .legendrow { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:4px 4px 0; font-size:12px; color:var(--muted); }
+  .sw { display:inline-block; width:11px; height:11px; border-radius:2px; vertical-align:-1px; margin-right:5px; }
+  .note { font-size:12px; color:var(--muted); margin:8px 4px 0; line-height:1.5; }
+  .note b { color:var(--text); }
+  .row2 { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; margin-top:16px; }
+  @media (max-width:860px) { .row2 { grid-template-columns:1fr; } }
+  .pick { display:flex; gap:8px; flex-wrap:wrap; margin:0 4px 6px; }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:280px; }
+  #tip .t { font-weight:700; }
+  #tip .m { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.5; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Can a Neural Network Predict Premier League Results?</h1>
+  <p class="sub">Press <b>Play training</b> to watch a small neural network learn from 25 seasons of Premier League games, one epoch at a time, or drag the slider. Click any match in the explorer below to send it through the network and see how it reaches its prediction.</p>
+  <p class="intro">The network (built in <b>PyTorch</b>) sees 11 numbers about a game <b>before kick-off</b>: each team's Elo rating, its recent form and whether it was just promoted. It outputs three probabilities: <b style="color:var(--H)">home win</b>, <b style="color:var(--D)">draw</b> and <b style="color:var(--A)">away win</b>. It trains on 1993–94 to 2018–19, picks its best epoch on 2019–20 to 2021–22, and is graded on 2022–23 to 2025–26, seasons it never saw.</p>
+
+  <div class="controls">
+    <button id="play">▶ Play training</button>
+    <div class="scrub">Epoch <input id="epoch" type="range" min="0" step="1"><output id="epochOut"></output></div>
+    <button id="best">Jump to best epoch</button>
+    <div class="seg" id="mode">
+      <label><input type="radio" name="mode" value="w" checked>Show weights</label>
+      <label><input type="radio" name="mode" value="s">Show signal for this match</label>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>The network: 11 inputs → 12 → 6 → 3 outputs <small>hover a node or line</small></h3>
+      <div class="match" id="matchLine"></div>
+      <svg id="net"></svg>
+      <div class="legendrow">
+        <span><span class="sw" style="background:var(--pos)"></span>positive weight / activation</span>
+        <span><span class="sw" style="background:var(--neg)"></span>negative</span>
+        <span>line width = size of the weight (or of weight × input in "signal" mode)</span>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Learning curve <small>cross-entropy loss, lower is better</small></h3>
+        <div id="lossPlot"></div>
+      </div>
+      <div class="stats">
+        <div class="stat hi"><div class="k">Neural net, test accuracy</div><div class="v" id="sNN"></div></div>
+        <div class="stat"><div class="k">Logistic regression, Elo gap only</div><div class="v" id="sLR"></div></div>
+        <div class="stat"><div class="k">Always pick the home team</div><div class="v" id="sHome"></div></div>
+      </div>
+      <div class="card">
+        <h3>What the network leans on <small>test log-loss rise when an input is shuffled</small></h3>
+        <div id="impPlot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <h3>Match explorer <small>best-epoch predictions · click a match to send it through the network</small></h3>
+      <div class="pick"><select id="team"></select><select id="season"></select></div>
+      <div id="matchPlot"></div>
+      <p class="note" id="teamNote"></p>
+    </div>
+    <div class="card">
+      <h3>Are the probabilities honest? <small>test seasons, games grouped by predicted chance</small></h3>
+      <div id="calPlot"></div>
+      <p class="note">If a model says 60%, that outcome should happen about 60% of the time, so points on the dashed diagonal are well calibrated. Bins with fewer than 15 games are hidden.</p>
+    </div>
+  </div>
+
+  <p class="foot">Data: Premier League results from <a href="https://github.com/footballcsv/england">footballcsv/england</a> (1992–93 to 2009–10) and <a href="https://github.com/openfootball/football.json">openfootball/football.json</a> (2010–11 on). Elo ratings and form are computed from those results only, in date order. 2026–27 matches are included up to <span id="latest"></span>. Model: PyTorch MLP (tanh, Adam, weight decay), weights saved after every epoch and replayed here; the forward pass for a clicked match runs in your browser. Day 016 of <a href="https://github.com/bruhclient123/100-days-of-data">100 Days of Data</a>.</p>
+</div>
+<div id="tip"></div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const FEAT = DATA.features, TEAMS = DATA.teams, SNAPS = DATA.snaps, HIST = DATA.hist, BEST = DATA.best;
+const OUTS = [{ k: "H", label: "Home win", c: "#34d399" }, { k: "D", label: "Draw", c: "#64748b" }, { k: "A", label: "Away win", c: "#fbbf24" }];
+const M = DATA.matches.map(([season, date, h, a, hg, ag, x, p], i) => ({
+  i, season, date, h, a, hg, ag, x, p, res: hg > ag ? "H" : hg === ag ? "D" : "A"
+}));
+const seasonLabel = y => `${y}–${String((y + 1) % 100).padStart(2, "0")}`;
+const pct = d3.format(".0%"), pct1 = d3.format(".1%");
+const POS = "#22d3ee", NEG = "#fb7185";
+
+let epoch = BEST, mode = "w", playing = null;
+let sel = M.find(d => TEAMS[d.h] === "Arsenal" && TEAMS[d.a] === "West Ham United" && d.season === 2024) || M[0];
+
+// ---------- forward pass (same maths as PyTorch: tanh hidden layers, softmax output) ----------
+function forward(snap, x) {
+  const acts = [x];
+  let a = x;
+  snap.forEach(([W, b], li) => {
+    const z = W.map((row, j) => d3.sum(row, (w, k) => w * a[k]) + b[j]);
+    a = li < 2 ? z.map(Math.tanh) : z;
+    acts.push(a);
+  });
+  const m = d3.max(a), e = a.map(v => Math.exp(v - m)), s = d3.sum(e);
+  return { acts, probs: e.map(v => v / s) };
+}
+
+// ---------- network diagram (D3) ----------
+const W = 720, H = 520;
+const svg = d3.select("#net").attr("viewBox", [0, 0, W, H]);
+const LX = [210, 360, 490, 600];
+const sizes = [FEAT.length, 12, 6, 3];
+const yTop = 34, yBot = H - 14;
+const LY = sizes.map(n => d3.range(n).map(i => n === 1 ? (yTop + yBot) / 2 : yTop + (i + 0.5) * (yBot - yTop) / n));
+const nodes = sizes.flatMap((n, l) => d3.range(n).map(i => ({ l, i, x: LX[l], y: LY[l][i], id: `${l}-${i}` })));
+const edges = [];
+for (let l = 0; l < 3; l++) for (let j = 0; j < sizes[l + 1]; j++) for (let k = 0; k < sizes[l]; k++)
+  edges.push({ l, j, k, x1: LX[l], y1: LY[l][k], x2: LX[l + 1], y2: LY[l + 1][j] });
+
+["Inputs", "Hidden 1", "Hidden 2", "Output"].forEach((t, l) => svg.append("text").attr("class", "layer").attr("x", LX[l]).attr("y", 16).text(t));
+const gE = svg.append("g");
+const eSel = gE.selectAll("line").data(edges).join("line")
+  .attr("x1", d => d.x1).attr("y1", d => d.y1).attr("x2", d => d.x2).attr("y2", d => d.y2)
+  .attr("stroke-linecap", "round");
+const nSel = svg.append("g").selectAll("circle").data(nodes).join("circle").attr("class", "node")
+  .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", d => d.l === 0 ? 7 : d.l === 3 ? 11 : 8);
+const inLab = svg.append("g").selectAll("text").data(FEAT).join("text").attr("class", "lbl")
+  .attr("x", LX[0] - 14).attr("y", (d, i) => LY[0][i] - 2).attr("text-anchor", "end").text(d => d.label.length > 30 ? d.label.slice(0, 29) + "…" : d.label);
+const inVal = svg.append("g").selectAll("text").data(FEAT).join("text").attr("class", "lbl v")
+  .attr("x", LX[0] - 14).attr("y", (d, i) => LY[0][i] + 11).attr("text-anchor", "end");
+const outG = svg.append("g").attr("class", "out").selectAll("g").data(OUTS).join("g")
+  .attr("transform", (d, i) => `translate(${LX[3] + 18},${LY[3][i]})`);
+outG.append("rect").attr("y", -7).attr("height", 14).attr("rx", 3).attr("fill", d => d.c);
+outG.append("text").attr("class", "olab").attr("y", -11).text(d => d.label);
+outG.append("text").attr("class", "opct").attr("y", 4.5).attr("x", 4);
+
+const tip = d3.select("#tip");
+function showTip(ev, html) {
+  tip.html(html).style("opacity", 1);
+  const t = tip.node(), bw = t.offsetWidth, bh = t.offsetHeight;
+  let lx = ev.clientX + 14, ly = ev.clientY + 14;
+  if (lx + bw > innerWidth - 8) lx = ev.clientX - bw - 14;
+  if (ly + bh > innerHeight - 8) ly = ev.clientY - bh - 14;
+  tip.style("left", lx + "px").style("top", ly + "px");
+}
+const hideTip = () => tip.style("opacity", 0);
+const actColor = d3.scaleDiverging([-1, 0, 1], t => d3.interpolateRgbBasis([NEG, "#1e293b", POS])(t)).clamp(true);
+const nodeName = d => d.l === 0 ? FEAT[d.i].label : d.l === 3 ? OUTS[d.i].label : `Hidden ${d.l} · neuron ${d.i + 1}`;
+
+let cur = null;
+function rawValue(f, z) {
+  const v = z * f.sd + f.mean;
+  if (f.id.endsWith("_new")) return v > 0.5 ? "yes" : "no";
+  if (f.id.includes("elo")) return d3.format(f.id === "elo_diff" ? "+.0f" : ".0f")(v);
+  return d3.format(f.id.includes("gd") ? "+.2f" : ".2f")(v);
+}
+function updateNet(animate = true) {
+  const snap = SNAPS[epoch];
+  cur = forward(snap, sel.x);
+  const wOf = d => snap[d.l][0][d.j][d.k];
+  const sig = d => wOf(d) * cur.acts[d.l][d.k];
+  const val = mode === "w" ? wOf : sig;
+  const maxV = d3.max(edges, d => Math.abs(val(d))) || 1;
+  const t = animate ? d3.transition().duration(250).ease(d3.easeLinear) : null;
+  (t ? eSel.transition(t) : eSel)
+    .attr("stroke", d => val(d) >= 0 ? POS : NEG)
+    .attr("stroke-width", d => 0.3 + 4.2 * Math.abs(val(d)) / maxV)
+    .attr("stroke-opacity", d => 0.12 + 0.75 * Math.abs(val(d)) / maxV);
+  (t ? nSel.transition(t) : nSel).attr("fill", d => d.l === 3 ? OUTS[d.i].c : actColor(d.l === 0 ? sel.x[d.i] / 2 : cur.acts[d.l][d.i]));
+  inVal.text((f, i) => rawValue(f, sel.x[i]));
+  const bw = d3.scaleLinear([0, 1], [0, 90]);
+  (t ? outG.select("rect").transition(t) : outG.select("rect")).attr("width", (d, i) => Math.max(2, bw(cur.probs[i])));
+  outG.select(".opct").attr("x", (d, i) => Math.max(2, bw(cur.probs[i])) + 5).text((d, i) => pct(cur.probs[i]));
+  const actual = { H: "home win", D: "draw", A: "away win" }[sel.res];
+  const pick = OUTS[d3.maxIndex(cur.probs)];
+  d3.select("#matchLine").html(`<b>${TEAMS[sel.h]} ${sel.hg}–${sel.ag} ${TEAMS[sel.a]}</b> · ${d3.timeFormat("%b %-d, %Y")(new Date(sel.date + "T12:00"))} · actual: <b>${actual}</b> · at epoch ${epoch} the network says <b style="color:${pick.c}">${pick.label.toLowerCase()}</b> (${pct(d3.max(cur.probs))})`);
+}
+nSel.on("pointermove", (ev, d) => {
+  const a = d.l === 0 ? `${rawValue(FEAT[d.i], sel.x[d.i])} (standardized ${d3.format("+.2f")(sel.x[d.i])})` : d.l === 3 ? pct1(cur.probs[d.i]) : d3.format("+.2f")(cur.acts[d.l][d.i]);
+  showTip(ev, `<div class="t">${nodeName(d)}</div><div class="m">${d.l === 0 ? "input value" : d.l === 3 ? "probability" : "activation (tanh, −1 to 1)"}</div><div>${a}</div>`);
+}).on("pointerleave", hideTip);
+eSel.on("pointermove", (ev, d) => {
+  const w = SNAPS[epoch][d.l][0][d.j][d.k];
+  showTip(ev, `<div class="t">${nodeName({ l: d.l, i: d.k })} → ${nodeName({ l: d.l + 1, i: d.j })}</div><div>weight ${d3.format("+.3f")(w)} at epoch ${epoch}</div><div class="m">signal for this match: ${d3.format("+.3f")(w * cur.acts[d.l][d.k])}</div>`);
+}).on("pointerleave", hideTip);
+
+// ---------- loss curve (Plot) ----------
+const lossRows = HIST.flatMap(d => [{ epoch: d.epoch, set: "Training (1993–2019)", loss: d.train }, { epoch: d.epoch, set: "Validation (2019–22)", loss: d.val }]);
+function updateLoss() {
+  const el = Plot.plot({
+    width: 380, height: 210, marginLeft: 46, marginBottom: 34, marginRight: 10,
+    style: { background: "transparent", color: "#94a3b8", fontSize: "10.5px" },
+    x: { domain: [1, HIST.length], label: "Epoch →" }, y: { grid: true, label: "↑ Loss", nice: true },
+    color: { domain: ["Training (1993–2019)", "Validation (2019–22)"], range: ["#8b7cff", "#22d3ee"], legend: true },
+    marks: [
+      Plot.ruleX([BEST], { stroke: "#64748b", strokeDasharray: "3 3" }),
+      Plot.text([BEST], { x: d => d, frameAnchor: "top", dy: 4, dx: 4, textAnchor: "start", text: () => "best epoch", fill: "#94a3b8" }),
+      Plot.line(lossRows, { x: "epoch", y: "loss", stroke: "set", strokeOpacity: 0.25 }),
+      Plot.line(lossRows.filter(d => d.epoch <= Math.max(1, epoch)), { x: "epoch", y: "loss", stroke: "set", strokeWidth: 2 }),
+      Plot.ruleX([Math.max(1, epoch)], { stroke: "#e5e7eb", strokeOpacity: epoch ? 0.7 : 0 }),
+      Plot.tip(lossRows, Plot.pointerX({ x: "epoch", y: "loss", stroke: "set", title: d => `${d.set}\nepoch ${d.epoch}: loss ${d.loss.toFixed(4)}` }))
+    ]
+  });
+  d3.select("#lossPlot").selectAll("*").remove();
+  d3.select("#lossPlot").node().append(el);
+}
+
+// ---------- stats + importance ----------
+const R = DATA.results;
+d3.select("#sNN").text(pct1(R.nn.acc));
+d3.select("#sLR").text(pct1(R.logit_elo.acc));
+d3.select("#sHome").text(pct1(R.home_always.acc));
+const imp = DATA.importance.map(d => ({ ...d, label: FEAT.find(f => f.id === d.feature).label })).sort((a, b) => b.inc - a.inc);
+d3.select("#impPlot").node().append(Plot.plot({
+  width: 380, height: 250, marginLeft: 200, marginRight: 30, marginBottom: 30,
+  style: { background: "transparent", color: "#94a3b8", fontSize: "10.5px" },
+  x: { label: "Log-loss increase →", grid: true },
+  y: { domain: imp.map(d => d.label), label: null, tickFormat: s => s.length > 34 ? s.slice(0, 33) + "…" : s },
+  marks: [
+    Plot.barX(imp, { x: "inc", y: "label", fill: d => d.inc >= 0 ? "#8b7cff" : "#475569", rx: 2 }),
+    Plot.ruleX([0], { stroke: "#334155" }),
+    Plot.tip(imp, Plot.pointerY({ x: "inc", y: "label", title: d => `${d.label}\nshuffling it raises test log loss by ${d.inc.toFixed(4)}` }))
+  ]
+}));
+
+// ---------- match explorer (Plot) ----------
+const teamSel = d3.select("#team"), seasonSel = d3.select("#season");
+teamSel.selectAll("option").data(TEAMS.map((t, i) => ({ t, i })).sort((a, b) => d3.ascending(a.t, b.t))).join("option")
+  .attr("value", d => d.i).text(d => d.t);
+const SEASONS = [...new Set(M.map(d => d.season))].sort();
+seasonSel.selectAll("option").data(SEASONS).join("option").attr("value", d => d).text(d => seasonLabel(d) + (d > DATA.split.test[1] ? " (so far)" : ""));
+let team = TEAMS.indexOf("Arsenal"), season = sel.season;
+teamSel.property("value", team); seasonSel.property("value", season);
+
+function updateMatches() {
+  const rows = M.filter(d => d.season === season && (d.h === team || d.a === team)).sort((a, b) => d3.ascending(a.date, b.date));
+  rows.forEach((d, n) => { d.n = n + 1; d.home = d.h === team; d.opp = TEAMS[d.home ? d.a : d.h];
+    d.pW = d.home ? d.p[0] : d.p[2]; d.pL = d.home ? d.p[2] : d.p[0]; d.pD = d.p[1];
+    d.out = d.res === "D" ? "D" : (d.res === "H") === d.home ? "W" : "L"; });
+  const stack = rows.flatMap(d => [{ m: d, k: "Win", v: d.pW }, { m: d, k: "Draw", v: d.pD }, { m: d, k: "Loss", v: d.pL }]);
+  const el = Plot.plot({
+    width: 600, height: 230, marginLeft: 40, marginBottom: 34, marginTop: 24, marginRight: 8,
+    style: { background: "transparent", color: "#94a3b8", fontSize: "10.5px" },
+    x: { domain: rows.map(d => d.n), label: "Match →", tickFormat: d => d % 5 === 0 || d === 1 ? d : "" },
+    y: { domain: [0, 1.12], ticks: [0, 0.25, 0.5, 0.75, 1], tickFormat: "%", label: "↑ Predicted chance for " + TEAMS[team] },
+    color: { domain: ["Win", "Draw", "Loss"], range: ["#34d399", "#64748b", "#fb7185"], legend: true },
+    marks: [
+      Plot.barY(stack, Plot.stackY({ x: d => d.m.n, y: "v", fill: "k", inset: 0.5, order: ["Win", "Draw", "Loss"], fillOpacity: d => d.m === sel ? 1 : 0.75 })),
+      Plot.dot(rows, { x: "n", y: 1.07, r: 4.5, fill: d => ({ W: "#34d399", D: "#94a3b8", L: "#fb7185" })[d.out], stroke: d => d === sel ? "#fff" : "none", strokeWidth: 2 }),
+      Plot.tip(rows, Plot.pointerX({ x: "n", y: 0.5, maxRadius: 30,
+        title: d => `${d.date} · ${d.home ? "vs" : "at"} ${d.opp}\nResult: ${d.home ? d.hg + "–" + d.ag : d.ag + "–" + d.hg} (${d.out})\nNetwork: win ${pct(d.pW)}, draw ${pct(d.pD)}, loss ${pct(d.pL)}\nClick to send it through the network` }))
+    ]
+  });
+  el.style.cursor = "pointer";
+  el.addEventListener("click", () => { if (el.value) { sel = el.value; updateNet(); updateMatches(); } });
+  d3.select("#matchPlot").selectAll("*").remove();
+  d3.select("#matchPlot").node().append(el);
+  const done = rows.length, right = rows.filter(d => ({ W: d.pW, D: d.pD, L: d.pL })[d.out] === d3.max([d.pW, d.pD, d.pL])).length;
+  d3.select("#teamNote").html(done ? `The network's top pick was right in <b>${right} of ${done}</b> ${TEAMS[team]} matches in ${seasonLabel(season)}${season > DATA.split.test[1] ? " so far" : ""}. Dots along the top show what actually happened.` : `${TEAMS[team]} did not play in the Premier League in ${seasonLabel(season)}.`);
+}
+teamSel.on("change", ev => { team = +ev.target.value; updateMatches(); });
+seasonSel.on("change", ev => { season = +ev.target.value; updateMatches(); });
+
+// ---------- calibration (Plot) ----------
+d3.select("#calPlot").node().append(Plot.plot({
+  width: 400, height: 250, marginLeft: 40, marginBottom: 34, marginRight: 8, marginTop: 34,
+  style: { background: "transparent", color: "#94a3b8", fontSize: "10.5px" },
+  fx: { domain: ["H", "D", "A"], tickFormat: k => ({ H: "Home win", D: "Draw", A: "Away win" })[k], label: null },
+  x: { domain: [0, 0.9], ticks: [0, 0.4, 0.8], tickFormat: "%", label: "Predicted →" },
+  y: { domain: [0, 0.9], ticks: [0, 0.2, 0.4, 0.6, 0.8], tickFormat: "%", grid: true, label: "↑ Happened" },
+  color: { domain: ["Neural network", "Logistic (Elo gap only)"], range: ["#8b7cff", "#fbbf24"], legend: true },
+  marks: [
+    Plot.line([[0, 0], [0.9, 0.9]], { stroke: "#475569", strokeDasharray: "3 3" }),
+    Plot.line(DATA.calibration, { fx: "outcome", x: "pred", y: "obs", stroke: "model", strokeWidth: 1.6 }),
+    Plot.dot(DATA.calibration, { fx: "outcome", x: "pred", y: "obs", fill: "model", r: d => Math.sqrt(d.n) / 3.2 }),
+    Plot.tip(DATA.calibration, Plot.pointer({ fx: "outcome", x: "pred", y: "obs", title: d => `${d.model}\npredicted ${pct(d.pred)} → happened ${pct(d.obs)}\n${d.n} games` }))
+  ]
+}));
+
+// ---------- controls ----------
+const slider = d3.select("#epoch").attr("max", SNAPS.length - 1);
+function setEpoch(e, animate = true) {
+  epoch = e;
+  slider.property("value", e);
+  const h = HIST[e - 1];
+  d3.select("#epochOut").text(e === 0 ? "0 (random)" : `${e} · val ${pct1(h.valAcc)}`);
+  updateNet(animate);
+  updateLoss();
+}
+slider.on("input", ev => { stop(); setEpoch(+ev.target.value); });
+d3.select("#best").on("click", () => { stop(); setEpoch(BEST); });
+d3.selectAll("#mode input").on("change", ev => { mode = ev.target.value; updateNet(); });
+function stop() { if (playing) { clearInterval(playing); playing = null; d3.select("#play").text("▶ Play training"); } }
+d3.select("#play").on("click", () => {
+  if (playing) return stop();
+  if (epoch >= SNAPS.length - 1) setEpoch(0, false);
+  d3.select("#play").text("❚❚ Pause");
+  playing = setInterval(() => { if (epoch >= SNAPS.length - 1) return stop(); setEpoch(epoch + 1); }, 260);
+});
+d3.select("#latest").text(d3.timeFormat("%B %-d, %Y")(new Date(DATA.latestDate + "T12:00")));
+
+setEpoch(BEST, false);
+updateMatches();
+window.__finalFrame = () => { stop(); setEpoch(BEST, false); };
+window.__ready = true;
+</script>
+</body>
+</html>

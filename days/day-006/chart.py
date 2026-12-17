@@ -155,6 +155,7 @@ meta = {
     "summary": "Every 2013 departure from Newark, JFK and LaGuardia as a month × hour heatmap. Flights scheduled 5–7 a.m. left late or were cancelled 9.1% of the time, versus 35.5% for 5–9 p.m., and July evenings were the worst stretch of the year.",
     "dataset": "nycflights13: all 336,776 flights from EWR, JFK and LGA in 2013",
     "chart_type": "Month × hour heatmap + linked airline ranking",
+    "tracks": ["bi", "sql"],
     "skills": ["mark_rect heatmap", "radio-button parameter", "click point selection", "aggregate + calculate transforms",
                "cross-dataset filter", "labelExpr", "linked views"],
 }

@@ -287,6 +287,7 @@ meta = {
     "summary": "",  # filled in below from the data
     "dataset": "Life expectancy at different ages, 235 countries and territories, 1950–2021 (UN WPP via Our World in Data, TidyTuesday 2023-12-05)",
     "chart_type": "Ridgeline (faceted density) + linked strip plot + country history",
+    "tracks": ["stats"],
     "skills": [
         "ridgeline plot",
         "transform_density",

@@ -389,6 +389,7 @@ meta = {
     "summary": "",
     "dataset": "4.5 million Uber pickups in NYC, April–September 2014 (NYC TLC via FiveThirtyEight, fivethirtyeight/uber-tlc-foil-response) + NYC community district TopoJSON (nycehs/NYC_geography)",
     "chart_type": "Gridded pickup map (lon/lat squares on TopoJSON) + linked hourly share lines + indexed growth lines",
+    "tracks": ["public", "geo", "sql"],
     "skills": [
         "longitude/latitude encoding",
         "binned point map on geoshape basemap",
