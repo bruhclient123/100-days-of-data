@@ -5,6 +5,7 @@
     "asks": "scikit-learn, Keras, TensorFlow or PyTorch; classification, regression, clustering; model evaluation",
     "seen_in": "Leidos Data Science, Grainger Data Science, Visa Data & AI, Trane AI & Analytics",
     "days": [
+      17,
       16
     ]
   },
@@ -75,7 +76,9 @@
     "name": "NLP & text mining",
     "asks": "text mining, entity extraction, summarization, LLM tools",
     "seen_in": "Leidos Data Science, Grainger Data Science, Live Nation (LLM use)",
-    "days": []
+    "days": [
+      17
+    ]
   },
   {
     "id": "js",
@@ -99,6 +102,7 @@
     "asks": "government and civic data, policy research",
     "seen_in": "MTA Emerging Talent, NYC/NYS agencies, Empire Center Policy Data Analyst",
     "days": [
+      17,
       14,
       10
     ]

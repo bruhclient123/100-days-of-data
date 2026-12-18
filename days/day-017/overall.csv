@@ -1,0 +1,7 @@
+period,model,micro_f1,macro_f1,exact_match,votes
+2012–2019,Majority (always 'no'),0.0,0.0,0.2436,739
+2012–2019,Keyword rules,0.8571,0.845,0.7212,739
+2012–2019,TF-IDF + logistic regression,0.9396,0.9265,0.8904,739
+2012–2017,Majority (always 'no'),0.0,0.0,0.2112,554
+2012–2017,Keyword rules,0.8884,0.8909,0.7599,554
+2012–2017,TF-IDF + logistic regression,0.9882,0.9882,0.9729,554

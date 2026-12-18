@@ -1,0 +1,19 @@
+code,issue,model,f1,precision,recall,errors,positives
+me,Palestinian conflict,Majority (always 'no'),0.0,0.0,0.0,126,126
+me,Palestinian conflict,Keyword rules,0.8521,0.7658,0.9603,42,126
+me,Palestinian conflict,TF-IDF + logistic regression,0.976,0.9839,0.9683,6,126
+nu,Nuclear weapons,Majority (always 'no'),0.0,0.0,0.0,149,149
+nu,Nuclear weapons,Keyword rules,1.0,1.0,1.0,0,149
+nu,Nuclear weapons,TF-IDF + logistic regression,0.9966,1.0,0.9933,1,149
+di,Arms control & disarmament,Majority (always 'no'),0.0,0.0,0.0,181,181
+di,Arms control & disarmament,Keyword rules,0.8451,0.805,0.8895,59,181
+di,Arms control & disarmament,TF-IDF + logistic regression,0.9524,0.9137,0.9945,18,181
+hr,Human rights,Majority (always 'no'),0.0,0.0,0.0,167,167
+hr,Human rights,Keyword rules,0.8639,1.0,0.7605,40,167
+hr,Human rights,TF-IDF + logistic regression,0.9706,0.9538,0.988,10,167
+co,Colonialism,Majority (always 'no'),0.0,0.0,0.0,91,91
+co,Colonialism,Keyword rules,0.7065,0.6989,0.7143,54,91
+co,Colonialism,TF-IDF + logistic regression,0.8022,0.8022,0.8022,36,91
+ec,Economic development,Majority (always 'no'),0.0,0.0,0.0,106,106
+ec,Economic development,Keyword rules,0.802,0.8681,0.7453,39,106
+ec,Economic development,TF-IDF + logistic regression,0.8612,0.8738,0.8491,29,106

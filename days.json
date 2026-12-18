@@ -1,5 +1,33 @@
 [
   {
+    "day": 17,
+    "date": "2026-12-18",
+    "title": "Can a Model Tell What a UN Resolution Is About From One Sentence?",
+    "summary": "A TF-IDF + logistic-regression classifier reads each UN vote's one-line description and tags its issues. On 739 held-out 2012\u20132019 votes it scores micro F1 0.940, against 0.857 for hand-written keyword rules. 85 of its 100 wrong calls fall in 2018\u20132019, where the dataset's own issue codes look shifted; on 2012\u20132017 it scores 0.988.",
+    "dataset": "UN General Assembly roll-call votes and issue codes, 1946\u20132019 (Erik Voeten's dataset via TidyTuesday 2021-03-23)",
+    "chart_type": "Model-vs-baseline dot plot + linked top-terms bars + test-set probability timeline",
+    "tracks": [
+      "nlp",
+      "ml",
+      "public"
+    ],
+    "skills": [
+      "TF-IDF (unigrams + bigrams)",
+      "multi-label classification (one-vs-rest logistic regression)",
+      "time-based train / validation / test split",
+      "keyword-rule and majority baselines",
+      "F1, precision and recall",
+      "hyperparameter tuning on a validation set",
+      "dropdown-bound point selection",
+      "legend-bound selection",
+      "linked views"
+    ],
+    "slug": "day-017",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-017/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-017/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-017"
+  },
+  {
     "day": 16,
     "date": "2026-12-17",
     "title": "Can a Neural Network Predict Premier League Results?",

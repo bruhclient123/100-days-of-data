@@ -1,0 +1,73 @@
+code,issue,term,weight,rank
+me,Palestinian conflict,palestine,32.6838,1
+me,Palestinian conflict,israel,31.7376,2
+me,Palestinian conflict,palestinian,20.6067,3
+me,Palestinian conflict,jerusalem,18.8733,4
+me,Palestinian conflict,occupied,14.8858,5
+me,Palestinian conflict,israeli,13.8783,6
+me,Palestinian conflict,lebanon,12.018,7
+me,Palestinian conflict,palestinian people,10.6037,8
+me,Palestinian conflict,palestine refugees,10.2756,9
+me,Palestinian conflict,refugees,10.2355,10
+me,Palestinian conflict,people,7.408,11
+me,Palestinian conflict,territories,6.3555,12
+nu,Nuclear weapons,nuclear,53.3073,1
+nu,Nuclear weapons,nuclear weapons,17.2454,2
+nu,Nuclear weapons,denuclearization,13.6627,3
+nu,Nuclear weapons,weapon,12.3601,4
+nu,Nuclear weapons,weapons,12.2125,5
+nu,Nuclear weapons,nuclear weapon,12.0927,6
+nu,Nuclear weapons,treaty,8.0904,7
+nu,Nuclear weapons,disarmament nuclear,7.8568,8
+nu,Nuclear weapons,weapon free,7.5803,9
+nu,Nuclear weapons,testing,7.5363,10
+nu,Nuclear weapons,free,7.2572,11
+nu,Nuclear weapons,use nuclear,7.2429,12
+di,Arms control & disarmament,disarmament,44.4273,1
+di,Arms control & disarmament,arms,30.2707,2
+di,Arms control & disarmament,weapons,28.1991,3
+di,Arms control & disarmament,nuclear weapons,19.8893,4
+di,Arms control & disarmament,nuclear,15.404,5
+di,Arms control & disarmament,proliferation,10.6662,6
+di,Arms control & disarmament,race,9.7952,7
+di,Arms control & disarmament,use,9.5786,8
+di,Arms control & disarmament,arms race,9.5049,9
+di,Arms control & disarmament,disarmament nuclear,8.2402,10
+di,Arms control & disarmament,conventional,7.9918,11
+di,Arms control & disarmament,use nuclear,7.2248,12
+hr,Human rights,rights,47.0262,1
+hr,Human rights,right,35.7716,2
+hr,Human rights,human rights,26.8328,3
+hr,Human rights,human,21.3401,4
+hr,Human rights,racism,16.9611,5
+hr,Human rights,inalienable,9.0678,6
+hr,Human rights,people,7.7183,7
+hr,Human rights,right self,7.1816,8
+hr,Human rights,racism racial,7.0078,9
+hr,Human rights,reaffirming right,5.9496,10
+hr,Human rights,inalienable rights,5.8751,11
+hr,Human rights,self,5.4743,12
+co,Colonialism,territories,39.1033,1
+co,Colonialism,determination,27.622,2
+co,Colonialism,trusteeship,23.041,3
+co,Colonialism,self,21.3347,4
+co,Colonialism,self determination,19.6157,5
+co,Colonialism,colonial,18.6269,6
+co,Colonialism,colonialism,15.951,7
+co,Colonialism,decolonization,14.3337,8
+co,Colonialism,occupied,13.4757,9
+co,Colonialism,trusteeship council,10.3784,10
+co,Colonialism,peoples,10.1973,11
+co,Colonialism,territories occupied,9.5288,12
+ec,Economic development,economic,48.6427,1
+ec,Economic development,development,41.3487,2
+ec,Economic development,budget,29.4638,3
+ec,Economic development,financial,26.6544,4
+ec,Economic development,trade,23.3299,5
+ec,Economic development,ecosoc,21.3757,6
+ec,Economic development,developments,12.7617,7
+ec,Economic development,economic social,10.0727,8
+ec,Economic development,social,10.0605,9
+ec,Economic development,investments,10.0466,10
+ec,Economic development,finances,9.678,11
+ec,Economic development,budgetary,7.8288,12
