@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 018 · Strikeouts outnumber hits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827;
+          --k:#f472b6; --h:#22d3ee; --al:#fb7185; --nl:#60a5fa; --mlb:#fbbf24; --acc:#8b7cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 10px; line-height:1.5; }
+  .sub b { color:var(--text); }
+  .intro { color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 14px; max-width:900px; }
+  .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-bottom:12px;
+              position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:5; border-bottom:1px solid var(--grid); }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; font:600 13px Inter, sans-serif; cursor:pointer; }
+  button:hover { border-color:var(--muted); }
+  #play { min-width:92px; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 8px; font:500 13px Inter, sans-serif; max-width:100%; }
+  .seg { display:flex; border:1px solid var(--grid); border-radius:8px; overflow:hidden; }
+  .seg label { font-size:13px; padding:6px 10px; cursor:pointer; color:var(--muted); }
+  .seg input { display:none; }
+  .seg label:has(input:checked) { background:var(--panel); color:var(--text); box-shadow: inset 0 -2px 0 var(--mlb); }
+  .scrub { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); flex:1; min-width:220px; }
+  .scrub input { flex:1; accent-color:var(--mlb); min-width:100px; }
+  .scrub output { color:var(--text); font-weight:800; font-size:16px; font-variant-numeric:tabular-nums; min-width:42px; }
+  .flabel { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .kpis { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  @media (max-width:900px) { .kpis { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  @media (max-width:520px) { .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px; padding:8px 10px 4px; cursor:pointer; min-width:0; transition:border-color .2s; }
+  .kpi:hover { border-color:#334155; }
+  .kpi.on { border-color:var(--mlb); }
+  .kpi .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kpi .v { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; white-space:nowrap; }
+  .kpi .d { font-size:11.5px; font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap; }
+  .kpi .d .up { color:#34d399; } .kpi .d .dn { color:#fb7185; }
+  .kpi svg { display:block; width:100%; height:28px; margin-top:2px; }
+  .kpi.hero { background:linear-gradient(135deg, rgba(244,114,182,.16), rgba(34,211,238,.10)); }
+  .grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:14px; margin-bottom:14px; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--bg); border:1px solid var(--grid); border-radius:12px; padding:10px; min-width:0; }
+  .card h3 { margin:2px 4px 8px; font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .card h3 small { color:var(--muted); font-weight:400; }
+  svg { max-width:100%; height:auto; }
+  #trend, #bars { display:block; width:100%; }
+  .ax text { fill:var(--muted); font:500 10.5px Inter, sans-serif; }
+  .ax line, .ax path { stroke:var(--grid); }
+  .gridline line { stroke:var(--grid); }
+  .legendrow { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; margin:6px 4px 0; font-size:12px; color:var(--muted); }
+  .legendrow .sw { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:3px; margin-right:5px; }
+  .legendrow .sq { display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:5px; }
+  .bar { cursor:pointer; }
+  .blabel { fill:var(--text); font:600 10.5px Inter, sans-serif; pointer-events:none; }
+  .bval { fill:var(--muted); font:500 10px Inter, sans-serif; font-variant-numeric:tabular-nums; pointer-events:none; }
+  #drillTitle { font-size:18px; font-weight:800; margin:0 4px 2px; }
+  .drillmeta { font-size:12.5px; color:var(--muted); line-height:1.55; margin:0 4px 6px; }
+  .drillmeta b { color:var(--text); font-weight:600; }
+  .crumb { font-size:12px; color:var(--muted); margin:0 4px 6px; }
+  .crumb b { color:var(--mlb); }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:280px; }
+  #tip .t { font-weight:700; font-size:14px; }
+  #tip .m { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.5; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Strikeouts Outnumber Hits: How MLB's Game Changed, 1901–2025</h1>
+  <p class="sub">Press <b>Play</b> to run 125 seasons through the dashboard, or drag the slider. Click a <b>KPI tile</b> to change the measure everywhere, filter by league, click the trend line to jump to a season, and click a <b>team bar</b> to drill down into that franchise's history.</p>
+  <p class="intro">Every tile, line and bar is built from the Lahman Baseball Database's team-season totals (aggregated with <b>DuckDB SQL</b>). Rates are <b>per team per game</b>. The pink tile is the headline: <b style="color:var(--k)">strikeouts</b> divided by <b style="color:var(--h)">hits</b>. Above 1.00, batters strike out more often than they get a hit.</p>
+
+  <div class="controls">
+    <button id="play">▶ Play</button>
+    <div class="scrub">Season <input id="season" type="range" step="1"><output id="seasonOut"></output></div>
+    <div class="seg" id="league">
+      <label><input type="radio" name="lg" value="MLB" checked>MLB</label>
+      <label><input type="radio" name="lg" value="AL">AL</label>
+      <label><input type="radio" name="lg" value="NL">NL</label>
+    </div>
+    <label class="flabel">Measure <select id="measure"></select></label>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span id="trendTitle"></span> <small>click the chart to jump to a season</small></h3>
+      <svg id="trend"></svg>
+      <div class="legendrow">
+        <span><span class="sw" style="background:var(--mlb)"></span>MLB</span>
+        <span><span class="sw" style="background:var(--al)"></span>American League</span>
+        <span><span class="sw" style="background:var(--nl)"></span>National League</span>
+        <span id="trendNote"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Strikeouts vs hits <small>per team per game</small></h3>
+      <div id="kvh"></div>
+      <div class="legendrow">
+        <span><span class="sw" style="background:var(--k)"></span>Strikeouts</span>
+        <span><span class="sw" style="background:var(--h)"></span>Hits</span>
+        <span><span class="sq" style="background:var(--k);opacity:.35"></span>more K than H</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span id="barsTitle"></span> <small>click a team to drill down</small></h3>
+      <svg id="bars"></svg>
+      <div class="legendrow">
+        <span><span class="sq" style="background:var(--al)"></span>AL</span>
+        <span><span class="sq" style="background:var(--nl)"></span>NL</span>
+        <span><span class="sw" style="background:var(--mlb)"></span>league rate</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="crumb" id="crumb"></div>
+      <div id="drillTitle"></div>
+      <div class="drillmeta" id="drillMeta"></div>
+      <div id="drill"></div>
+      <div class="legendrow">
+        <span><span class="sw" style="background:var(--acc)"></span>franchise</span>
+        <span><span class="sw" style="background:var(--mlb)"></span>league rate</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">Data: Lahman Baseball Database 1871–2025 © SABR (CC BY-SA 3.0), Teams table, American and National League seasons 1901–2025. League rates are sum(stat) ÷ sum(games) across teams. Attendance per home game is blank for 2020 (no fans). Built with DuckDB, D3 and Observable Plot · <a href="https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-018">code</a></div>
+</div>
+<div id="tip"></div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const M = Object.fromEntries(DATA.measures.map(m => [m.key, m]));
+const KEYS = DATA.measures.map(m => m.key);
+const COLS = DATA.teamCols;
+const TEAMS = DATA.teams.map(r => Object.fromEntries(COLS.map((c, i) => [c, r[i]])));
+const LEAGUE = DATA.league;
+const [Y0, Y1] = DATA.years;
+const byYearLg = {};
+for (const lg of ["MLB", "AL", "NL"]) byYearLg[lg] = new Map(LEAGUE[lg].map(d => [d.y, d]));
+const teamsByYear = d3.group(TEAMS, d => d.y);
+const teamsByFr = d3.group(TEAMS, d => d.fr);
+const fmt = k => d3.format(M[k].fmt);
+const LGC = { MLB: "#fbbf24", AL: "#fb7185", NL: "#60a5fa" };
+const TILES = ["kh", "so", "h", "hr", "r", "sb"];
+
+const state = { year: Y1, lg: "MLB", measure: "so", fr: null, playing: false };
+
+// ---------- controls ----------
+const slider = document.getElementById("season");
+slider.min = Y0; slider.max = Y1; slider.value = state.year;
+const seasonOut = document.getElementById("seasonOut");
+const sel = document.getElementById("measure");
+for (const m of DATA.measures) sel.append(new Option(m.label, m.key));
+sel.value = state.measure;
+slider.addEventListener("input", () => { stop(); setYear(+slider.value); });
+sel.addEventListener("change", () => setMeasure(sel.value));
+document.querySelectorAll('input[name=lg]').forEach(r => r.addEventListener("change", () => { state.lg = r.value; renderAll(); }));
+
+const tip = document.getElementById("tip");
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+
+// ---------- KPI tiles (with D3 sparklines) ----------
+const kpiWrap = d3.select("#kpis");
+const tiles = kpiWrap.selectAll(".kpi").data(TILES).join("div")
+  .attr("class", k => "kpi" + (k === "kh" ? " hero" : ""))
+  .on("click", (ev, k) => setMeasure(k));
+tiles.append("div").attr("class", "k").text(k => M[k].short);
+tiles.append("div").attr("class", "v");
+tiles.append("div").attr("class", "d");
+const spark = tiles.append("svg").attr("viewBox", "0 0 120 28").attr("preserveAspectRatio", "none");
+const sx = d3.scaleLinear([Y0, Y1], [2, 118]);
+spark.append("path").attr("class", "sl").attr("fill", "none").attr("stroke-width", 1.4).attr("vector-effect", "non-scaling-stroke");
+spark.append("line").attr("class", "sc").attr("y1", 0).attr("y2", 28).attr("stroke", "#e5e7eb").attr("stroke-opacity", .5).attr("vector-effect", "non-scaling-stroke");
+spark.append("circle").attr("class", "sd").attr("r", 2.2).attr("fill", "#e5e7eb");
+
+function renderTiles(animate) {
+  const rows = LEAGUE[state.lg];
+  tiles.classed("on", k => k === state.measure);
+  tiles.each(function (k) {
+    const t = d3.select(this);
+    const ys = d3.scaleLinear(d3.extent(rows, d => d[k]), [25, 3]);
+    const color = k === "kh" ? "#f472b6" : k === "so" ? "#f472b6" : k === "h" ? "#22d3ee" : "#8b7cff";
+    t.select(".sl").attr("stroke", color)
+      .attr("d", d3.line().defined(d => d[k] != null).x(d => sx(d.y)).y(d => ys(d[k]))(rows));
+    const cur = byYearLg[state.lg].get(state.year), prev = byYearLg[state.lg].get(state.year - 10);
+    t.select(".sc").attr("x1", sx(state.year)).attr("x2", sx(state.year));
+    t.select(".sd").attr("cx", sx(state.year)).attr("cy", cur && cur[k] != null ? ys(cur[k]) : -10);
+    const v = t.select(".v");
+    const target = cur ? cur[k] : null;
+    if (target == null) { v.text("–"); }
+    else if (animate) {
+      const from = +v.attr("data-v") || target;
+      v.transition().duration(350).tween("t", () => { const i = d3.interpolate(from, target); return s => v.text(fmt(k)(i(s))); });
+    } else v.text(fmt(k)(target));
+    v.attr("data-v", target);
+    if (k === "kh") v.style("color", target != null && target >= 1 ? "#f472b6" : "#e5e7eb");
+    const d = t.select(".d");
+    if (cur && prev && cur[k] != null && prev[k] != null) {
+      const diff = cur[k] - prev[k];
+      const f = k === "avg" ? d3.format("+.3f") : d3.format("+.2f");
+      d.html(`<span class="${diff >= 0 ? "up" : "dn"}">${diff >= 0 ? "▲" : "▼"} ${f(diff)}</span> vs ${state.year - 10}`);
+    } else d.text("no 10-season comparison");
+  });
+}
+
+// ---------- league trend (D3) ----------
+const TW = 640, TH = 300, tm = { t: 14, r: 16, b: 28, l: 48 };
+const tsvg = d3.select("#trend").attr("viewBox", `0 0 ${TW} ${TH}`);
+const tx = d3.scaleLinear([Y0, Y1], [tm.l, TW - tm.r]);
+const ty = d3.scaleLinear().range([TH - tm.b, tm.t]);
+const tgx = tsvg.append("g").attr("class", "ax").attr("transform", `translate(0,${TH - tm.b})`);
+const tgy = tsvg.append("g").attr("class", "ax gridline").attr("transform", `translate(${tm.l},0)`);
+const tLines = tsvg.append("g");
+const tCursor = tsvg.append("line").attr("y1", tm.t).attr("y2", TH - tm.b).attr("stroke", "#e5e7eb").attr("stroke-opacity", .45).attr("stroke-dasharray", "3 3");
+const tDot = tsvg.append("circle").attr("r", 5).attr("fill", "#fbbf24").attr("stroke", "#0b0f17").attr("stroke-width", 2);
+const tLabel = tsvg.append("text").attr("fill", "#e5e7eb").attr("font-size", 12).attr("font-weight", 700).attr("font-family", "Inter");
+const tRef = tsvg.append("g");
+const tHover = tsvg.append("rect").attr("x", tm.l).attr("y", tm.t).attr("width", TW - tm.l - tm.r).attr("height", TH - tm.t - tm.b).attr("fill", "transparent").style("cursor", "pointer");
+tHover.on("mousemove", ev => {
+  const [mx] = d3.pointer(ev); const y = Math.round(tx.invert(mx));
+  const k = state.measure;
+  const rows = ["MLB", "AL", "NL"].map(lg => { const d = byYearLg[lg].get(y); return `<span style="color:${LGC[lg]}">${lg}</span> ${d && d[k] != null ? fmt(k)(d[k]) : "–"}`; });
+  showTip(ev, `<div class="t">${y}</div><div class="m">${M[k].label}</div>${rows.join("<br>")}`);
+}).on("mouseleave", hideTip).on("click", ev => { stop(); const [mx] = d3.pointer(ev); setYear(Math.round(tx.invert(mx))); });
+
+function renderTrend(changeMeasure) {
+  const k = state.measure;
+  document.getElementById("trendTitle").textContent = `${M[k].label}, 1901–2025`;
+  const all = ["MLB", "AL", "NL"].flatMap(lg => LEAGUE[lg].map(d => d[k])).filter(v => v != null);
+  ty.domain(d3.extent(all)).nice();
+  const dur = changeMeasure ? 700 : 0;
+  tgx.call(d3.axisBottom(tx).ticks(8, "d").tickSizeOuter(0));
+  tgy.transition().duration(dur).call(d3.axisLeft(ty).ticks(6).tickFormat(d3.format(k === "att" ? "~s" : M[k].fmt.replace(",", ""))).tickSize(-(TW - tm.l - tm.r)))
+    .call(g => g.select(".domain").remove());
+  const line = d3.line().defined(d => d[k] != null).x(d => tx(d.y)).y(d => ty(d[k])).curve(d3.curveMonotoneX);
+  const order = state.lg === "MLB" ? ["AL", "NL", "MLB"] : ["MLB", ...["AL", "NL"].filter(l => l !== state.lg), state.lg];
+  tLines.selectAll("path").data(order, d => d).join(
+    enter => enter.append("path").attr("fill", "none").attr("d", lg => line(LEAGUE[lg])),
+    update => update, exit => exit.remove())
+    .order()
+    .attr("stroke", lg => LGC[lg])
+    .transition().duration(dur)
+    .attr("d", lg => line(LEAGUE[lg]))
+    .attr("stroke-width", lg => lg === state.lg ? 2.6 : 1.1)
+    .attr("stroke-opacity", lg => lg === state.lg ? 1 : .45);
+  // reference line at 1.0 for K per hit
+  tRef.selectAll("*").remove();
+  if (k === "kh") {
+    tRef.append("line").attr("x1", tm.l).attr("x2", TW - tm.r).attr("y1", ty(1)).attr("y2", ty(1)).attr("stroke", "#f472b6").attr("stroke-dasharray", "4 3");
+    tRef.append("text").attr("x", tm.l + 6).attr("y", ty(1) - 5).attr("fill", "#f472b6").attr("font-size", 10.5).attr("font-family", "Inter").text("1.00 = as many strikeouts as hits");
+  }
+  document.getElementById("trendNote").textContent = k === "att" ? "2020: no fans" : "";
+  moveTrendCursor(dur);
+}
+function moveTrendCursor(dur = 0) {
+  const k = state.measure, d = byYearLg[state.lg].get(state.year);
+  const x = tx(state.year);
+  tCursor.attr("x1", x).attr("x2", x);
+  if (d && d[k] != null) {
+    tDot.attr("opacity", 1).attr("fill", LGC[state.lg]).transition().duration(dur).attr("cx", x).attr("cy", ty(d[k]));
+    const right = x > TW - 150;
+    tLabel.attr("opacity", 1).attr("text-anchor", right ? "end" : "start").transition().duration(dur)
+      .attr("x", x + (right ? -9 : 9)).attr("y", ty(d[k]) < tm.t + 40 ? ty(d[k]) + 22 : ty(d[k]) - 10).text(`${state.year}: ${fmt(k)(d[k])}`);
+  } else { tDot.attr("opacity", 0); tLabel.attr("opacity", 0); }
+}
+
+// ---------- strikeouts vs hits (Observable Plot) ----------
+function renderKvH() {
+  const rows = LEAGUE[state.lg];
+  const long = rows.flatMap(d => [{ y: d.y, s: "Strikeouts", v: d.so }, { y: d.y, s: "Hits", v: d.h }]);
+  const cross = rows.find(d => d.so > d.h);
+  const el = document.getElementById("kvh");
+  const w = Math.max(300, el.clientWidth || 400);
+  const plot = Plot.plot({
+    width: w, height: 300, marginLeft: 34, marginRight: 12, marginTop: 14,
+    style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter", fontSize: "10.5px" },
+    x: { domain: [Y0, Y1], tickFormat: "d", label: null, ticks: 6 },
+    y: { grid: true, label: null, domain: [0, 11] },
+    marks: [
+      Plot.areaY(rows, { x: "y", y1: "h", y2: d => Math.max(d.h, d.so), fill: "#f472b6", fillOpacity: .35, curve: "monotone-x" }),
+      Plot.line(long, { x: "y", y: "v", stroke: d => d.s === "Strikeouts" ? "#f472b6" : "#22d3ee", z: "s", strokeWidth: 2, curve: "monotone-x" }),
+      Plot.ruleX([state.year], { stroke: "#e5e7eb", strokeOpacity: .45, strokeDasharray: "3 3" }),
+      Plot.dot(long.filter(d => d.y === state.year), { x: "y", y: "v", fill: d => d.s === "Strikeouts" ? "#f472b6" : "#22d3ee", r: 4, stroke: "#0b0f17" }),
+      cross ? Plot.text([cross], { x: "y", y: "so", text: d => `${d.y}: K pass H`, dy: -40, dx: -6, textAnchor: "end", fill: "#e5e7eb", fontWeight: 700 }) : null,
+      cross ? Plot.link([cross], { x1: "y", y1: "so", x2: "y", y2: "so", dy: -36 }) : null,
+      Plot.tip(long, Plot.pointerX({ x: "y", y: "v", title: d => `${d.y} · ${d.s}: ${d.v.toFixed(2)} per game`, fill: "#111827", stroke: "#334155" })),
+    ]
+  });
+  el.replaceChildren(plot);
+}
+
+// ---------- team bars (D3, keyed transitions) ----------
+const BW = 640, bm = { t: 8, r: 54, b: 22, l: 46 }, ROW = 17;
+const bsvg = d3.select("#bars");
+const bx = d3.scaleLinear();
+const bgx = bsvg.append("g").attr("class", "ax gridline");
+const bBars = bsvg.append("g");
+const bRule = bsvg.append("line").attr("stroke", "#fbbf24").attr("stroke-width", 1.6);
+const bRuleT = bsvg.append("text").attr("fill", "#fbbf24").attr("font-size", 10).attr("font-family", "Inter").attr("text-anchor", "middle");
+function renderBars(dur = 500) {
+  const k = state.measure;
+  let rows = (teamsByYear.get(state.year) || []).filter(d => state.lg === "MLB" || d.lg === state.lg).filter(d => d[k] != null);
+  rows = rows.slice().sort((a, b) => d3.descending(a[k], b[k]));
+  document.getElementById("barsTitle").textContent = `${state.year}: ${M[k].label} by team${state.lg === "MLB" ? "" : " (" + state.lg + ")"}${rows.length ? "" : ": no data this season"}`;
+  const nMax = 30;
+  const H = bm.t + bm.b + nMax * ROW;
+  bsvg.attr("viewBox", `0 0 ${BW} ${H}`);
+  const allVals = TEAMS.map(d => d[k]).filter(v => v != null);
+  const lo = k === "att" ? 0 : Math.min(0, d3.min(allVals));
+  bx.domain([lo, d3.quantile(allVals.sort(d3.ascending), 0.995) * 1.02]).range([bm.l, BW - bm.r]).clamp(true);
+  bgx.attr("transform", `translate(0,${bm.t + nMax * ROW})`)
+    .transition().duration(dur).call(d3.axisBottom(bx).ticks(6).tickFormat(d3.format(k === "att" ? "~s" : M[k].fmt.replace(",", ""))).tickSize(-(nMax * ROW)))
+    .call(g => g.select(".domain").remove());
+  const yPos = (d, i) => bm.t + i * ROW;
+  const g = bBars.selectAll("g.bar").data(rows, d => d.fr);
+  const ent = g.enter().append("g").attr("class", "bar").attr("transform", (d, i) => `translate(0,${yPos(d, i)})`).attr("opacity", 0);
+  ent.append("rect").attr("x", bx(lo)).attr("y", 2).attr("height", ROW - 4).attr("rx", 2).attr("width", 0);
+  ent.append("text").attr("class", "blabel").attr("x", bm.l - 6).attr("y", ROW / 2 + 4).attr("text-anchor", "end");
+  ent.append("text").attr("class", "bval").attr("y", ROW / 2 + 4);
+  const all = ent.merge(g);
+  all.on("mousemove", (ev, d) => {
+    const lgv = byYearLg.MLB.get(d.y)[k];
+    showTip(ev, `<div class="t">${d.name}</div><div class="m">${d.y} · ${d.lg}</div>${M[k].label}: <b>${fmt(k)(d[k])}</b><br><span class="m">MLB rate ${fmt(k)(lgv)}</span><br>K ${d.so.toFixed(2)} · H ${d.h.toFixed(2)} per game`);
+  }).on("mouseleave", hideTip).on("click", (ev, d) => { setFranchise(d.fr); });
+  all.transition().duration(dur).attr("opacity", 1).attr("transform", (d, i) => `translate(0,${yPos(d, i)})`);
+  all.select("rect").attr("fill", d => d.lg === "AL" ? "#fb7185" : "#60a5fa")
+    .attr("fill-opacity", d => state.fr && d.fr !== state.fr ? .6 : .95)
+    .attr("stroke", d => d.fr === state.fr ? "#e5e7eb" : "none").attr("stroke-width", 1.5)
+    .transition().duration(dur).attr("x", bx(lo)).attr("width", d => Math.max(0, bx(d[k]) - bx(lo)));
+  all.select(".blabel").text(d => d.team);
+  all.select(".bval").transition().duration(dur).attr("x", d => bx(d[k]) + 4).text(d => fmt(k)(d[k]));
+  g.exit().transition().duration(dur / 2).attr("opacity", 0).remove();
+  const lgv = byYearLg[state.lg].get(state.year)[k];
+  const y2 = bm.t + rows.length * ROW;
+  if (lgv != null) {
+    bRule.attr("opacity", 1).transition().duration(dur).attr("x1", bx(lgv)).attr("x2", bx(lgv)).attr("y1", bm.t).attr("y2", y2);
+    bRuleT.attr("opacity", 1).transition().duration(dur).attr("x", bx(lgv)).attr("y", y2 + 12 > bm.t + nMax * ROW ? bm.t - 1 : y2 + 12).text(`${state.lg} ${fmt(k)(lgv)}`);
+  } else { bRule.attr("opacity", 0); bRuleT.attr("opacity", 0); }
+}
+
+// ---------- franchise drill-down (Plot) ----------
+function renderDrill() {
+  const k = state.measure;
+  const fr = state.fr; const F = DATA.franchises[fr];
+  const rows = (teamsByFr.get(fr) || []).filter(d => d[k] != null).sort((a, b) => a.y - b.y);
+  const cur = rows.find(d => d.y === state.year);
+  document.getElementById("crumb").innerHTML = `Drill-down · <b>${state.lg}</b> › ${state.year} › ${F.team}`;
+  document.getElementById("drillTitle").textContent = F.name;
+  const yearRows = (teamsByYear.get(state.year) || []).filter(d => d[k] != null).sort((a, b) => d3.descending(a[k], b[k]));
+  const rank = cur ? yearRows.findIndex(d => d.fr === fr) + 1 : null;
+  const best = d3.greatest(rows, d => d[k]);
+  document.getElementById("drillMeta").innerHTML = cur
+    ? `${M[k].label} in ${state.year}: <b>${fmt(k)(cur[k])}</b> as the ${cur.name}, <b>#${rank}</b> of ${yearRows.length} teams. Franchise high: <b>${fmt(k)(best[k])}</b> in ${best.y}.`
+    : ((teamsByFr.get(fr) || []).some(d => d.y === state.year)
+      ? `No ${M[k].label.toLowerCase()} recorded for ${state.year}. Franchise high: <b>${fmt(k)(best[k])}</b> in ${best.y}.`
+      : `No ${state.year} season for this franchise (seasons ${F.first}–${F.last}). Franchise high: <b>${fmt(k)(best[k])}</b> in ${best.y}.`);
+  const el = document.getElementById("drill");
+  const w = Math.max(300, el.clientWidth || 400);
+  const lgRows = LEAGUE.MLB.filter(d => d[k] != null);
+  const plot = Plot.plot({
+    width: w, height: 240, marginLeft: 44, marginRight: 12, marginTop: 10,
+    style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter", fontSize: "10.5px" },
+    x: { domain: [Y0, Y1], tickFormat: "d", label: null, ticks: 6 },
+    y: { grid: true, label: null, tickFormat: k === "att" ? "~s" : M[k].fmt.replace(",", "") },
+    marks: [
+      Plot.line(lgRows, { x: "y", y: k, stroke: "#fbbf24", strokeWidth: 1.3, strokeOpacity: .8 }),
+      Plot.line(rows, { x: "y", y: k, stroke: "#8b7cff", strokeWidth: 2 }),
+      Plot.ruleX([state.year], { stroke: "#e5e7eb", strokeOpacity: .45, strokeDasharray: "3 3" }),
+      cur ? Plot.dot([cur], { x: "y", y: k, r: 5, fill: "#8b7cff", stroke: "#e5e7eb" }) : null,
+      Plot.tip(rows, Plot.pointerX({ x: "y", y: k, title: d => `${d.y} · ${d.name}\n${M[k].short}: ${fmt(k)(d[k])}`, fill: "#111827", stroke: "#334155" })),
+    ]
+  });
+  el.replaceChildren(plot);
+}
+
+// ---------- state changes ----------
+function setYear(y, dur) {
+  state.year = Math.max(Y0, Math.min(Y1, y));
+  slider.value = state.year; seasonOut.textContent = state.year;
+  renderTiles(true); moveTrendCursor(); renderKvH(); renderBars(dur ?? 400); renderDrill();
+}
+function setMeasure(k) {
+  state.measure = k; sel.value = k;
+  renderTiles(false); renderTrend(true); renderBars(600); renderDrill();
+}
+function setFranchise(fr) { state.fr = fr; renderBars(250); renderDrill(); }
+function renderAll() { seasonOut.textContent = state.year; renderTiles(false); renderTrend(true); renderKvH(); renderBars(500); renderDrill(); }
+
+let timer = null;
+const playBtn = document.getElementById("play");
+function stop() { state.playing = false; clearInterval(timer); timer = null; playBtn.textContent = "▶ Play"; }
+playBtn.addEventListener("click", () => {
+  if (state.playing) return stop();
+  state.playing = true; playBtn.textContent = "❚❚ Pause";
+  if (state.year >= Y1) setYear(Y0, 0);
+  timer = setInterval(() => {
+    if (state.year >= Y1) return stop();
+    setYear(state.year + 1, 260);
+  }, 300);
+});
+
+// initial: the team that struck out most in the latest season
+state.fr = d3.greatest(teamsByYear.get(Y1), d => d.so).fr;
+renderAll();
+let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { renderKvH(); renderDrill(); }, 150); });
+
+window.__finalFrame = () => { stop(); state.lg = "MLB"; state.measure = "so"; sel.value = "so"; setYear(Y1, 0); renderTrend(false); };
+window.__ready = true;
+</script>
+</body>
+</html>

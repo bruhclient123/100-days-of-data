@@ -1,5 +1,41 @@
 [
   {
+    "day": 18,
+    "date": "2026-12-19",
+    "title": "Strikeouts Outnumber Hits: How MLB's Game Changed, 1901\u20132025",
+    "summary": "A Tableau-style dashboard of 2,706 MLB team-seasons, built with DuckDB SQL and D3. In 2018, batters struck out more often than they got a hit for the first time (8.48 strikeouts vs 8.44 hits per team per game), and it has stayed that way every season through 2025.",
+    "dataset": "Lahman Baseball Database (SABR, 1871\u20132025), Teams table: every American and National League team-season from 1901 to 2025 (via b-0303/lahman-2025-data on GitHub)",
+    "chart_type": "BI dashboard: KPI tiles with sparklines + league trend + animated team-ranking bars + franchise drill-down (D3 + Plot)",
+    "tracks": [
+      "bi",
+      "sql",
+      "sports",
+      "js"
+    ],
+    "skills": [
+      "JavaScript",
+      "D3",
+      "Observable Plot",
+      "DuckDB SQL",
+      "GROUPING SETS",
+      "window functions (RANK, LAG)",
+      "KPI tiles",
+      "sparklines",
+      "drill-down",
+      "global filters",
+      "keyed bar transitions",
+      "play/scrub controls",
+      "linked views",
+      "Plot.areaY",
+      "Plot.line",
+      "Plot.pointerX"
+    ],
+    "slug": "day-018",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-018/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-018/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-018"
+  },
+  {
     "day": 17,
     "date": "2026-12-18",
     "title": "Can a Model Tell What a UN Resolution Is About From One Sentence?",

@@ -42,6 +42,7 @@
     "asks": "Tableau / Power BI style dashboards, KPIs, filters and drill-downs, Excel pivots",
     "seen_in": "Regeneron Dashboards, Grainger BI, Live Nation Venue Analytics, LPL Financial, Volvo BI",
     "days": [
+      18,
       10,
       6,
       1
@@ -53,6 +54,7 @@
     "asks": "SQL (Snowflake, Teradata), joins, aggregation, cleaning and combining sources",
     "seen_in": "Grainger BI, Grainger Data Science, Trane AI & Analytics, Live Nation Venue Analytics",
     "days": [
+      18,
       14,
       13,
       6,
@@ -86,6 +88,7 @@
     "asks": "D3.js and web-based interactive visualization",
     "seen_in": "Leidos (Tableau or D3.js preferred), data-viz and newsroom roles",
     "days": [
+      18,
       16,
       15,
       13,
@@ -113,6 +116,7 @@
     "asks": "sports and live-event data, performance and fan analytics",
     "seen_in": "Live Nation Venue Analytics, FOX News Media Data Analytics",
     "days": [
+      18,
       16,
       15,
       13,
