@@ -63,7 +63,7 @@ days/day-001/
 └── README.md    # what the chart shows and what I took away from it
 ```
 
-All charts share one dark theme (`theme.py` for Altair, `plotly_theme.py` for Plotly). Plotly days also include `app.py`, a Dash version of the dashboard you can run locally (`python app.py`) or open in Plotly Studio. `publish.py` saves each day and rebuilds `days.json`, which feeds the gallery on my portfolio.
+All charts share one dark theme (`theme.py` for Altair, `plotly_theme.py` for Plotly). Plotly days also include `app.py`, a Dash version of the dashboard you can run locally (`python app.py`). `publish.py` saves each day and rebuilds `days.json`, which feeds the gallery on my portfolio.
 
 ## Run it yourself
 
