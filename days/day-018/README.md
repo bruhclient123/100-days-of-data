@@ -64,7 +64,7 @@ The page:
 - **2018 was the crossover.** That season MLB teams averaged 8.48 strikeouts and 8.44 hits per game, the first season since 1901 with more strikeouts than hits. It has stayed that way in every season through 2025 (8.36 strikeouts vs 8.26 hits). The ratio peaked at 1.08 strikeouts per hit in 2020.
 - **Strikeouts rose for a century; hits didn't.** In 1901 teams struck out 3.15 times a game and got 9.45 hits. Strikeouts set a new MLB record every season from 2008 to 2019, peaking at 8.81 per game in 2019, the same season home runs peaked (1.39 per game). Hits per game in 2025 (8.26) are lower than in 1901.
 - **It spread team by team.** The first team since 1901 to strike out more often than it got a hit was the 2001 Milwaukee Brewers (8.64 vs 8.51). In 2009 no team did; in 2018 it was 15 of 30, in 2021 a record 25, and in 2025 it was 18.
-- **2025's extremes:** the Los Angeles Angels struck out 10.04 times a game, the most in 2025 and second only to the 2023 Minnesota Twins (10.21) in the data, against 7.46 hits (1.35 strikeouts per hit). The Kansas City Royals (6.77) and Toronto Blue Jays (6.78) struck out least, and Toronto got 9.02 hits a game.
+- **2025's extremes:** the Los Angeles Angels struck out 10.04 times a game, the most in 2025 and third in the data behind the 2023 Minnesota Twins (10.21) and 2020 Tampa Bay Rays (10.13), against 7.46 hits (1.35 strikeouts per hit). The Kansas City Royals (6.77) and Toronto Blue Jays (6.78) struck out least, and Toronto got 9.02 hits a game.
 - **Running came back.** Stolen bases jumped from 0.51 per game in 2022 to 0.72 in 2023, the highest rate since 1997, and stayed above 0.70 in 2024 and 2025.
 - **Batting average is near its low.** The all-time low was .237 in 1968; 2025 finished at .245.
 
