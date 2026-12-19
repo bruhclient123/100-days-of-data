@@ -5,3 +5,5 @@ vl-convert-python
 nycflights13
 pycountry_convert
 requests
+plotly>=6
+dash

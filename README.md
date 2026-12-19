@@ -1,6 +1,6 @@
 # 100 Days of Data
 
-One new interactive data visualization every day for 100 days, built with **Python**, **pandas**, **[Vega-Altair](https://altair-viz.github.io/)**, **D3 / Observable Plot** and, for machine-learning days, **PyTorch** and **scikit-learn**.
+One new interactive data visualization every day for 100 days, built with **Python**, **pandas**, **[Vega-Altair](https://altair-viz.github.io/)**, **D3 / Observable Plot**, **[Plotly](https://plotly.com/python/) / Dash** and, for machine-learning days, **PyTorch** and **scikit-learn**.
 
 **[Browse the gallery →](https://bruhclient123.github.io/100-days-of-data/)** · **[Portfolio →](https://bruhclient123.github.io/)**
 
@@ -56,14 +56,14 @@ Every day is tagged with one or more specialization tracks. The tracks follow th
 
 ```
 days/day-001/
-├── chart.py     # the full code: load → transform → encode (JavaScript days use build.py + chart.template.html)
+├── chart.py     # the full code: load → transform → encode (JavaScript days use build.py + chart.template.html; Plotly days add app.py)
 ├── chart.html   # interactive chart (open in a browser)
 ├── chart.png    # static preview
 ├── meta.json    # title, dataset, chart type, skills practiced, specialization tracks
 └── README.md    # what the chart shows and what I took away from it
 ```
 
-All charts share one dark theme (`theme.py`). `publish.py` saves each day and rebuilds `days.json`, which feeds the gallery on my portfolio.
+All charts share one dark theme (`theme.py` for Altair, `plotly_theme.py` for Plotly). Plotly days also include `app.py`, a Dash version of the dashboard you can run locally (`python app.py`) or open in Plotly Studio. `publish.py` saves each day and rebuilds `days.json`, which feeds the gallery on my portfolio.
 
 ## Run it yourself
 
