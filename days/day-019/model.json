@@ -1,0 +1,45 @@
+{
+  "best_model_on_validation": "Ridge regression",
+  "ridge_alpha": 300.0,
+  "gb_params": {
+    "max_depth": 2,
+    "learning_rate": 0.03,
+    "max_iter": 300,
+    "min_samples_leaf": 10
+  },
+  "validation_mae": {
+    "Naive (this week)": 127.35,
+    "Seasonal naive (52 wks ago)": 689.15,
+    "Ridge regression": 101.81,
+    "Gradient boosting": 127.27
+  },
+  "interval_80_log_quantiles": {
+    "1": [
+      -0.2484,
+      0.1218
+    ],
+    "2": [
+      -0.4177,
+      0.149
+    ],
+    "3": [
+      -0.5877,
+      0.1823
+    ],
+    "4": [
+      -0.7481,
+      0.1836
+    ]
+  },
+  "test_interval_coverage": {
+    "1": 0.824,
+    "2": 0.856,
+    "3": 0.888,
+    "4": 0.864
+  },
+  "weeks": {
+    "train_origins": 142,
+    "validation_origins": 52,
+    "test_origins": 91
+  }
+}

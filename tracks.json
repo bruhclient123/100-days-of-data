@@ -5,6 +5,7 @@
     "asks": "scikit-learn, Keras, TensorFlow or PyTorch; classification, regression, clustering; model evaluation",
     "seen_in": "Leidos Data Science, Grainger Data Science, Visa Data & AI, Trane AI & Analytics",
     "days": [
+      19,
       17,
       16
     ]
@@ -30,6 +31,7 @@
     "asks": "time-series modeling, trends over time, forecasting",
     "seen_in": "Constellation Load Forecasting, Grainger Data Science",
     "days": [
+      19,
       8,
       5,
       4,
@@ -105,6 +107,7 @@
     "asks": "government and civic data, policy research",
     "seen_in": "MTA Emerging Talent, NYC/NYS agencies, Empire Center Policy Data Analyst",
     "days": [
+      19,
       17,
       14,
       10

@@ -1,0 +1,32 @@
+{
+  "day": 19,
+  "date": "2026-12-20",
+  "title": "Can a Model See NYC's Next COVID Hospital Wave Coming?",
+  "summary": "Ridge regression beat a naive 'next week = this week' forecast of NYC's weekly COVID hospital admissions when tuned on 2023, but on unseen 2024–25 data it only tied the naive forecast one week ahead and lost at two to four weeks (MAE 106 vs 90 at four weeks). The models did call most big swings in the right direction, which a flat forecast never can.",
+  "dataset": "NYC Health COVID-19 hospitalizations by day, Feb 2020 to Oct 2025 (nychealth/coronavirus-data), rolled up to weekly citywide totals",
+  "chart_type": "Animated forecast replay + metric-switching error bars + horizon dropdown with residuals (Plotly)",
+  "tracks": [
+    "forecast",
+    "ml",
+    "public"
+  ],
+  "skills": [
+    "Plotly",
+    "plotly.graph_objects",
+    "animation frames",
+    "updatemenus",
+    "make_subplots",
+    "range slider",
+    "Dash callbacks",
+    "time-series forecasting",
+    "direct multi-horizon forecasting",
+    "lag features",
+    "time-based train/validation/test split",
+    "naive and seasonal-naive baselines",
+    "ridge regression",
+    "gradient boosting (HistGradientBoosting)",
+    "MAE / RMSE / MASE / MAPE",
+    "prediction intervals + coverage",
+    "scikit-learn"
+  ]
+}

@@ -81,7 +81,7 @@ def save_plotly_day(figs, script: str, meta: dict, subtitle: str = "", footer: s
     for i, fig in enumerate(figs):
         h = (heights or [None] * len(figs))[i] or fig.layout.height or 560
         parts.append(f'<div class="fig" style="height:{h}px">' + pio.to_html(
-            fig, full_html=False, include_plotlyjs=False, div_id=f"fig{i}", default_width="100%",
+            fig, full_html=False, include_plotlyjs=False, div_id=f"fig{i}", default_width="100%", auto_play=False,
             default_height=f"{h}px", config={"responsive": True, "displaylogo": False}) + "</div>")
     html = PLOTLY_PAGE.format(day=meta["day"], title=meta["title"], subtitle=subtitle,
                               figures="\n".join(parts), footer=footer)
