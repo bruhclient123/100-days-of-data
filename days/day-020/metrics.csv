@@ -1,0 +1,7 @@
+model,val_mae,test_mae,test_lo,test_hi,test_rmse,test_r2,chosen_on_validation
+League average,7.465,7.954,6.831,9.137,9.872,-0.001,False
+The table (same pace),6.3,5.79,4.92,6.7,7.375,0.441,False
+Regression: points only,5.451,5.538,4.763,6.37,6.876,0.514,False
+Regression: shots-on-target share only,4.869,4.87,4.081,5.697,6.376,0.582,False
+Ridge: all 8 features,4.65,4.941,4.205,5.733,6.271,0.596,False
+Gradient boosting: all 8 features,4.631,5.41,4.606,6.274,6.895,0.512,True

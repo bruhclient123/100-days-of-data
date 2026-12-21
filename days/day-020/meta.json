@@ -1,0 +1,31 @@
+{
+  "day": 20,
+  "date": "2026-12-21",
+  "title": "Halfway Through a Premier League Season: Trust the Table or the Shots?",
+  "summary": "Predicting a team's last 19 Premier League games from its first 19: on 2020-21 to 2024-25, one number, its share of shots on target, missed by 4.9 points on average, against 5.8 for assuming it keeps its points pace and 8.0 for the league average.",
+  "dataset": "Premier League match stats 2000-01 to 2024-25 (datasets/football-datasets: results, shots, shots on target), 500 team-seasons",
+  "chart_type": "Predicted-vs-actual scatter + model error bars with bootstrap CIs + linked 'luck' regression scatter",
+  "tracks": [
+    "ml",
+    "stats",
+    "sports",
+    "forecast"
+  ],
+  "skills": [
+    "linear regression",
+    "ridge regression",
+    "gradient boosting (HistGradientBoosting)",
+    "feature engineering",
+    "time-based train/validation/test split",
+    "league-average and persistence baselines",
+    "MAE / RMSE / R\u00b2",
+    "bootstrap confidence intervals",
+    "paired bootstrap",
+    "regression to the mean",
+    "scikit-learn",
+    "dropdown parameters",
+    "param-driven filter and highlight",
+    "transform_regression",
+    "layered annotations"
+  ]
+}

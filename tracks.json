@@ -5,6 +5,7 @@
     "asks": "scikit-learn, Keras, TensorFlow or PyTorch; classification, regression, clustering; model evaluation",
     "seen_in": "Leidos Data Science, Grainger Data Science, Visa Data & AI, Trane AI & Analytics",
     "days": [
+      20,
       19,
       17,
       16
@@ -16,6 +17,7 @@
     "asks": "statistical modeling, regression, distributions, A/B testing and experimentation",
     "seen_in": "Grainger Data Science, Grainger BI (A/B testing), Booz Allen, Merck Biostatistics",
     "days": [
+      20,
       16,
       15,
       12,
@@ -31,6 +33,7 @@
     "asks": "time-series modeling, trends over time, forecasting",
     "seen_in": "Constellation Load Forecasting, Grainger Data Science",
     "days": [
+      20,
       19,
       8,
       5,
@@ -119,6 +122,7 @@
     "asks": "sports and live-event data, performance and fan analytics",
     "seen_in": "Live Nation Venue Analytics, FOX News Media Data Analytics",
     "days": [
+      20,
       18,
       16,
       15,

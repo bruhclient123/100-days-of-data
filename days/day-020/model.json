@@ -1,0 +1,158 @@
+{
+  "split": {
+    "train": "2000-01 to 2016-17",
+    "validation": "2017-18 to 2019-20",
+    "test": "2020-21 to 2024-25"
+  },
+  "n": {
+    "train": 340,
+    "validation": 60,
+    "test": 100
+  },
+  "ridge_alpha": 30,
+  "ridge_val_mae": {
+    "0.1": 4.669456446467541,
+    "1": 4.6716648864158925,
+    "3": 4.674088829776045,
+    "10": 4.671364780954601,
+    "30": 4.650255775855979,
+    "100": 4.662602196396679,
+    "300": 4.744252547807678
+  },
+  "gb_params": {
+    "max_depth": 2,
+    "learning_rate": 0.1,
+    "max_iter": 100,
+    "min_samples_leaf": 20
+  },
+  "gb_val_mae": [
+    {
+      "max_depth": 2,
+      "learning_rate": 0.03,
+      "max_iter": 100,
+      "min_samples_leaf": 20,
+      "val_mae": 4.821
+    },
+    {
+      "max_depth": 2,
+      "learning_rate": 0.03,
+      "max_iter": 300,
+      "min_samples_leaf": 20,
+      "val_mae": 4.667
+    },
+    {
+      "max_depth": 2,
+      "learning_rate": 0.1,
+      "max_iter": 100,
+      "min_samples_leaf": 20,
+      "val_mae": 4.631
+    },
+    {
+      "max_depth": 2,
+      "learning_rate": 0.1,
+      "max_iter": 300,
+      "min_samples_leaf": 20,
+      "val_mae": 4.968
+    },
+    {
+      "max_depth": 3,
+      "learning_rate": 0.03,
+      "max_iter": 100,
+      "min_samples_leaf": 20,
+      "val_mae": 4.839
+    },
+    {
+      "max_depth": 3,
+      "learning_rate": 0.03,
+      "max_iter": 300,
+      "min_samples_leaf": 20,
+      "val_mae": 4.839
+    },
+    {
+      "max_depth": 3,
+      "learning_rate": 0.1,
+      "max_iter": 100,
+      "min_samples_leaf": 20,
+      "val_mae": 4.921
+    },
+    {
+      "max_depth": 3,
+      "learning_rate": 0.1,
+      "max_iter": 300,
+      "min_samples_leaf": 20,
+      "val_mae": 5.058
+    }
+  ],
+  "chosen_on_validation": "Gradient boosting: all 8 features",
+  "single_feature_train_r2": [
+    {
+      "feature": "First-half points",
+      "train_r2": 0.45
+    },
+    {
+      "feature": "Goal difference per game",
+      "train_r2": 0.483
+    },
+    {
+      "feature": "Shots-on-target share",
+      "train_r2": 0.515
+    },
+    {
+      "feature": "Shot share",
+      "train_r2": 0.498
+    },
+    {
+      "feature": "Shots on target for / game",
+      "train_r2": 0.274
+    },
+    {
+      "feature": "Shots on target against / game",
+      "train_r2": 0.216
+    },
+    {
+      "feature": "Goals per shot on target (for)",
+      "train_r2": 0.046
+    },
+    {
+      "feature": "Goals per shot on target (against)",
+      "train_r2": 0.008
+    }
+  ],
+  "paired_bootstrap": [
+    {
+      "vs": "The table (same pace)",
+      "mae_gain": 0.92,
+      "lo": -0.005,
+      "hi": 1.856,
+      "share_boot_better": 0.9742
+    },
+    {
+      "vs": "Regression: points only",
+      "mae_gain": 0.668,
+      "lo": -0.012,
+      "hi": 1.35,
+      "share_boot_better": 0.9706
+    },
+    {
+      "vs": "Ridge: all 8 features",
+      "mae_gain": 0.071,
+      "lo": -0.24,
+      "hi": 0.384,
+      "share_boot_better": 0.6686
+    }
+  ],
+  "luck_vs_change": {
+    "r": -0.553,
+    "slope": -0.704
+  },
+  "coefficients": {
+    "points_only": {
+      "intercept": 8.264160045196245,
+      "slope": 0.6876582492004897
+    },
+    "sot_share_only": {
+      "intercept": -8.735225700594924,
+      "slope": 70.05233663922562
+    }
+  }
+}
