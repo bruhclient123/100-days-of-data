@@ -1,0 +1,73 @@
+month,market,customer_type,gross_sales,returns,orders,customers
+2010-12-01,International,New customer,67824.99,1658.26,104,69
+2010-12-01,International,No customer ID,1375.12,15.0,3,0
+2010-12-01,International,Returning customer,0.0,366.1,0,0
+2010-12-01,UK,New customer,493851.86,8194.21,1280,814
+2010-12-01,UK,No customer ID,209063.68,227.22,153,0
+2010-12-01,UK,Returning customer,0.0,3564.36,0,0
+2011-01-01,International,New customer,46089.93,319.46,66,60
+2011-01-01,International,No customer ID,2610.8,220.74,2,0
+2011-01-01,International,Returning customer,74110.2,856.57,45,34
+2011-01-01,UK,New customer,164241.79,4406.1,401,356
+2011-01-01,UK,No customer ID,105086.53,51.74,96,0
+2011-01-01,UK,Returning customer,198710.39,7855.69,464,287
+2011-02-01,International,New customer,19906.39,95.2,42,39
+2011-02-01,International,No customer ID,2077.22,0.0,4,0
+2011-02-01,International,Returning customer,67535.0,3183.86,55,39
+2011-02-01,UK,New customer,137019.97,1695.78,377,340
+2011-02-01,UK,No customer ID,63429.06,60.1,97,0
+2011-02-01,UK,Returning customer,217304.37,3093.41,513,337
+2011-03-01,International,New customer,27083.39,111.1,38,33
+2011-03-01,International,No customer ID,473.15,10.2,1,0
+2011-03-01,International,Returning customer,90686.96,712.19,97,60
+2011-03-01,UK,New customer,169606.79,1734.33,460,419
+2011-03-01,UK,No customer ID,106216.51,488.3,127,0
+2011-03-01,UK,Returning customer,292890.55,4588.07,711,459
+2011-04-01,International,New customer,10111.35,107.85,26,23
+2011-04-01,International,No customer ID,1649.64,0.0,2,0
+2011-04-01,International,Returning customer,38145.98,2490.04,58,46
+2011-04-01,UK,New customer,109339.45,830.76,308,277
+2011-04-01,UK,No customer ID,59287.47,2.95,94,0
+2011-04-01,UK,Returning customer,288123.45,21163.81,736,505
+2011-05-01,International,New customer,23883.8,16.95,29,28
+2011-05-01,International,No customer ID,4195.92,0.0,6,0
+2011-05-01,International,Returning customer,93685.8,363.86,114,65
+2011-05-01,UK,New customer,94694.1,1089.08,293,256
+2011-05-01,UK,No customer ID,76514.59,19.98,118,0
+2011-05-01,UK,Returning customer,445783.16,6262.73,1102,705
+2011-06-01,International,New customer,26392.73,73.16,31,28
+2011-06-01,International,No customer ID,2190.7,1069.84,4,0
+2011-06-01,International,Returning customer,103631.94,371.58,108,73
+2011-06-01,UK,New customer,67497.32,937.79,235,214
+2011-06-01,UK,No customer ID,82103.36,8.29,131,0
+2011-06-01,UK,Returning customer,415504.13,9984.38,1005,672
+2011-07-01,International,New customer,11562.73,93.3,20,19
+2011-07-01,International,No customer ID,2689.74,18.2,7,0
+2011-07-01,International,Returning customer,96612.56,527.85,106,71
+2011-07-01,UK,New customer,60504.83,122.39,190,167
+2011-07-01,UK,No customer ID,93925.81,0.0,124,0
+2011-07-01,UK,Returning customer,420399.23,8121.08,999,686
+2011-08-01,International,New customer,21993.78,57.15,29,28
+2011-08-01,International,No customer ID,3990.32,9.9,3,0
+2011-08-01,International,Returning customer,115178.5,1230.3,110,71
+2011-08-01,UK,New customer,56473.24,404.72,153,141
+2011-08-01,UK,No customer ID,84711.8,7.42,69,0
+2011-08-01,UK,Returning customer,437299.44,16647.66,972,692
+2011-09-01,International,New customer,16503.05,16.65,25,23
+2011-09-01,International,No customer ID,2799.09,36.75,4,0
+2011-09-01,International,Returning customer,132746.96,874.93,157,96
+2011-09-01,UK,New customer,135142.7,593.58,308,276
+2011-09-01,UK,No customer ID,86768.66,0.0,75,0
+2011-09-01,UK,Returning customer,653636.85,14735.66,1244,862
+2011-10-01,International,New customer,23792.42,5168.36,36,33
+2011-10-01,International,No customer ID,1437.27,10.95,5,0
+2011-10-01,International,Returning customer,165809.43,1684.53,173,98
+2011-10-01,UK,New customer,137315.83,698.98,379,323
+2011-10-01,UK,No customer ID,99550.42,318.01,97,0
+2011-10-01,UK,Returning customer,653424.86,12347.68,1300,904
+2011-11-01,International,New customer,16371.86,385.05,29,27
+2011-11-01,International,No customer ID,2602.39,0.0,7,0
+2011-11-01,International,Returning customer,151842.27,2214.81,233,130
+2011-11-01,UK,New customer,117365.77,606.75,367,297
+2011-11-01,UK,No customer ID,312979.59,1559.56,102,0
+2011-11-01,UK,Returning customer,844225.58,13496.75,2003,1205

@@ -1,0 +1,30 @@
+{
+  "day": 21,
+  "date": "2026-12-22",
+  "title": "Record Autumn Sales: Are We Keeping Customers or Just Finding New Ones?",
+  "summary": "Autumn 2011 net sales at a UK online gift retailer ran 70% above summer. Returning customers brought 70% of the growth and new customers 14%, but only 20% of customers who joined in January to October 2011 ordered again the next month. The dashboard singles out 272 regulars who went quiet as the first group to win back.",
+  "dataset": "Online Retail (UCI, Chen 2015): 541,909 invoice lines from a UK online gift retailer, Dec 2010 to Dec 2011",
+  "chart_type": "KPI scorecard + cohort-retention heatmap + customer-segment treemap with drill-down (Plotly)",
+  "tracks": [
+    "bi",
+    "sql"
+  ],
+  "skills": [
+    "Plotly",
+    "KPI tiles (go.Indicator)",
+    "updatemenus",
+    "make_subplots",
+    "treemap drill-down",
+    "Dash callbacks",
+    "DuckDB SQL",
+    "CTEs",
+    "window functions (ROW_NUMBER)",
+    "self-joins",
+    "CASE segmentation",
+    "cohort retention",
+    "recency-frequency segmentation",
+    "out-of-sample segment check",
+    "data-quality checks",
+    "Excel formulas (openpyxl)"
+  ]
+}

@@ -7,3 +7,6 @@ pycountry_convert
 requests
 plotly>=6
 dash
+
+duckdb
+openpyxl
