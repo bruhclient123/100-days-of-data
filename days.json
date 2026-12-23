@@ -1,5 +1,42 @@
 [
   {
+    "day": 22,
+    "date": "2026-12-23",
+    "title": "Does a Blood-Sugar Test in Hospital Mean Fewer Readmissions?",
+    "summary": "In 69,973 hospital patients with diabetes, those given an HbA1c test were readmitted within 30 days 8.4% of the time, against 9.1% for the rest (p = 0.011). After balancing the groups on age, diagnosis, past-year visits and how they were admitted, the gap shrinks to 0.3 points and is not significant (p = 0.39).",
+    "dataset": "Diabetes 130-US Hospitals, 1999\u20132008 (UCI, Strack et al. 2014): 101,766 hospital stays by 71,518 patients with diabetes",
+    "chart_type": "Animated adjustment ladder + covariate balance plot + subgroup interval plot + trial-size planner (D3 + Plot)",
+    "tracks": [
+      "stats",
+      "sql",
+      "js"
+    ],
+    "skills": [
+      "JavaScript",
+      "D3",
+      "Observable Plot",
+      "transitions",
+      "hypothesis testing",
+      "two-proportion z-test",
+      "confounding adjustment",
+      "propensity scores (inverse probability weighting)",
+      "bootstrap confidence intervals",
+      "covariate balance",
+      "multiple-comparison correction (Holm)",
+      "sample size and power",
+      "logistic regression",
+      "DuckDB SQL",
+      "CTEs",
+      "window functions (ROW_NUMBER)",
+      "data-quality checks",
+      "linked views"
+    ],
+    "slug": "day-022",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-022/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-022/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-022"
+  },
+  {
     "day": 21,
     "date": "2026-12-22",
     "title": "Record Autumn Sales: Are We Keeping Customers or Just Finding New Ones?",

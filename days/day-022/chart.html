@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 022 · Blood-sugar tests and hospital readmissions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --t:#22d3ee; --u:#fbbf24; --acc:#8b7cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub, .intro { color:var(--muted); font-size:14px; margin:0 0 10px; line-height:1.55; max-width:940px; }
+  .sub b, .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:5; border-bottom:1px solid var(--grid); }
+  button, select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:7px 11px; font:600 13px Inter, sans-serif; cursor:pointer; max-width:100%; }
+  button:hover { border-color:var(--muted); }
+  #play { min-width:88px; background:var(--acc); color:#0b0f17; border-color:var(--acc); }
+  .step { color:var(--muted); font-weight:500; padding:7px 9px; }
+  .step.in { color:var(--text); }
+  .step.on { color:var(--text); border-color:var(--acc); box-shadow:inset 0 -2px 0 var(--acc); }
+  .kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  @media (max-width:760px) { .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px; padding:10px 12px; min-width:0; }
+  .kpi .k { font-size:12px; color:var(--muted); }
+  .kpi .v { font-size:25px; font-weight:800; font-variant-numeric:tabular-nums; margin:2px 0; }
+  .kpi .d { font-size:12px; color:var(--muted); line-height:1.4; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin-bottom:14px; }
+  @media (max-width:860px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  .card { border:1px solid var(--grid); border-radius:12px; padding:12px; min-width:0; }
+  .card h3 { margin:0 0 4px; font-size:14.5px; font-weight:650; }
+  .so { font-size:13px; color:var(--muted); line-height:1.5; margin:0 0 8px; min-height:39px; }
+  .so b { color:var(--text); font-weight:600; }
+  svg { max-width:100%; height:auto; }
+  .host svg { display:block; overflow:visible; }
+  .ax text { fill:var(--muted); font:500 11px Inter, sans-serif; }
+  .ax line { stroke:var(--grid); } .ax path { stroke:none; }
+  .lab { fill:var(--text); font:500 12px Inter, sans-serif; }
+  .val { fill:var(--muted); font:500 11px Inter, sans-serif; font-variant-numeric:tabular-nums; }
+  .note { fill:var(--muted); font:500 11px Inter, sans-serif; }
+  .legendrow { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:12px; color:var(--muted); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; border:2px solid var(--c); }
+  .dot.f { background:var(--c); }
+  .row { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .row input[type=range] { flex:1; min-width:130px; accent-color:var(--acc); }
+  .row output { color:var(--text); font-weight:700; }
+  .row label { cursor:pointer; }
+  input[type=radio] { accent-color:var(--acc); }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:270px; }
+  #tip b { font-size:13.5px; } #tip span { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.55; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Does a Blood-Sugar Test in Hospital Mean Fewer Readmissions?</h1>
+  <p class="sub">Press <b>Play</b> to make the comparison fairer one step at a time, or click a step. Every chart in the first three panels moves with it. Hover any point for the numbers.</p>
+  <p class="intro">The HbA1c test shows a patient's average blood sugar over recent months. Among <b id="nAll"></b> hospital patients with diabetes, only <b id="shT"></b> had one during their stay. They came back within 30 days a little less often. Is that the test, or were they <b>different patients</b> to begin with? Each step reweights the two groups so they match on more characteristics. “How admitted” covers admission type, source and the doctor's specialty.</p>
+
+  <div class="controls"><button id="play">▶ Play</button><span id="steps" style="display:contents"></span></div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">Tested: back within 30 days</div><div class="v" id="kT" style="color:var(--t)"></div><div class="d" id="kTd"></div></div>
+    <div class="kpi"><div class="k">Not tested: back within 30 days</div><div class="v" id="kU" style="color:var(--u)"></div><div class="d" id="kUd"></div></div>
+    <div class="kpi"><div class="k">Gap, percentage points</div><div class="v" id="kG"></div><div class="d" id="kGd"></div></div>
+    <div class="kpi"><div class="k">p-value</div><div class="v" id="kP"></div><div class="d" id="kPd"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>The gap at each step</h3>
+      <p class="so" id="soL"></p>
+      <div class="host" id="ladder"></div>
+    </div>
+    <div class="card">
+      <h3>How different are the two groups?</h3>
+      <p class="so" id="soB"></p>
+      <div class="host" id="balance"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3>The gap by main diagnosis</h3>
+    <p class="so" id="soD" style="min-height:0"></p>
+    <div class="host" id="dx"></div>
+    <div class="legendrow"><span><i class="dot f" style="--c:#34d399"></i>significant after correcting for nine comparisons</span><span><i class="dot" style="--c:#94a3b8"></i>not significant</span></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Who does come back?</h3>
+      <p class="so" id="soF"></p>
+      <div class="row"><label>Group patients by <select id="factor"></select></label></div>
+      <div class="host" id="who"></div>
+    </div>
+    <div class="card">
+      <h3>How big a trial would settle it?</h3>
+      <p class="so" id="soT"></p>
+      <div class="row"><span>Smallest drop worth finding</span><input id="drop" type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Smallest drop worth finding, percentage points"><output id="dropOut"></output></div>
+      <div class="row"><span>Chance of finding it</span><label><input type="radio" name="pw" value="0.8" checked> 80%</label><label><input type="radio" name="pw" value="0.9"> 90%</label></div>
+      <div class="host" id="trial"></div>
+    </div>
+  </div>
+  <div class="foot">Data: <a href="https://archive.ics.uci.edu/dataset/296/diabetes+130-us-hospitals+for-years+1999-2008">Diabetes 130-US Hospitals, 1999–2008</a> (Clore, Cios, DeShazo &amp; Strack, 2014, UCI, CC BY 4.0). Real, de-identified records. First recorded stay per patient, without deaths and hospice discharges. Lines are 95% bootstrap intervals (1,000 resamples). This is observational data, so it cannot prove what the test causes, and it is not medical advice. Built with DuckDB, D3 and Observable Plot · <a href="https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-022">code</a></div>
+</div>
+<div id="tip"></div>
+<script type="application/json" id="data">{"steps":[{"key":"raw","label":"No adjustment","short":"Raw comparison","t":0.0839237,"u":0.0910062,"gap":-0.00708246,"lo":-0.0123395,"hi":-0.00194077,"se":0.00259246,"tlo":0.0795427,"thi":0.0886629,"ulo":0.0887135,"uhi":0.0933852,"p":0.0111456},{"key":"age","label":"+ age","short":"+ age","t":0.0878346,"u":0.0903333,"gap":-0.00249864,"lo":-0.00785311,"hi":0.00286139,"se":0.0027354,"tlo":0.08313,"thi":0.092892,"ulo":0.0880231,"uhi":0.0926522,"p":0.361008},{"key":"dx","label":"+ main diagnosis","short":"+ main diagnosis","t":0.0877245,"u":0.0905801,"gap":-0.00285564,"lo":-0.00835671,"hi":0.00264088,"se":0.00287312,"tlo":0.0827241,"thi":0.0929513,"ulo":0.0881821,"uhi":0.0929015,"p":0.320263},{"key":"prior","label":"+ visits in the past year","short":"+ past-year visits","t":0.0894819,"u":0.089926,"gap":-0.000444081,"lo":-0.00625108,"hi":0.00530516,"se":0.00297161,"tlo":0.0842436,"thi":0.0952558,"ulo":0.0876001,"uhi":0.0922938,"p":0.881205},{"key":"adm","label":"+ how they were admitted","short":"+ how admitted","t":0.0874044,"u":0.0900496,"gap":-0.00264524,"lo":-0.00852816,"hi":0.00349416,"se":0.00305045,"tlo":0.0818674,"thi":0.0932554,"ulo":0.0876892,"uhi":0.0923937,"p":0.385853},{"key":"stay","label":"+ the stay and discharge","short":"+ stay and discharge","t":0.086447,"u":0.0905309,"gap":-0.00408388,"lo":-0.0103274,"hi":0.00235104,"se":0.00311576,"tlo":0.0808413,"thi":0.092491,"ulo":0.088124,"uhi":0.0928861,"p":0.189954}],"main":4,"dx":[{"g":"Circulatory","n":21384,"nt":4078,"s":[{"t":0.102011,"u":0.0954004,"gap":0.00661035,"lo":-0.00347019,"hi":0.0165271,"se":0.00522939,"tlo":0.0930576,"thi":0.111031,"ulo":0.0912928,"uhi":0.0999194,"p":0.206203,"holm":1},{"t":0.103925,"u":0.0951743,"gap":0.00875102,"lo":-0.00153012,"hi":0.0194429,"se":0.00533473,"tlo":0.0948607,"thi":0.113387,"ulo":0.0910458,"uhi":0.0997111,"p":0.100925,"holm":0.60555},{"t":0.103925,"u":0.0951743,"gap":0.00875102,"lo":-0.00153012,"hi":0.0194429,"se":0.00533473,"tlo":0.0948607,"thi":0.113387,"ulo":0.0910458,"uhi":0.0997111,"p":0.100925,"holm":0.60555},{"t":0.103922,"u":0.0949462,"gap":0.00897553,"lo":-0.00147972,"hi":0.0199201,"se":0.0053574,"tlo":0.0947141,"thi":0.113583,"ulo":0.0907659,"uhi":0.0995062,"p":0.0938654,"holm":0.657058},{"t":0.102981,"u":0.0955597,"gap":0.00742083,"lo":-0.00378547,"hi":0.018681,"se":0.00575182,"tlo":0.0932531,"thi":0.113573,"ulo":0.0913681,"uhi":0.100063,"p":0.196991,"holm":1},{"t":0.100169,"u":0.0964101,"gap":0.00375866,"lo":-0.00670418,"hi":0.0158195,"se":0.00569205,"tlo":0.0909069,"thi":0.110662,"ulo":0.0922608,"uhi":0.100891,"p":0.509039,"holm":1}]},{"g":"Other","n":12132,"nt":2238,"s":[{"t":0.0844504,"u":0.0909642,"gap":-0.00651382,"lo":-0.0186393,"hi":0.00630162,"se":0.00649989,"tlo":0.0732511,"thi":0.0957004,"ulo":0.0854159,"uhi":0.0971711,"p":0.316275,"holm":1},{"t":0.086068,"u":0.0902518,"gap":-0.00418383,"lo":-0.0167602,"hi":0.0090309,"se":0.00672874,"tlo":0.0741265,"thi":0.0980302,"ulo":0.0847016,"uhi":0.0963913,"p":0.534084,"holm":1},{"t":0.086068,"u":0.0902518,"gap":-0.00418383,"lo":-0.0167602,"hi":0.0090309,"se":0.00672874,"tlo":0.0741265,"thi":0.0980302,"ulo":0.0847016,"uhi":0.0963913,"p":0.534084,"holm":1},{"t":0.0874007,"u":0.0891056,"gap":-0.00170495,"lo":-0.0145129,"hi":0.0120298,"se":0.00697289,"tlo":0.0755013,"thi":0.100131,"ulo":0.0836066,"uhi":0.0951445,"p":0.806835,"holm":1},{"t":0.0838695,"u":0.0890032,"gap":-0.00513369,"lo":-0.0178446,"hi":0.00814882,"se":0.00671246,"tlo":0.0722573,"thi":0.0959675,"ulo":0.083388,"uhi":0.0951008,"p":0.44439,"holm":1},{"t":0.085424,"u":0.0890436,"gap":-0.00361969,"lo":-0.0173507,"hi":0.00959291,"se":0.00704605,"tlo":0.0729229,"thi":0.097979,"ulo":0.0834451,"uhi":0.0951411,"p":0.607448,"holm":1}]},{"g":"Respiratory","n":9486,"nt":1864,"s":[{"t":0.0552575,"u":0.0771451,"gap":-0.0218876,"lo":-0.0341633,"hi":-0.0102447,"se":0.00614965,"tlo":0.0450104,"thi":0.066314,"ulo":0.0714642,"uhi":0.0833339,"p":0.000372044,"holm":0.00297635},{"t":0.0570846,"u":0.0760018,"gap":-0.0189172,"lo":-0.03109,"hi":-0.00703874,"se":0.00640946,"tlo":0.0462606,"thi":0.0686853,"ulo":0.0703157,"uhi":0.0821074,"p":0.00316287,"holm":0.025303},{"t":0.0570846,"u":0.0760018,"gap":-0.0189172,"lo":-0.03109,"hi":-0.00703874,"se":0.00640946,"tlo":0.0462606,"thi":0.0686853,"ulo":0.0703157,"uhi":0.0821074,"p":0.00316287,"holm":0.025303},{"t":0.0602438,"u":0.0755374,"gap":-0.0152936,"lo":-0.0279171,"hi":-0.00274574,"se":0.00669214,"tlo":0.0491882,"thi":0.0724073,"ulo":0.0698497,"uhi":0.0815453,"p":0.0222946,"holm":0.200651},{"t":0.0601472,"u":0.0754956,"gap":-0.0153484,"lo":-0.0284253,"hi":-0.00184468,"se":0.0069255,"tlo":0.0485559,"thi":0.0734557,"ulo":0.069836,"uhi":0.0814572,"p":0.0266772,"holm":0.213418},{"t":0.0618467,"u":0.0756548,"gap":-0.0138081,"lo":-0.0270852,"hi":0.000589549,"se":0.00723059,"tlo":0.0500296,"thi":0.0758743,"ulo":0.0700833,"uhi":0.0816091,"p":0.0561743,"holm":0.449394}]},{"g":"Digestive","n":6487,"nt":842,"s":[{"t":0.0748219,"u":0.0809566,"gap":-0.00613475,"lo":-0.0245813,"hi":0.014019,"se":0.00965362,"tlo":0.0575733,"thi":0.0934937,"ulo":0.074106,"uhi":0.0879919,"p":0.525111,"holm":1},{"t":0.0778345,"u":0.0806435,"gap":-0.00280897,"lo":-0.0232242,"hi":0.0180171,"se":0.0104288,"tlo":0.0595542,"thi":0.098152,"ulo":0.0738347,"uhi":0.0876767,"p":0.787663,"holm":1},{"t":0.0778345,"u":0.0806435,"gap":-0.00280897,"lo":-0.0232242,"hi":0.0180171,"se":0.0104288,"tlo":0.0595542,"thi":0.098152,"ulo":0.0738347,"uhi":0.0876767,"p":0.787663,"holm":1},{"t":0.0796399,"u":0.0803568,"gap":-0.000716955,"lo":-0.0210738,"hi":0.0203038,"se":0.0107335,"tlo":0.0612348,"thi":0.100583,"ulo":0.073593,"uhi":0.0873524,"p":0.946744,"holm":1},{"t":0.085885,"u":0.080262,"gap":0.00562305,"lo":-0.0170625,"hi":0.0290425,"se":0.0120638,"tlo":0.0655469,"thi":0.109101,"ulo":0.0734292,"uhi":0.0872813,"p":0.641137,"holm":1},{"t":0.0834242,"u":0.080292,"gap":0.0031322,"lo":-0.0208287,"hi":0.0297798,"se":0.0130156,"tlo":0.0614547,"thi":0.108965,"ulo":0.073499,"uhi":0.087264,"p":0.809827,"holm":1}]},{"g":"Diabetes","n":5748,"nt":2061,"s":[{"t":0.072295,"u":0.101709,"gap":-0.0294137,"lo":-0.04293,"hi":-0.0140858,"se":0.00741186,"tlo":0.0615756,"thi":0.0840518,"ulo":0.0916934,"uhi":0.111822,"p":7.23378e-05,"holm":0.00065104},{"t":0.0781703,"u":0.0993836,"gap":-0.0212133,"lo":-0.0362351,"hi":-0.00545451,"se":0.00783059,"tlo":0.0668817,"thi":0.0911371,"ulo":0.0896053,"uhi":0.109065,"p":0.00674796,"holm":0.0472357},{"t":0.0781703,"u":0.0993836,"gap":-0.0212133,"lo":-0.0362351,"hi":-0.00545451,"se":0.00783059,"tlo":0.0668817,"thi":0.0911371,"ulo":0.0896053,"uhi":0.109065,"p":0.00674796,"holm":0.0472357},{"t":0.0848522,"u":0.0958184,"gap":-0.0109662,"lo":-0.0265816,"hi":0.00598122,"se":0.00833525,"tlo":0.0720473,"thi":0.0996658,"ulo":0.0859569,"uhi":0.104996,"p":0.188295,"holm":0.941476},{"t":0.0868363,"u":0.0952565,"gap":-0.00842022,"lo":-0.0240178,"hi":0.00889132,"se":0.00863138,"tlo":0.0731436,"thi":0.102627,"ulo":0.0856356,"uhi":0.10459,"p":0.329295,"holm":1},{"t":0.0888525,"u":0.0962102,"gap":-0.00735774,"lo":-0.0236504,"hi":0.0109332,"se":0.00895964,"tlo":0.0751282,"thi":0.104663,"ulo":0.0864902,"uhi":0.105513,"p":0.411527,"holm":1}]},{"g":"Injury","n":4694,"nt":577,"s":[{"t":0.0727903,"u":0.112703,"gap":-0.0399131,"lo":-0.0635187,"hi":-0.0171744,"se":0.0120069,"tlo":0.0507234,"thi":0.0941722,"ulo":0.103076,"uhi":0.122759,"p":0.00088682,"holm":0.00620774},{"t":0.0735282,"u":0.112397,"gap":-0.0388685,"lo":-0.0626966,"hi":-0.0157475,"se":0.0122416,"tlo":0.0515652,"thi":0.0949543,"ulo":0.102908,"uhi":0.122309,"p":0.00149783,"holm":0.0134804},{"t":0.0735282,"u":0.112397,"gap":-0.0388685,"lo":-0.0626966,"hi":-0.0157475,"se":0.0122416,"tlo":0.0515652,"thi":0.0949543,"ulo":0.102908,"uhi":0.122309,"p":0.00149783,"holm":0.0134804},{"t":0.0806892,"u":0.111893,"gap":-0.0312039,"lo":-0.0606455,"hi":-0.0022451,"se":0.0144534,"tlo":0.0535464,"thi":0.10619,"ulo":0.10236,"uhi":0.121744,"p":0.0308549,"holm":0.246839},{"t":0.0711178,"u":0.112603,"gap":-0.0414848,"lo":-0.0660957,"hi":-0.0156554,"se":0.0128768,"tlo":0.0477635,"thi":0.0952387,"ulo":0.10294,"uhi":0.122504,"p":0.00127449,"holm":0.0114704},{"t":0.0723644,"u":0.113166,"gap":-0.0408015,"lo":-0.0676387,"hi":-0.0152137,"se":0.0131745,"tlo":0.0483975,"thi":0.0962789,"ulo":0.103899,"uhi":0.123344,"p":0.00195479,"holm":0.0175931}]},{"g":"Musculoskeletal","n":4064,"nt":402,"s":[{"t":0.0920398,"u":0.0830147,"gap":0.00902505,"lo":-0.019583,"hi":0.0384994,"se":0.0151714,"tlo":0.063103,"thi":0.12069,"ulo":0.0733862,"uhi":0.0920364,"p":0.551927,"holm":1},{"t":0.0930295,"u":0.0826952,"gap":0.0103344,"lo":-0.0193886,"hi":0.0415562,"se":0.015539,"tlo":0.0651491,"thi":0.121701,"ulo":0.0729066,"uhi":0.091541,"p":0.506011,"holm":1},{"t":0.0930295,"u":0.0826952,"gap":0.0103344,"lo":-0.0193886,"hi":0.0415562,"se":0.015539,"tlo":0.0651491,"thi":0.121701,"ulo":0.0729066,"uhi":0.091541,"p":0.506011,"holm":1},{"t":0.0964908,"u":0.0828747,"gap":0.0136161,"lo":-0.0176976,"hi":0.0461696,"se":0.0165887,"tlo":0.0659776,"thi":0.126797,"ulo":0.073068,"uhi":0.0916909,"p":0.411759,"holm":1},{"t":0.0946824,"u":0.0834519,"gap":0.0112305,"lo":-0.0236252,"hi":0.0475614,"se":0.0186378,"tlo":0.0595689,"thi":0.132019,"ulo":0.0736627,"uhi":0.0925225,"p":0.546799,"holm":1},{"t":0.0972414,"u":0.0839418,"gap":0.0132996,"lo":-0.0257509,"hi":0.0582631,"se":0.0215584,"tlo":0.0580704,"thi":0.141146,"ulo":0.0744528,"uhi":0.0929877,"p":0.537293,"holm":1}]},{"g":"Genitourinary","n":3440,"nt":536,"s":[{"t":0.100746,"u":0.0878099,"gap":0.0129364,"lo":-0.0134057,"hi":0.0406552,"se":0.0141078,"tlo":0.0752294,"thi":0.125498,"ulo":0.0777916,"uhi":0.0978507,"p":0.359161,"holm":1},{"t":0.108678,"u":0.0874004,"gap":0.0212774,"lo":-0.00639659,"hi":0.0507242,"se":0.0150632,"tlo":0.0805666,"thi":0.135445,"ulo":0.0772406,"uhi":0.0975735,"p":0.15779,"holm":0.78895},{"t":0.108678,"u":0.0874004,"gap":0.0212774,"lo":-0.00639659,"hi":0.0507242,"se":0.0150632,"tlo":0.0805666,"thi":0.135445,"ulo":0.0772406,"uhi":0.0975735,"p":0.15779,"holm":0.78895},{"t":0.111763,"u":0.0870202,"gap":0.0247431,"lo":-0.00508299,"hi":0.0561586,"se":0.0156839,"tlo":0.0827213,"thi":0.140044,"ulo":0.0769379,"uhi":0.097183,"p":0.114655,"holm":0.687927},{"t":0.100936,"u":0.0870479,"gap":0.0138882,"lo":-0.0146595,"hi":0.0431889,"se":0.0149334,"tlo":0.0740062,"thi":0.128424,"ulo":0.0769684,"uhi":0.0970887,"p":0.352368,"holm":1},{"t":0.0862258,"u":0.0883195,"gap":-0.00209371,"lo":-0.0268958,"hi":0.0244823,"se":0.013318,"tlo":0.0624095,"thi":0.110562,"ulo":0.0780276,"uhi":0.0986473,"p":0.875081,"holm":1}]},{"g":"Neoplasms","n":2538,"nt":247,"s":[{"t":0.101215,"u":0.0894806,"gap":0.011734,"lo":-0.0240864,"hi":0.054256,"se":0.0200224,"tlo":0.0677224,"thi":0.14,"ulo":0.0777856,"uhi":0.100844,"p":0.557847,"holm":1},{"t":0.105762,"u":0.0894907,"gap":0.0162712,"lo":-0.0206224,"hi":0.0609123,"se":0.0209762,"tlo":0.0700926,"thi":0.146879,"ulo":0.0778497,"uhi":0.101149,"p":0.437926,"holm":1},{"t":0.105762,"u":0.0894907,"gap":0.0162712,"lo":-0.0206224,"hi":0.0609123,"se":0.0209762,"tlo":0.0700926,"thi":0.146879,"ulo":0.0778497,"uhi":0.101149,"p":0.437926,"holm":1},{"t":0.102835,"u":0.089411,"gap":0.0134236,"lo":-0.022254,"hi":0.0563475,"se":0.0200817,"tlo":0.0681382,"thi":0.141909,"ulo":0.0776908,"uhi":0.101052,"p":0.503848,"holm":1},{"t":0.0926452,"u":0.0906036,"gap":0.00204161,"lo":-0.0354992,"hi":0.0464898,"se":0.0207098,"tlo":0.05815,"thi":0.135592,"ulo":0.0786655,"uhi":0.102406,"p":0.92147,"holm":1},{"t":0.0868514,"u":0.0901437,"gap":-0.00329231,"lo":-0.0448177,"hi":0.0499879,"se":0.0241718,"tlo":0.047558,"thi":0.142566,"ulo":0.0783121,"uhi":0.101867,"p":0.891659,"holm":1}]}],"balance":[{"v":"Age","s":[-0.295815,-0.000974542,0.0026538,0.00723954,0.001561,0.0056307],"mt":61.4321,"mu":66.3415},{"v":"Main diagnosis: diabetes","s":[0.307101,0.207379,-0.00128344,-0.00280322,0.000504922,0.00283271],"mt":0.160452,"mu":0.0645393},{"v":"Main diagnosis: musculoskeletal","s":[-0.154381,-0.14755,0.00150138,0.00750531,0.000169951,-0.00099806],"mt":0.0312962,"mu":0.0641017},{"v":"Hospital stays, past year","s":[-0.111591,-0.103752,-0.110458,0.00788002,0.0244531,0.0239895],"mt":0.123939,"mu":0.184323},{"v":"Outpatient visits, past year","s":[-0.100383,-0.0828395,-0.0823676,0.00799367,-0.0138247,-0.00624259],"mt":0.191748,"mu":0.267942},{"v":"Admitted through the ER","s":[0.293716,0.292935,0.264085,0.264386,0.0128415,0.0323757],"mt":0.649669,"mu":0.506144},{"v":"Elective admission","s":[-0.285874,-0.289928,-0.242449,-0.242646,-0.0012572,-0.0252054],"mt":0.111483,"mu":0.216234},{"v":"Days in hospital","s":[0.18812,0.23267,0.2488,0.251036,0.265321,0.0314706],"mt":4.73126,"mu":4.17023},{"v":"Discharged to a facility","s":[-0.0827924,-0.0106494,0.0114701,0.0137505,-9.11877e-05,0.0187571],"mt":0.168626,"mu":0.200725}],"factors":[{"name":"Hospital stays in the past year","rows":[{"g":"0","n":61782,"k":5015.0,"share_k":0.798949,"share_n":0.882941,"rate":0.0811725,"lo":0.079045,"hi":0.0833521},{"g":"1","n":5794,"k":747.0,"share_k":0.119006,"share_n":0.0828034,"rate":0.128926,"lo":0.120543,"hi":0.137802},{"g":"2","n":1501,"k":278.0,"share_k":0.0442887,"share_n":0.0214511,"rate":0.18521,"lo":0.166369,"hi":0.205657},{"g":"3 or more","n":896,"k":237.0,"share_k":0.0377569,"share_n":0.0128049,"rate":0.264509,"lo":0.236678,"hi":0.294351}]},{"name":"ER visits in the past year","rows":[{"g":"0","n":64873,"k":5664.0,"share_k":0.902342,"share_n":0.927115,"rate":0.087309,"lo":0.0851611,"hi":0.0895058},{"g":"1","n":3882,"k":437.0,"share_k":0.0696192,"share_n":0.0554785,"rate":0.112571,"lo":0.103009,"hi":0.122899},{"g":"2","n":789,"k":106.0,"share_k":0.016887,"share_n":0.0112758,"rate":0.134347,"lo":0.112315,"hi":0.159923},{"g":"3 or more","n":429,"k":70.0,"share_k":0.0111518,"share_n":0.00613094,"rate":0.16317,"lo":0.131219,"hi":0.2011}]},{"name":"Age","rows":[{"g":"Under 40","n":4500,"k":300.0,"share_k":0.0477935,"share_n":0.0643105,"rate":0.0666667,"lo":0.0597418,"hi":0.0743308},{"g":"40–59","n":19177,"k":1385.0,"share_k":0.220647,"share_n":0.274063,"rate":0.0722219,"lo":0.0686433,"hi":0.075972},{"g":"60–79","n":33434,"k":3229.0,"share_k":0.514418,"share_n":0.477813,"rate":0.0965783,"lo":0.0934583,"hi":0.0997911},{"g":"80 and over","n":12862,"k":1363.0,"share_k":0.217142,"share_n":0.183814,"rate":0.105971,"lo":0.100769,"hi":0.111409}]},{"name":"Days in hospital","rows":[{"g":"1–2","n":22648,"k":1618.0,"share_k":0.257766,"share_n":0.323668,"rate":0.0714412,"lo":0.0681589,"hi":0.0748688},{"g":"3–4","n":21910,"k":1857.0,"share_k":0.295842,"share_n":0.313121,"rate":0.0847558,"lo":0.0811402,"hi":0.088517},{"g":"5–7","n":15649,"k":1650.0,"share_k":0.262864,"share_n":0.223643,"rate":0.105438,"lo":0.100723,"hi":0.110347},{"g":"8–14","n":9766,"k":1152.0,"share_k":0.183527,"share_n":0.139568,"rate":0.11796,"lo":0.111712,"hi":0.124508}]}],"st":{"n":69973,"n_tested":12845,"n_untested":57128,"k_tested":1078,"k_untested":5199,"overall":0.089706,"z_p":0.0111456,"min_expected":1152.27,"ps_min":0.0174206,"ps_max":0.743844,"max_weight":21.3208,"ess_tested":9794.93,"mde80":0.00854609,"max_smd_main":0.0244531},"quality":{"stays":101766,"patients":71518,"duplicate_ids":0,"no_weight":98569,"no_payer":40256,"no_specialty":49949,"no_diagnosis":21,"no_race":2273,"no_gender":3,"died_or_hospice":2423,"cohort":69973,"first_stay_excluded":1545}}</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const S = D.steps, MAIN = D.main, st = D.st;
+const $ = id => document.getElementById(id);
+const pct = d3.format(".1%"), int = d3.format(",");
+const sgn = v => { const x = Math.abs(v * 100).toFixed(1); return x === "0.0" ? "0.0" : (v < 0 ? "−" : "+") + x; };
+const pf = p => p < 0.001 ? "<0.001" : p < 0.1 ? p.toFixed(3) : p.toFixed(2);
+const GREEN = "#34d399", MUTED = "#94a3b8", TEXT = "#e5e7eb", GRID = "#1e293b", ACC = "#8b7cff";
+let step = 0, timer = null, DUR = 800;
+
+$("nAll").textContent = int(st.n);
+$("shT").textContent = d3.format(".0%")(st.n_tested / st.n);
+
+const tip = $("tip");
+function hover(sel, html) {
+  sel.on("pointerenter pointermove", (ev, d) => {
+    tip.innerHTML = html(d); tip.style.opacity = 1;
+    let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + tip.offsetWidth > innerWidth - 8) x = ev.clientX - tip.offsetWidth - 14;
+    if (y + tip.offsetHeight > innerHeight - 8) y = ev.clientY - tip.offsetHeight - 14;
+    tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+  }).on("pointerleave", () => tip.style.opacity = 0);
+}
+const gapTip = s => `Tested ${pct(s.t)} · not tested ${pct(s.u)}<br>Gap ${sgn(s.gap)} points<br><span>95% interval ${sgn(s.lo)} to ${sgn(s.hi)}<br>p = ${pf(s.p)}${s.holm != null ? `, corrected ${pf(s.holm)}` : ""}</span>`;
+
+// ---------- a small chart frame, redrawn only on resize ----------
+function frame(id, h, m) {
+  const host = $(id), W = host.clientWidth;
+  host.replaceChildren();
+  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${h}`).attr("width", W).attr("height", h);
+  return { svg, W, H: h, m, narrow: W < 420 };
+}
+function xaxis(f, x, ticks, fmt, title) {
+  f.svg.append("g").attr("class", "ax").attr("transform", `translate(0,${f.H - f.m.b})`)
+    .call(d3.axisBottom(x).ticks(ticks).tickSize(-(f.H - f.m.t - f.m.b)).tickFormat(fmt).tickPadding(8));
+  f.svg.append("text").attr("class", "note").attr("x", (x.range()[0] + x.range()[1]) / 2).attr("y", f.H - 4).attr("text-anchor", "middle").text(title);
+}
+const zero = (f, x) => f.svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", f.m.t).attr("y2", f.H - f.m.b).attr("stroke", MUTED).attr("stroke-dasharray", "3 3");
+
+let L, B, X;
+function buildLadder() {
+  const f = frame("ladder", 330, { t: 22, r: 14, b: 40, l: 150 });
+  const x = d3.scaleLinear([-0.0145, 0.0085], [f.m.l, f.W - f.m.r]), y = d3.scalePoint(S.map(s => s.key), [f.m.t + 20, f.H - f.m.b - 20]);
+  xaxis(f, x, f.narrow ? 4 : 6, d => (d * 100).toFixed(1).replace("-", "−"), f.narrow ? "Gap, percentage points" : "Tested minus not tested, percentage points");
+  zero(f, x);
+  f.svg.append("text").attr("class", "note").attr("x", x(0) - 6).attr("y", 13).attr("text-anchor", "end").text("tested come back less");
+  const g = f.svg.selectAll(".r").data(S).join("g").attr("class", "r").attr("transform", d => `translate(0,${y(d.key)})`).style("cursor", "pointer").on("click", (e, d) => { stop(); go(S.indexOf(d)); });
+  g.append("rect").attr("x", 0).attr("width", f.W).attr("y", -20).attr("height", 40).attr("fill", "transparent");
+  g.append("text").attr("class", "lab").attr("x", 0).attr("dy", ".35em").text(d => d.short);
+  g.append("line").attr("class", "ci").attr("stroke-width", 3).attr("stroke-linecap", "round");
+  g.append("circle").attr("r", 6);
+  hover(g, d => `<b>${d.short}</b><br>${gapTip(d)}`);
+  L = { g, x };
+}
+function buildBalance() {
+  const f = frame("balance", 330, { t: 22, r: 14, b: 40, l: 178 });
+  const x = d3.scaleLinear([-0.36, 0.36], [f.m.l, f.W - f.m.r]), y = d3.scalePoint(D.balance.map(b => b.v), [f.m.t + 14, f.H - f.m.b - 14]);
+  f.svg.append("rect").attr("x", x(-0.1)).attr("width", x(0.1) - x(-0.1)).attr("y", f.m.t).attr("height", f.H - f.m.t - f.m.b).attr("fill", GREEN).attr("opacity", .1);
+  f.svg.append("text").attr("class", "note").attr("x", x(0)).attr("y", 13).attr("text-anchor", "middle").text("well matched");
+  xaxis(f, x, f.narrow ? 3 : 6, d => Math.abs(d) < 0.01 ? "0" : d3.format("+.1f")(d), f.narrow ? "Standardised difference" : "Standardised difference, tested minus not tested");
+  zero(f, x);
+  const g = f.svg.selectAll(".r").data(D.balance).join("g").attr("class", "r").attr("transform", d => `translate(0,${y(d.v)})`);
+  g.append("rect").attr("x", 0).attr("width", f.W).attr("y", -14).attr("height", 28).attr("fill", "transparent");
+  g.append("text").attr("class", "lab").attr("x", 0).attr("dy", ".35em").style("font-size", "11.5px").text(d => d.v);
+  g.append("circle").attr("r", 4).attr("cx", d => x(d.s[0])).attr("fill", "none").attr("stroke", "#475569").attr("stroke-width", 1.5);
+  g.append("line").attr("class", "tr").attr("x1", d => x(d.s[0])).attr("x2", d => x(d.s[0])).attr("stroke", "#475569");
+  g.append("circle").attr("class", "now").attr("r", 5.5).attr("cx", d => x(d.s[0]));
+  hover(g, d => `<b>${d.v}</b><br>Before any adjustment: ${d.s[0].toFixed(2)}<br>At this step: ${d.s[step].toFixed(2)}<br><span>Within ±0.1 is usually treated as well matched</span>`);
+  B = { g, x };
+}
+function buildDx() {
+  const f = frame("dx", 372, { t: 8, r: $("dx").clientWidth < 420 ? 14 : 200, b: 40, l: 118 });
+  const rows = [...D.dx].sort((a, b) => a.s[0].gap - b.s[0].gap);
+  const x = d3.scaleLinear([-0.075, 0.065], [f.m.l, f.W - f.m.r]).clamp(true), y = d3.scalePoint(rows.map(r => r.g), [f.m.t + 18, f.H - f.m.b - 18]);
+  xaxis(f, x, f.narrow ? 4 : 8, d => (d * 100).toFixed(0).replace("-", "−"), f.narrow ? "Tested minus not tested, points" : "Tested minus not tested, percentage points (left of zero: tested patients come back less)");
+  zero(f, x);
+  const g = f.svg.selectAll(".r").data(rows).join("g").attr("class", "r").attr("transform", d => `translate(0,${y(d.g)})`);
+  g.append("rect").attr("x", 0).attr("width", f.W).attr("y", -17).attr("height", 34).attr("fill", "transparent");
+  g.append("text").attr("class", "lab").attr("x", 0).attr("dy", ".35em").text(d => d.g);
+  g.append("line").attr("class", "ci").attr("stroke-width", 3).attr("stroke-linecap", "round");
+  g.append("circle").attr("r", 6).attr("stroke-width", 2);
+  if (!f.narrow) g.append("text").attr("class", "val").attr("x", f.W).attr("text-anchor", "end").attr("dy", ".35em");
+  hover(g, d => `<b>${d.g}</b> <span>${int(d.n)} patients, ${int(d.nt)} tested</span><br>${gapTip(d.s[step])}`);
+  X = { g, x };
+}
+
+// ---------- step update ----------
+const roll = (id, v, f) => { const n = d3.select("#" + id), a = n.property("_v") ?? v; n.property("_v", v); n.transition("roll").duration(DUR).tween("text", () => { const i = d3.interpolateNumber(a, v); return k => n.text(f(i(k))); }); };
+const steps = d3.select("#steps").selectAll("button").data(S).join("button").attr("class", "step").text(d => d.short).on("click", (e, d) => { stop(); go(S.indexOf(d)); });
+function go(i) {
+  step = i;
+  const s = S[i], t = d3.transition().duration(DUR).ease(d3.easeCubicInOut);
+  steps.classed("on", (d, j) => j === i).classed("in", (d, j) => j <= i);
+  roll("kT", s.t, d3.format(".2%")); roll("kU", s.u, d3.format(".2%"));
+  roll("kG", s.gap, v => (v < 0 ? "−" : "+") + Math.abs(v * 100).toFixed(2));
+  $("kP").textContent = pf(s.p);
+  $("kTd").textContent = i ? "after matching" : `${int(st.k_tested)} of ${int(st.n_tested)} patients`;
+  $("kUd").textContent = i ? "after matching" : `${int(st.k_untested)} of ${int(st.n_untested)} patients`;
+  $("kGd").textContent = `95% interval ${sgn(s.lo)} to ${sgn(s.hi)}`;
+  const sig = s.p < 0.05;
+  $("kPd").textContent = sig ? "Below 0.05: looks significant" : "Above 0.05: could be chance";
+  $("kP").style.color = sig ? GREEN : TEXT;
+
+  L.g.select(".lab").attr("fill", TEXT).style("font-weight", (d, j) => j === i ? 700 : 500).style("opacity", (d, j) => j <= i ? 1 : .4);
+  const col = d => d.p < 0.05 ? GREEN : ACC;
+  L.g.select(".ci").attr("stroke", col).transition(t).attr("x1", (d, j) => L.x(j <= i ? d.lo : S[i].gap)).attr("x2", (d, j) => L.x(j <= i ? d.hi : S[i].gap)).attr("opacity", (d, j) => j === i ? 1 : j < i ? .45 : 0);
+  L.g.select("circle").attr("fill", col).transition(t).attr("cx", (d, j) => L.x(j <= i ? d.gap : S[i].gap)).attr("opacity", (d, j) => j === i ? 1 : j < i ? .55 : 0);
+  $("soL").innerHTML = i === 0 ? `Taken at face value, tested patients come back <b>${Math.abs(s.gap * 100).toFixed(1)} points</b> less often, and the result looks significant.`
+    : i < MAIN ? `Part of the gap came from who gets tested. It is now <b>${sgn(s.gap)}</b> points and the interval covers zero.`
+    : i === MAIN ? `<b>Main result:</b> matched on what was known around admission, the gap is <b>${sgn(s.gap)}</b> points and not significant.`
+    : `Sensitivity check: also matching on things decided during the stay gives <b>${sgn(s.gap)}</b>, still not significant.`;
+
+  B.g.select(".tr").transition(t).attr("x2", d => B.x(d.s[i]));
+  B.g.select(".now").transition(t).attr("cx", d => B.x(d.s[i])).attr("fill", d => Math.abs(d.s[i]) <= 0.1 ? GREEN : "#fb7185");
+  const off = D.balance.filter(d => Math.abs(d.s[i]) > 0.1).length;
+  $("soB").innerHTML = i === 0 ? `Tested patients were about <b>${Math.round(D.balance[0].mu - D.balance[0].mt)} years younger</b> and had fewer recent hospital stays. <b>${off} of ${D.balance.length}</b> traits are out of balance.`
+    : i === MAIN ? `Everything known around admission now matches. <b>Days in hospital</b> is left for the last step, because it is decided after admission.`
+    : off ? `<b>${off} of ${D.balance.length}</b> traits ${off > 1 ? "are" : "is"} still out of balance (red). Hollow dots mark where each one started.`
+    : `All ${D.balance.length} traits now sit inside the green band, so the groups are comparable on what was recorded.`;
+
+  const c = d => d.s[i].holm < 0.05 ? GREEN : MUTED;
+  X.g.select(".ci").transition(t).attr("x1", d => X.x(d.s[i].lo)).attr("x2", d => X.x(d.s[i].hi)).attr("stroke", c).attr("opacity", .55);
+  X.g.select("circle").transition(t).attr("cx", d => X.x(d.s[i].gap)).attr("stroke", c).attr("fill", d => d.s[i].holm < 0.05 ? GREEN : "#0b0f17");
+  X.g.select(".val").text(d => `${sgn(d.s[i].gap)}  (${sgn(d.s[i].lo)} to ${sgn(d.s[i].hi)})`);
+  const win = D.dx.filter(d => d.s[i].holm < 0.05).map(d => d.g.toLowerCase());
+  $("soD").innerHTML = (win.length ? `<b>${win.length} of 9</b> groups ${win.length > 1 ? "stand" : "stands"} out at this step: <b>${win.join(", ")}</b>.` : "No group stands out at this step.")
+    + (i >= MAIN ? " One group out of nine is a lead to test, not proof that the test helps those patients." : " Some of these gaps shrink as the comparison gets fairer.");
+}
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "❚❚ Pause";
+  go(step >= S.length - 1 ? 0 : step + 1);
+  timer = setInterval(() => { if (step >= S.length - 1) return stop(); go(step + 1); if (step === S.length - 1) stop(); }, 2200);
+};
+
+// ---------- who comes back (Observable Plot) ----------
+const fsel = $("factor");
+D.factors.forEach((f, i) => fsel.append(new Option(f.name, i)));
+fsel.onchange = drawWho;
+function drawWho() {
+  const f = D.factors[+fsel.value], rows = f.rows, W = $("who").clientWidth, hi = rows.at(-1), lo = rows[0];
+  const style = { background: "transparent", color: MUTED, fontFamily: "Inter, sans-serif", fontSize: "12px", overflow: "visible" };
+  $("who").replaceChildren(Plot.plot({ width: W, height: 236, marginLeft: 42, marginBottom: 48, marginTop: 22, style,
+    x: { domain: rows.map(r => r.g), label: null, tickFormat: d => d }, y: { label: "Back within 30 days", tickFormat: ".0%", grid: true, ticks: 5, domain: [0, 0.31] },
+    marks: [
+      Plot.gridY({ stroke: GRID, strokeOpacity: 1, ticks: 5 }),
+      Plot.barY(rows, { x: "g", y: "rate", fill: ACC, rx: 3, insetLeft: W < 420 ? 6 : 16, insetRight: W < 420 ? 6 : 16, tip: { fill: "#111827", stroke: "#334155" }, title: r => `${f.name}: ${r.g}\n${int(r.k)} of ${int(r.n)} patients came back (${pct(r.rate)})\n95% interval ${pct(r.lo)} to ${pct(r.hi)}` }),
+      Plot.ruleX(rows, { x: "g", y1: "lo", y2: "hi", stroke: TEXT, strokeWidth: 1.5 }),
+      Plot.text(rows, { x: "g", y: "hi", text: r => pct(r.rate), dy: -9, fill: TEXT, fontWeight: 700 }),
+      Plot.text(rows, { x: "g", frameAnchor: "bottom", dy: 36, text: r => pct(r.share_n) + (W < 420 ? "" : " of patients"), fill: MUTED, fontSize: 11 }),
+      Plot.ruleY([st.overall], { stroke: "#fbbf24", strokeDasharray: "4 3" })
+    ] }));
+  $("soF").innerHTML = +fsel.value === 0
+    ? `Patients with three or more stays in the past year come back <b>${(hi.rate / lo.rate).toFixed(1)} times</b> as often as those with none. Dashed line: average, ${pct(st.overall)}. Bottom row: share of patients.`
+    : `From <b>${pct(d3.min(rows, r => r.rate))}</b> to <b>${pct(d3.max(rows, r => r.rate))}</b>. Dashed line: average, ${pct(st.overall)}.`;
+}
+
+// ---------- trial planner ----------
+const Z = { 0.8: 0.8416212, 0.9: 1.2815516 }, p0 = st.overall;
+const need = (drop, pw) => { const p1 = p0 - drop; return Math.ceil((1.959964 + Z[pw]) ** 2 * (p0 * (1 - p0) + p1 * (1 - p1)) / drop ** 2); };
+window.__need = need;
+function drawTrial() {
+  const drop = +$("drop").value / 100, pw = +document.querySelector("input[name=pw]:checked").value, W = $("trial").clientWidth, n = need(drop, pw);
+  $("dropOut").textContent = (drop * 100).toFixed(1) + " points";
+  const curve = d3.range(0.005, 0.03001, 0.0005).map(d => ({ d, n: need(d, pw) }));
+  $("trial").replaceChildren(Plot.plot({ width: W, height: 200, marginLeft: 52, marginBottom: 40, marginTop: 18, marginRight: 16, style: { background: "transparent", color: MUTED, fontFamily: "Inter, sans-serif", fontSize: "12px", overflow: "visible" },
+    x: { label: "Smallest drop worth finding, points", labelAnchor: "center", labelArrow: "none", tickFormat: d => (d * 100).toFixed(1), ticks: 5 },
+    y: { type: "log", domain: [1000, 80000], label: "Patients per group", tickFormat: "~s", ticks: [1000, 3000, 10000, 30000] },
+    marks: [ Plot.gridY([1000, 3000, 10000, 30000], { stroke: GRID, strokeOpacity: 1 }),
+      Plot.lineY(curve, { x: "d", y: "n", stroke: ACC, strokeWidth: 2.5 }),
+      Plot.ruleX([drop], { stroke: "#fbbf24", strokeDasharray: "4 3" }),
+      Plot.dot([{ d: drop, n }], { x: "d", y: "n", r: 6, fill: "#fbbf24" }),
+      Plot.text([{ d: drop, n }], { x: "d", y: "n", text: d => int(d.n), dx: drop > 0.022 ? -10 : 10, dy: -14, textAnchor: drop > 0.022 ? "end" : "start", fill: TEXT, fontWeight: 700, fontSize: 14 }) ] }));
+  $("soT").innerHTML = `Picking who gets tested at random removes the matching problem. To find a <b>${(drop * 100).toFixed(1)}-point</b> drop from ${pct(p0)}, a hospital group needs <b>${int(n)}</b> patients per group.`;
+}
+$("drop").oninput = drawTrial;
+document.querySelectorAll("input[name=pw]").forEach(r => r.onchange = drawTrial);
+
+function build() { const d = DUR; DUR = 0; buildLadder(); buildBalance(); buildDx(); go(step); drawWho(); drawTrial(); DUR = d; }
+let lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; build(); } });
+build();
+window.__finalFrame = () => { stop(); DUR = 0; go(MAIN); };
+window.__ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 022 · Blood-sugar tests and hospital readmissions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --t:#22d3ee; --u:#fbbf24; --acc:#8b7cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub, .intro { color:var(--muted); font-size:14px; margin:0 0 10px; line-height:1.55; max-width:940px; }
+  .sub b, .intro b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:5; border-bottom:1px solid var(--grid); }
+  button, select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:7px 11px; font:600 13px Inter, sans-serif; cursor:pointer; max-width:100%; }
+  button:hover { border-color:var(--muted); }
+  #play { min-width:88px; background:var(--acc); color:#0b0f17; border-color:var(--acc); }
+  .step { color:var(--muted); font-weight:500; padding:7px 9px; }
+  .step.in { color:var(--text); }
+  .step.on { color:var(--text); border-color:var(--acc); box-shadow:inset 0 -2px 0 var(--acc); }
+  .kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  @media (max-width:760px) { .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px; padding:10px 12px; min-width:0; }
+  .kpi .k { font-size:12px; color:var(--muted); }
+  .kpi .v { font-size:25px; font-weight:800; font-variant-numeric:tabular-nums; margin:2px 0; }
+  .kpi .d { font-size:12px; color:var(--muted); line-height:1.4; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin-bottom:14px; }
+  @media (max-width:860px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  .card { border:1px solid var(--grid); border-radius:12px; padding:12px; min-width:0; }
+  .card h3 { margin:0 0 4px; font-size:14.5px; font-weight:650; }
+  .so { font-size:13px; color:var(--muted); line-height:1.5; margin:0 0 8px; min-height:39px; }
+  .so b { color:var(--text); font-weight:600; }
+  svg { max-width:100%; height:auto; }
+  .host svg { display:block; overflow:visible; }
+  .ax text { fill:var(--muted); font:500 11px Inter, sans-serif; }
+  .ax line { stroke:var(--grid); } .ax path { stroke:none; }
+  .lab { fill:var(--text); font:500 12px Inter, sans-serif; }
+  .val { fill:var(--muted); font:500 11px Inter, sans-serif; font-variant-numeric:tabular-nums; }
+  .note { fill:var(--muted); font:500 11px Inter, sans-serif; }
+  .legendrow { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:12px; color:var(--muted); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; border:2px solid var(--c); }
+  .dot.f { background:var(--c); }
+  .row { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .row input[type=range] { flex:1; min-width:130px; accent-color:var(--acc); }
+  .row output { color:var(--text); font-weight:700; }
+  .row label { cursor:pointer; }
+  input[type=radio] { accent-color:var(--acc); }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:270px; }
+  #tip b { font-size:13.5px; } #tip span { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.55; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Does a Blood-Sugar Test in Hospital Mean Fewer Readmissions?</h1>
+  <p class="sub">Press <b>Play</b> to make the comparison fairer one step at a time, or click a step. Every chart in the first three panels moves with it. Hover any point for the numbers.</p>
+  <p class="intro">The HbA1c test shows a patient's average blood sugar over recent months. Among <b id="nAll"></b> hospital patients with diabetes, only <b id="shT"></b> had one during their stay. They came back within 30 days a little less often. Is that the test, or were they <b>different patients</b> to begin with? Each step reweights the two groups so they match on more characteristics. “How admitted” covers admission type, source and the doctor's specialty.</p>
+
+  <div class="controls"><button id="play">▶ Play</button><span id="steps" style="display:contents"></span></div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">Tested: back within 30 days</div><div class="v" id="kT" style="color:var(--t)"></div><div class="d" id="kTd"></div></div>
+    <div class="kpi"><div class="k">Not tested: back within 30 days</div><div class="v" id="kU" style="color:var(--u)"></div><div class="d" id="kUd"></div></div>
+    <div class="kpi"><div class="k">Gap, percentage points</div><div class="v" id="kG"></div><div class="d" id="kGd"></div></div>
+    <div class="kpi"><div class="k">p-value</div><div class="v" id="kP"></div><div class="d" id="kPd"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>The gap at each step</h3>
+      <p class="so" id="soL"></p>
+      <div class="host" id="ladder"></div>
+    </div>
+    <div class="card">
+      <h3>How different are the two groups?</h3>
+      <p class="so" id="soB"></p>
+      <div class="host" id="balance"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3>The gap by main diagnosis</h3>
+    <p class="so" id="soD" style="min-height:0"></p>
+    <div class="host" id="dx"></div>
+    <div class="legendrow"><span><i class="dot f" style="--c:#34d399"></i>significant after correcting for nine comparisons</span><span><i class="dot" style="--c:#94a3b8"></i>not significant</span></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Who does come back?</h3>
+      <p class="so" id="soF"></p>
+      <div class="row"><label>Group patients by <select id="factor"></select></label></div>
+      <div class="host" id="who"></div>
+    </div>
+    <div class="card">
+      <h3>How big a trial would settle it?</h3>
+      <p class="so" id="soT"></p>
+      <div class="row"><span>Smallest drop worth finding</span><input id="drop" type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Smallest drop worth finding, percentage points"><output id="dropOut"></output></div>
+      <div class="row"><span>Chance of finding it</span><label><input type="radio" name="pw" value="0.8" checked> 80%</label><label><input type="radio" name="pw" value="0.9"> 90%</label></div>
+      <div class="host" id="trial"></div>
+    </div>
+  </div>
+  <div class="foot">Data: <a href="https://archive.ics.uci.edu/dataset/296/diabetes+130-us-hospitals+for-years+1999-2008">Diabetes 130-US Hospitals, 1999–2008</a> (Clore, Cios, DeShazo &amp; Strack, 2014, UCI, CC BY 4.0). Real, de-identified records. First recorded stay per patient, without deaths and hospice discharges. Lines are 95% bootstrap intervals (1,000 resamples). This is observational data, so it cannot prove what the test causes, and it is not medical advice. Built with DuckDB, D3 and Observable Plot · <a href="https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-022">code</a></div>
+</div>
+<div id="tip"></div>
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const S = D.steps, MAIN = D.main, st = D.st;
+const $ = id => document.getElementById(id);
+const pct = d3.format(".1%"), int = d3.format(",");
+const sgn = v => { const x = Math.abs(v * 100).toFixed(1); return x === "0.0" ? "0.0" : (v < 0 ? "−" : "+") + x; };
+const pf = p => p < 0.001 ? "<0.001" : p < 0.1 ? p.toFixed(3) : p.toFixed(2);
+const GREEN = "#34d399", MUTED = "#94a3b8", TEXT = "#e5e7eb", GRID = "#1e293b", ACC = "#8b7cff";
+let step = 0, timer = null, DUR = 800;
+
+$("nAll").textContent = int(st.n);
+$("shT").textContent = d3.format(".0%")(st.n_tested / st.n);
+
+const tip = $("tip");
+function hover(sel, html) {
+  sel.on("pointerenter pointermove", (ev, d) => {
+    tip.innerHTML = html(d); tip.style.opacity = 1;
+    let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + tip.offsetWidth > innerWidth - 8) x = ev.clientX - tip.offsetWidth - 14;
+    if (y + tip.offsetHeight > innerHeight - 8) y = ev.clientY - tip.offsetHeight - 14;
+    tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+  }).on("pointerleave", () => tip.style.opacity = 0);
+}
+const gapTip = s => `Tested ${pct(s.t)} · not tested ${pct(s.u)}<br>Gap ${sgn(s.gap)} points<br><span>95% interval ${sgn(s.lo)} to ${sgn(s.hi)}<br>p = ${pf(s.p)}${s.holm != null ? `, corrected ${pf(s.holm)}` : ""}</span>`;
+
+// ---------- a small chart frame, redrawn only on resize ----------
+function frame(id, h, m) {
+  const host = $(id), W = host.clientWidth;
+  host.replaceChildren();
+  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${h}`).attr("width", W).attr("height", h);
+  return { svg, W, H: h, m, narrow: W < 420 };
+}
+function xaxis(f, x, ticks, fmt, title) {
+  f.svg.append("g").attr("class", "ax").attr("transform", `translate(0,${f.H - f.m.b})`)
+    .call(d3.axisBottom(x).ticks(ticks).tickSize(-(f.H - f.m.t - f.m.b)).tickFormat(fmt).tickPadding(8));
+  f.svg.append("text").attr("class", "note").attr("x", (x.range()[0] + x.range()[1]) / 2).attr("y", f.H - 4).attr("text-anchor", "middle").text(title);
+}
+const zero = (f, x) => f.svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", f.m.t).attr("y2", f.H - f.m.b).attr("stroke", MUTED).attr("stroke-dasharray", "3 3");
+
+let L, B, X;
+function buildLadder() {
+  const f = frame("ladder", 330, { t: 22, r: 14, b: 40, l: 150 });
+  const x = d3.scaleLinear([-0.0145, 0.0085], [f.m.l, f.W - f.m.r]), y = d3.scalePoint(S.map(s => s.key), [f.m.t + 20, f.H - f.m.b - 20]);
+  xaxis(f, x, f.narrow ? 4 : 6, d => (d * 100).toFixed(1).replace("-", "−"), f.narrow ? "Gap, percentage points" : "Tested minus not tested, percentage points");
+  zero(f, x);
+  f.svg.append("text").attr("class", "note").attr("x", x(0) - 6).attr("y", 13).attr("text-anchor", "end").text("tested come back less");
+  const g = f.svg.selectAll(".r").data(S).join("g").attr("class", "r").attr("transform", d => `translate(0,${y(d.key)})`).style("cursor", "pointer").on("click", (e, d) => { stop(); go(S.indexOf(d)); });
+  g.append("rect").attr("x", 0).attr("width", f.W).attr("y", -20).attr("height", 40).attr("fill", "transparent");
+  g.append("text").attr("class", "lab").attr("x", 0).attr("dy", ".35em").text(d => d.short);
+  g.append("line").attr("class", "ci").attr("stroke-width", 3).attr("stroke-linecap", "round");
+  g.append("circle").attr("r", 6);
+  hover(g, d => `<b>${d.short}</b><br>${gapTip(d)}`);
+  L = { g, x };
+}
+function buildBalance() {
+  const f = frame("balance", 330, { t: 22, r: 14, b: 40, l: 178 });
+  const x = d3.scaleLinear([-0.36, 0.36], [f.m.l, f.W - f.m.r]), y = d3.scalePoint(D.balance.map(b => b.v), [f.m.t + 14, f.H - f.m.b - 14]);
+  f.svg.append("rect").attr("x", x(-0.1)).attr("width", x(0.1) - x(-0.1)).attr("y", f.m.t).attr("height", f.H - f.m.t - f.m.b).attr("fill", GREEN).attr("opacity", .1);
+  f.svg.append("text").attr("class", "note").attr("x", x(0)).attr("y", 13).attr("text-anchor", "middle").text("well matched");
+  xaxis(f, x, f.narrow ? 3 : 6, d => Math.abs(d) < 0.01 ? "0" : d3.format("+.1f")(d), f.narrow ? "Standardised difference" : "Standardised difference, tested minus not tested");
+  zero(f, x);
+  const g = f.svg.selectAll(".r").data(D.balance).join("g").attr("class", "r").attr("transform", d => `translate(0,${y(d.v)})`);
+  g.append("rect").attr("x", 0).attr("width", f.W).attr("y", -14).attr("height", 28).attr("fill", "transparent");
+  g.append("text").attr("class", "lab").attr("x", 0).attr("dy", ".35em").style("font-size", "11.5px").text(d => d.v);
+  g.append("circle").attr("r", 4).attr("cx", d => x(d.s[0])).attr("fill", "none").attr("stroke", "#475569").attr("stroke-width", 1.5);
+  g.append("line").attr("class", "tr").attr("x1", d => x(d.s[0])).attr("x2", d => x(d.s[0])).attr("stroke", "#475569");
+  g.append("circle").attr("class", "now").attr("r", 5.5).attr("cx", d => x(d.s[0]));
+  hover(g, d => `<b>${d.v}</b><br>Before any adjustment: ${d.s[0].toFixed(2)}<br>At this step: ${d.s[step].toFixed(2)}<br><span>Within ±0.1 is usually treated as well matched</span>`);
+  B = { g, x };
+}
+function buildDx() {
+  const f = frame("dx", 372, { t: 8, r: $("dx").clientWidth < 420 ? 14 : 200, b: 40, l: 118 });
+  const rows = [...D.dx].sort((a, b) => a.s[0].gap - b.s[0].gap);
+  const x = d3.scaleLinear([-0.075, 0.065], [f.m.l, f.W - f.m.r]).clamp(true), y = d3.scalePoint(rows.map(r => r.g), [f.m.t + 18, f.H - f.m.b - 18]);
+  xaxis(f, x, f.narrow ? 4 : 8, d => (d * 100).toFixed(0).replace("-", "−"), f.narrow ? "Tested minus not tested, points" : "Tested minus not tested, percentage points (left of zero: tested patients come back less)");
+  zero(f, x);
+  const g = f.svg.selectAll(".r").data(rows).join("g").attr("class", "r").attr("transform", d => `translate(0,${y(d.g)})`);
+  g.append("rect").attr("x", 0).attr("width", f.W).attr("y", -17).attr("height", 34).attr("fill", "transparent");
+  g.append("text").attr("class", "lab").attr("x", 0).attr("dy", ".35em").text(d => d.g);
+  g.append("line").attr("class", "ci").attr("stroke-width", 3).attr("stroke-linecap", "round");
+  g.append("circle").attr("r", 6).attr("stroke-width", 2);
+  if (!f.narrow) g.append("text").attr("class", "val").attr("x", f.W).attr("text-anchor", "end").attr("dy", ".35em");
+  hover(g, d => `<b>${d.g}</b> <span>${int(d.n)} patients, ${int(d.nt)} tested</span><br>${gapTip(d.s[step])}`);
+  X = { g, x };
+}
+
+// ---------- step update ----------
+const roll = (id, v, f) => { const n = d3.select("#" + id), a = n.property("_v") ?? v; n.property("_v", v); n.transition("roll").duration(DUR).tween("text", () => { const i = d3.interpolateNumber(a, v); return k => n.text(f(i(k))); }); };
+const steps = d3.select("#steps").selectAll("button").data(S).join("button").attr("class", "step").text(d => d.short).on("click", (e, d) => { stop(); go(S.indexOf(d)); });
+function go(i) {
+  step = i;
+  const s = S[i], t = d3.transition().duration(DUR).ease(d3.easeCubicInOut);
+  steps.classed("on", (d, j) => j === i).classed("in", (d, j) => j <= i);
+  roll("kT", s.t, d3.format(".2%")); roll("kU", s.u, d3.format(".2%"));
+  roll("kG", s.gap, v => (v < 0 ? "−" : "+") + Math.abs(v * 100).toFixed(2));
+  $("kP").textContent = pf(s.p);
+  $("kTd").textContent = i ? "after matching" : `${int(st.k_tested)} of ${int(st.n_tested)} patients`;
+  $("kUd").textContent = i ? "after matching" : `${int(st.k_untested)} of ${int(st.n_untested)} patients`;
+  $("kGd").textContent = `95% interval ${sgn(s.lo)} to ${sgn(s.hi)}`;
+  const sig = s.p < 0.05;
+  $("kPd").textContent = sig ? "Below 0.05: looks significant" : "Above 0.05: could be chance";
+  $("kP").style.color = sig ? GREEN : TEXT;
+
+  L.g.select(".lab").attr("fill", TEXT).style("font-weight", (d, j) => j === i ? 700 : 500).style("opacity", (d, j) => j <= i ? 1 : .4);
+  const col = d => d.p < 0.05 ? GREEN : ACC;
+  L.g.select(".ci").attr("stroke", col).transition(t).attr("x1", (d, j) => L.x(j <= i ? d.lo : S[i].gap)).attr("x2", (d, j) => L.x(j <= i ? d.hi : S[i].gap)).attr("opacity", (d, j) => j === i ? 1 : j < i ? .45 : 0);
+  L.g.select("circle").attr("fill", col).transition(t).attr("cx", (d, j) => L.x(j <= i ? d.gap : S[i].gap)).attr("opacity", (d, j) => j === i ? 1 : j < i ? .55 : 0);
+  $("soL").innerHTML = i === 0 ? `Taken at face value, tested patients come back <b>${Math.abs(s.gap * 100).toFixed(1)} points</b> less often, and the result looks significant.`
+    : i < MAIN ? `Part of the gap came from who gets tested. It is now <b>${sgn(s.gap)}</b> points and the interval covers zero.`
+    : i === MAIN ? `<b>Main result:</b> matched on what was known around admission, the gap is <b>${sgn(s.gap)}</b> points and not significant.`
+    : `Sensitivity check: also matching on things decided during the stay gives <b>${sgn(s.gap)}</b>, still not significant.`;
+
+  B.g.select(".tr").transition(t).attr("x2", d => B.x(d.s[i]));
+  B.g.select(".now").transition(t).attr("cx", d => B.x(d.s[i])).attr("fill", d => Math.abs(d.s[i]) <= 0.1 ? GREEN : "#fb7185");
+  const off = D.balance.filter(d => Math.abs(d.s[i]) > 0.1).length;
+  $("soB").innerHTML = i === 0 ? `Tested patients were about <b>${Math.round(D.balance[0].mu - D.balance[0].mt)} years younger</b> and had fewer recent hospital stays. <b>${off} of ${D.balance.length}</b> traits are out of balance.`
+    : i === MAIN ? `Everything known around admission now matches. <b>Days in hospital</b> is left for the last step, because it is decided after admission.`
+    : off ? `<b>${off} of ${D.balance.length}</b> traits ${off > 1 ? "are" : "is"} still out of balance (red). Hollow dots mark where each one started.`
+    : `All ${D.balance.length} traits now sit inside the green band, so the groups are comparable on what was recorded.`;
+
+  const c = d => d.s[i].holm < 0.05 ? GREEN : MUTED;
+  X.g.select(".ci").transition(t).attr("x1", d => X.x(d.s[i].lo)).attr("x2", d => X.x(d.s[i].hi)).attr("stroke", c).attr("opacity", .55);
+  X.g.select("circle").transition(t).attr("cx", d => X.x(d.s[i].gap)).attr("stroke", c).attr("fill", d => d.s[i].holm < 0.05 ? GREEN : "#0b0f17");
+  X.g.select(".val").text(d => `${sgn(d.s[i].gap)}  (${sgn(d.s[i].lo)} to ${sgn(d.s[i].hi)})`);
+  const win = D.dx.filter(d => d.s[i].holm < 0.05).map(d => d.g.toLowerCase());
+  $("soD").innerHTML = (win.length ? `<b>${win.length} of 9</b> groups ${win.length > 1 ? "stand" : "stands"} out at this step: <b>${win.join(", ")}</b>.` : "No group stands out at this step.")
+    + (i >= MAIN ? " One group out of nine is a lead to test, not proof that the test helps those patients." : " Some of these gaps shrink as the comparison gets fairer.");
+}
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+$("play").onclick = () => {
+  if (timer) return stop();
+  $("play").textContent = "❚❚ Pause";
+  go(step >= S.length - 1 ? 0 : step + 1);
+  timer = setInterval(() => { if (step >= S.length - 1) return stop(); go(step + 1); if (step === S.length - 1) stop(); }, 2200);
+};
+
+// ---------- who comes back (Observable Plot) ----------
+const fsel = $("factor");
+D.factors.forEach((f, i) => fsel.append(new Option(f.name, i)));
+fsel.onchange = drawWho;
+function drawWho() {
+  const f = D.factors[+fsel.value], rows = f.rows, W = $("who").clientWidth, hi = rows.at(-1), lo = rows[0];
+  const style = { background: "transparent", color: MUTED, fontFamily: "Inter, sans-serif", fontSize: "12px", overflow: "visible" };
+  $("who").replaceChildren(Plot.plot({ width: W, height: 236, marginLeft: 42, marginBottom: 48, marginTop: 22, style,
+    x: { domain: rows.map(r => r.g), label: null, tickFormat: d => d }, y: { label: "Back within 30 days", tickFormat: ".0%", grid: true, ticks: 5, domain: [0, 0.31] },
+    marks: [
+      Plot.gridY({ stroke: GRID, strokeOpacity: 1, ticks: 5 }),
+      Plot.barY(rows, { x: "g", y: "rate", fill: ACC, rx: 3, insetLeft: W < 420 ? 6 : 16, insetRight: W < 420 ? 6 : 16, tip: { fill: "#111827", stroke: "#334155" }, title: r => `${f.name}: ${r.g}\n${int(r.k)} of ${int(r.n)} patients came back (${pct(r.rate)})\n95% interval ${pct(r.lo)} to ${pct(r.hi)}` }),
+      Plot.ruleX(rows, { x: "g", y1: "lo", y2: "hi", stroke: TEXT, strokeWidth: 1.5 }),
+      Plot.text(rows, { x: "g", y: "hi", text: r => pct(r.rate), dy: -9, fill: TEXT, fontWeight: 700 }),
+      Plot.text(rows, { x: "g", frameAnchor: "bottom", dy: 36, text: r => pct(r.share_n) + (W < 420 ? "" : " of patients"), fill: MUTED, fontSize: 11 }),
+      Plot.ruleY([st.overall], { stroke: "#fbbf24", strokeDasharray: "4 3" })
+    ] }));
+  $("soF").innerHTML = +fsel.value === 0
+    ? `Patients with three or more stays in the past year come back <b>${(hi.rate / lo.rate).toFixed(1)} times</b> as often as those with none. Dashed line: average, ${pct(st.overall)}. Bottom row: share of patients.`
+    : `From <b>${pct(d3.min(rows, r => r.rate))}</b> to <b>${pct(d3.max(rows, r => r.rate))}</b>. Dashed line: average, ${pct(st.overall)}.`;
+}
+
+// ---------- trial planner ----------
+const Z = { 0.8: 0.8416212, 0.9: 1.2815516 }, p0 = st.overall;
+const need = (drop, pw) => { const p1 = p0 - drop; return Math.ceil((1.959964 + Z[pw]) ** 2 * (p0 * (1 - p0) + p1 * (1 - p1)) / drop ** 2); };
+window.__need = need;
+function drawTrial() {
+  const drop = +$("drop").value / 100, pw = +document.querySelector("input[name=pw]:checked").value, W = $("trial").clientWidth, n = need(drop, pw);
+  $("dropOut").textContent = (drop * 100).toFixed(1) + " points";
+  const curve = d3.range(0.005, 0.03001, 0.0005).map(d => ({ d, n: need(d, pw) }));
+  $("trial").replaceChildren(Plot.plot({ width: W, height: 200, marginLeft: 52, marginBottom: 40, marginTop: 18, marginRight: 16, style: { background: "transparent", color: MUTED, fontFamily: "Inter, sans-serif", fontSize: "12px", overflow: "visible" },
+    x: { label: "Smallest drop worth finding, points", labelAnchor: "center", labelArrow: "none", tickFormat: d => (d * 100).toFixed(1), ticks: 5 },
+    y: { type: "log", domain: [1000, 80000], label: "Patients per group", tickFormat: "~s", ticks: [1000, 3000, 10000, 30000] },
+    marks: [ Plot.gridY([1000, 3000, 10000, 30000], { stroke: GRID, strokeOpacity: 1 }),
+      Plot.lineY(curve, { x: "d", y: "n", stroke: ACC, strokeWidth: 2.5 }),
+      Plot.ruleX([drop], { stroke: "#fbbf24", strokeDasharray: "4 3" }),
+      Plot.dot([{ d: drop, n }], { x: "d", y: "n", r: 6, fill: "#fbbf24" }),
+      Plot.text([{ d: drop, n }], { x: "d", y: "n", text: d => int(d.n), dx: drop > 0.022 ? -10 : 10, dy: -14, textAnchor: drop > 0.022 ? "end" : "start", fill: TEXT, fontWeight: 700, fontSize: 14 }) ] }));
+  $("soT").innerHTML = `Picking who gets tested at random removes the matching problem. To find a <b>${(drop * 100).toFixed(1)}-point</b> drop from ${pct(p0)}, a hospital group needs <b>${int(n)}</b> patients per group.`;
+}
+$("drop").oninput = drawTrial;
+document.querySelectorAll("input[name=pw]").forEach(r => r.onchange = drawTrial);
+
+function build() { const d = DUR; DUR = 0; buildLadder(); buildBalance(); buildDx(); go(step); drawWho(); drawTrial(); DUR = d; }
+let lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; build(); } });
+build();
+window.__finalFrame = () => { stop(); DUR = 0; go(MAIN); };
+window.__ready = true;
+</script>
+</body>
+</html>
