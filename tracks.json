@@ -63,6 +63,7 @@
     "asks": "SQL (Snowflake, Teradata), joins, aggregation, cleaning and combining sources",
     "seen_in": "Grainger BI, Grainger Data Science, Trane AI & Analytics, Live Nation Venue Analytics",
     "days": [
+      24,
       23,
       22,
       21,
@@ -79,6 +80,7 @@
     "asks": "maps, choropleths, location data, GIS-style joins",
     "seen_in": "MTA, NYC agencies, Empire Center policy data, Booz Allen",
     "days": [
+      24,
       14,
       10,
       9,
@@ -100,6 +102,7 @@
     "asks": "D3.js and web-based interactive visualization",
     "seen_in": "Leidos (Tableau or D3.js preferred), data-viz and newsroom roles",
     "days": [
+      24,
       22,
       18,
       16,
@@ -118,6 +121,7 @@
     "asks": "government and civic data, policy research",
     "seen_in": "MTA Emerging Talent, NYC/NYS agencies, Empire Center Policy Data Analyst",
     "days": [
+      24,
       19,
       17,
       14,

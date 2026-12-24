@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 024 · Where to put New York's next fast chargers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --acc:#8b7cff; --new:#fbbf24; --old:#22d3ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; line-height:1.55; max-width:960px; }
+  .sub b, .so b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-bottom:12px; font-size:13px; color:var(--muted); }
+  .controls input[type=range] { width:170px; accent-color:var(--new); }
+  .controls label { cursor:pointer; white-space:nowrap; }
+  input[type=radio], input[type=checkbox] { accent-color:var(--acc); }
+  button, select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:7px 11px; font:600 13px Inter, sans-serif; cursor:pointer; max-width:100%; }
+  button:hover { border-color:var(--muted); }
+  #play { min-width:120px; background:var(--new); color:#0b0f17; border-color:var(--new); }
+  .kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  @media (max-width:760px) { .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px; padding:10px 12px; min-width:0; }
+  .kpi .k, .kpi .d { font-size:12px; color:var(--muted); line-height:1.4; }
+  .kpi .v { font-size:25px; font-weight:800; font-variant-numeric:tabular-nums; margin:2px 0; }
+  .card { border:1px solid var(--grid); border-radius:12px; padding:12px; min-width:0; margin-bottom:14px; }
+  .card h3 { margin:0 0 4px; font-size:15px; font-weight:650; }
+  .so { font-size:13px; color:var(--muted); line-height:1.5; margin:0 0 8px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 14px; }
+  @media (max-width:860px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  svg { max-width:100%; height:auto; }
+  #map { width:100%; display:block; touch-action:pan-y; border-radius:8px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:12.5px; color:var(--muted); margin:6px 0; }
+  .row button { padding:5px 9px; font-size:12px; }
+  .sw { display:inline-block; width:13px; height:13px; border-radius:3px; margin-right:5px; vertical-align:-2px; }
+  .sw.c { border-radius:50%; }
+  #sites { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  #sites th { text-align:left; color:var(--muted); font-weight:500; font-size:12px; padding:3px 6px; }
+  #sites td { border-top:1px solid var(--grid); padding:6px; }
+  #sites tbody tr { cursor:pointer; transition:opacity .4s; }
+  #sites tbody tr:hover { background:var(--panel); }
+  #sites .n, #sites th:last-child { text-align:right; }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:250px; }
+  #tip span { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:4px; line-height:1.55; } .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Where Should New York State Put Its Next 10 Fast-Charging Sites?</h1>
+  <p class="sub">Press <b>Play rollout</b> to add the ten sites one at a time, or drag the slider. Change what counts as "near" and which chargers count, turn map layers on and off, and hover any area for details. Click a site in the table or a county bar to fly there.</p>
+  <div class="controls">
+    <button id="play">▶ Play rollout</button>
+    <label>New sites <input type="range" id="step" min="0" max="10" value="0" aria-label="Number of new sites"> <b id="stepOut" style="color:var(--text)">0</b></label>
+    <label>Near means <select id="radius"><option value="5">within 5 miles</option><option value="10" selected>within 10 miles</option><option value="20">within 20 miles</option></select></label>
+    <span id="supply"><label><input type="radio" name="s" value="any" checked> Chargers that fit most cars</label>&nbsp; <label><input type="radio" name="s" value="all"> Also Tesla-only</label></span>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="k" id="k1l"></div><div class="v" id="k1"></div><div class="d" id="k1d"></div></div>
+    <div class="kpi"><div class="k">Still too far away</div><div class="v" id="k2"></div><div class="d" id="k2d"></div></div>
+    <div class="kpi"><div class="k">People newly reached</div><div class="v" id="k3" style="color:var(--new)"></div><div class="d" id="k3d"></div></div>
+    <div class="kpi"><div class="k">Against the simple plan</div><div class="v" id="k4"></div><div class="d">the most populated ZIP codes without a charger</div></div>
+  </div>
+  <div class="card">
+    <h3>Distance to the nearest fast charger, by ZIP code</h3>
+    <p class="so" id="soMap"></p>
+    <div class="row" id="layers">
+      <label><input type="checkbox" value="zips" checked> Distance</label><label><input type="checkbox" value="reach" checked> Reach circles</label>
+      <label><input type="checkbox" value="stations" checked> Fast chargers</label><label><input type="checkbox" value="cand"> Possible sites</label>
+      <span style="flex:1"></span>
+      <button data-z="nyc">New York City</button><button data-z="west">Western NY</button><button data-z="all">Whole state</button>
+    </div>
+    <svg id="map" viewBox="0 0 1000 760" role="img" aria-label="Map of New York State ZIP codes shaded by distance to the nearest fast charger"></svg>
+    <div class="row" id="legend"></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>How much does each new site add?</h3><p class="so" id="soCurve"></p><div id="curve"></div></div>
+    <div class="card"><h3>The rollout, in order</h3><p class="so">Each site is an existing public charger with slower plugs, so parking and a power supply are already there.</p>
+      <table id="sites"><thead><tr><th>#</th><th>Site</th><th>County</th><th>People reached</th></tr></thead><tbody></tbody></table></div>
+    <div class="card"><h3>Which counties have the biggest gaps?</h3><p class="so" id="soCounty"></p><svg id="bars" viewBox="0 0 520 330" style="width:100%"></svg></div>
+    <div class="card"><h3>Who is far from a charger today?</h3><p class="so" id="soGroup"></p>
+      <div class="row"><label>Group ZIP codes by <select id="group"><option value="density">population density</option><option value="income">household income</option></select></label></div><div id="groups"></div></div>
+  </div>
+  <div class="foot">Data: <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2022/2022-03-01">US alternative fuel stations</a> (US Department of Energy, last updated 2 January 2022, via TidyTuesday), <a href="https://github.com/OpenDataDE/State-zip-code-GeoJSON">2010 ZIP-code area boundaries</a> and <a href="https://github.com/MacHu-GWU/uszipcode-project">ZIP-code population</a>. Real data, but a 2022 snapshot: many chargers have probably opened since. Distances are straight lines, not drive times. Chargers across the state line count. Day 024 of <a href="https://bruhclient123.github.io/100-days-of-data/">100 Days of Data</a>.</div>
+</div>
+<div id="tip"></div>
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script type="application/json" id="topo">/*__TOPO__*/</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent), T = JSON.parse(document.getElementById("topo").textContent);
+const W = 1000, H = 760, BG = "#0b0f17", TEXT = "#e5e7eb", MUTED = "#94a3b8", GRID = "#1e293b", NEW = "#fbbf24", OLD = "#22d3ee", ACC = "#8b7cff";
+const fmt = d3.format(","), pct = d3.format(".1%"), short = v => v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? Math.round(v / 1e3) + "k" : fmt(Math.round(v));
+const state = { step: 0, r: 10, s: "any", group: "density" };
+const scen = () => D.scenarios[state.s + state.r];
+const tip = d3.select("#tip");
+function showTip(ev, html) {
+  tip.html(html).style("opacity", 1);
+  const b = tip.node().getBoundingClientRect();
+  tip.style("left", Math.max(6, Math.min(innerWidth - b.width - 8, ev.clientX + 14)) + "px").style("top", (ev.clientY + 16 + b.height > innerHeight ? ev.clientY - b.height - 12 : ev.clientY + 16) + "px");
+}
+const hideTip = () => tip.style("opacity", 0);
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+
+// ---- map: transverse Mercator centred on 75°W, the same projection family as the UTM zone used for the analysis
+const zips = topojson.feature(T, T.objects.zips).features, counties = topojson.feature(T, T.objects.counties);
+const proj = d3.geoTransverseMercator().rotate([75, 0]).fitExtent([[14, 14], [W - 14, H - 14]], counties), path = d3.geoPath(proj);
+const pxPerMile = proj.scale() * 1609.344 / 6371008.8;
+const breaks = [5, 10, 20, 30], colors = ["#172036", "#2f2f6b", "#5b46b2", "#a34fae", "#fb7185"];
+const color = d3.scaleThreshold(breaks, colors);
+zips.forEach(f => { f.c = d3.geoCentroid(f); });
+const miles = (a, b) => d3.geoDistance(a, b) * 3958.76;
+
+const svg = d3.select("#map");
+svg.append("defs").append("clipPath").attr("id", "ny").append("path").attr("d", path(topojson.merge(T, T.objects.counties.geometries)));
+svg.append("rect").attr("width", W).attr("height", H).attr("fill", BG);
+const zg = svg.append("g");
+const gBase = zg.append("path").attr("d", path(counties)).attr("fill", "#131a29");
+const gZip = zg.append("g"), gReach = zg.append("g").attr("clip-path", "url(#ny)").append("g").attr("opacity", 0.2).attr("pointer-events", "none");
+const gCounty = zg.append("path").datum(topojson.mesh(T, T.objects.counties)).attr("d", path).attr("fill", "none").attr("stroke", "#64748b").attr("stroke-width", 0.6).attr("vector-effect", "non-scaling-stroke").attr("pointer-events", "none");
+const gCand = zg.append("g").style("display", "none"), gSt = zg.append("g"), gNew = zg.append("g");
+let k = 1;
+const zoom = d3.zoom().scaleExtent([1, 30]).translateExtent([[0, 0], [W, H]])
+  .filter(ev => ev.type === "wheel" ? ev.ctrlKey || ev.metaKey : ev.type.startsWith("touch") ? ev.touches.length > 1 : !ev.button)
+  .on("zoom", ev => { zg.attr("transform", ev.transform); if (ev.transform.k !== k) { k = ev.transform.k; sizeDots(); } });
+svg.call(zoom).on("dblclick.zoom", null);
+function flyTo(lon0, lat0, lon1, lat1) {
+  const a = proj([lon0, lat1]), b = proj([lon1, lat0]), s = Math.min(30, 0.92 * Math.min(W / (b[0] - a[0]), H / (b[1] - a[1])));
+  svg.transition().duration(1100).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(s).translate(-(a[0] + b[0]) / 2, -(a[1] + b[1]) / 2));
+}
+const views = { nyc: () => flyTo(-74.27, 40.48, -73.68, 40.93), west: () => flyTo(-79.8, 41.98, -76.9, 43.4), all: () => svg.transition().duration(900).call(zoom.transform, d3.zoomIdentity) };
+d3.selectAll("[data-z]").on("click", function () { views[this.dataset.z](); });
+d3.selectAll("#layers input").on("change", function () { ({ zips: gZip, reach: gReach, stations: gSt, cand: gCand })[this.value].style("display", this.checked ? null : "none"); });
+
+const zp = gZip.selectAll("path").data(zips).join("path").attr("d", path).attr("stroke", BG).attr("stroke-width", 0.3).attr("vector-effect", "non-scaling-stroke")
+  .on("pointermove", (ev, f) => { const p = f.properties; showTip(ev, p.pop ? `<b>${p.zip} ${esc(p.city)}</b> <span>${esc(p.county)} County</span><br>${fmt(p.pop)} residents<br>about <b>${f.now.toFixed(1)} miles</b> to the nearest fast charger${f.now < f.was - 0.05 ? `<br><span>was ${f.was.toFixed(1)} before the new sites</span>` : ""}` : `<b>${p.zip}</b><br><span>No residents listed</span>`); })
+  .on("pointerleave", hideTip);
+const stPt = d => proj([d[0], d[1]]);
+gCand.selectAll("circle").data(D.cand).join("circle").attr("cx", d => stPt(d)[0]).attr("cy", d => stPt(d)[1]).attr("fill", MUTED).attr("fill-opacity", 0.55)
+  .on("pointermove", (ev, d) => showTip(ev, `<b>${esc(d[4])}</b><br>${esc(d[2])}<br><span>Possible site: public Level 2 charger</span>`)).on("pointerleave", hideTip);
+
+function sizeDots() {
+  const q = Math.pow(k, 0.7);
+  gSt.selectAll("circle").attr("r", d => (2.6 + Math.sqrt(d[5]) * 0.75) / q).attr("stroke-width", 0.8 / q);
+  gCand.selectAll("circle").attr("r", 1.9 / q);
+  gNew.selectAll("g.site").each(function (d) {
+    const g = d3.select(this), p = proj([d.c[0], d.c[1]]);
+    g.attr("transform", `translate(${p}) scale(${1 / q})`);
+  });
+}
+
+// ---- static scaffolding
+const bars = d3.select("#bars"), bx = d3.scaleLinear().range([118, 440]);
+d3.select("#legend").html(["Under 5 miles", "5 to 10", "10 to 20", "20 to 30", "Over 30"].map((t, i) => `<span><i class="sw" style="background:${colors[i]}"></i>${t}</span>`).join("")
+  + `<span><i class="sw c" style="background:${OLD}"></i>Fast charger today (bigger = more ports)</span><span><i class="sw c" style="background:${NEW}"></i>New site</span><span style="flex-basis:100%">Drag to pan. Ctrl + scroll or pinch to zoom.</span>`);
+
+function drawMap(dur) {
+  const S = scen(), added = S.picks.slice(0, state.step).map((j, i) => ({ j, i, c: D.cand[j] }));
+  zips.forEach(f => { f.was = f.properties["m_" + state.s]; f.now = f.properties.pop ? Math.min(f.was, d3.min(added, a => miles(f.c, a.c)) ?? 1e9) : null; });
+  zp.interrupt().transition().duration(dur).attr("fill", f => f.now == null ? "#131a29" : color(f.now));
+  const st = D.stations.filter(d => state.s === "all" || d[6]);
+  gSt.selectAll("circle").data(st, d => d[0] + "," + d[1] + d[6]).join("circle").attr("cx", d => stPt(d)[0]).attr("cy", d => stPt(d)[1]).attr("fill", OLD).attr("fill-opacity", d => d[8] ? 0.9 : 0.35).attr("stroke", BG)
+    .on("pointermove", (ev, d) => showTip(ev, `<b>${esc(d[2])}</b><br>${esc(d[3])}, ${d[4]}<br>${d[5]} fast port${d[5] > 1 ? "s" : ""} · ${esc(d[7])}${d[6] ? "" : "<br><span>Tesla-only plugs</span>"}`)).on("pointerleave", hideTip);
+  const rr = state.r * pxPerMile;
+  gReach.selectAll("circle.o").data(st, d => d[0] + "," + d[1] + d[6]).join("circle").attr("class", "o").attr("cx", d => stPt(d)[0]).attr("cy", d => stPt(d)[1]).attr("fill", OLD).transition().duration(dur).attr("r", rr);
+  gReach.selectAll("circle.n").data(added, d => d.j).join(e => e.append("circle").attr("class", "n").attr("r", 0), u => u, x => x.transition().duration(300).attr("r", 0).remove())
+    .attr("cx", d => stPt(d.c)[0]).attr("cy", d => stPt(d.c)[1]).attr("fill", NEW).transition().duration(dur).ease(d3.easeCubicOut).attr("r", rr);
+  const g = gNew.selectAll("g.site").data(added, d => d.j).join(e => {
+    const n = e.append("g").attr("class", "site");
+    n.append("circle").attr("r", 0).attr("fill", NEW).attr("stroke", BG).attr("stroke-width", 1.5).transition().duration(dur).attr("r", 11);
+    n.append("text").attr("text-anchor", "middle").attr("dy", "0.35em").attr("font-size", 12).attr("font-weight", 800).attr("fill", BG).attr("pointer-events", "none");
+    return n;
+  });
+  g.select("text").text(d => d.i + 1);
+  g.on("pointermove", (ev, d) => showTip(ev, `<b>${d.i + 1}. ${esc(d.c[2])}</b> <span>${esc(d.c[3])} County</span><br>${fmt(S.reach[d.i + 1] - S.reach[d.i])} more people within ${state.r} miles<br><span>${esc(d.c[4])}</span>`)).on("pointerleave", hideTip);
+  sizeDots();
+}
+const last = {};
+function num(id, v, f) { const a = last[id] ?? v; last[id] = v; d3.select(id).interrupt().transition().duration(600).tween("t", function () { const i = d3.interpolateNumber(a, v); return t => { this.textContent = f(i(t)); }; }); }
+function drawKpis() {
+  const S = scen(), i = state.step, gain = S.reach[i] - S.reach[0], sg = S.reachSimple[i] - S.reachSimple[0];
+  d3.select("#k1l").text(`Within ${state.r} miles of a fast charger`);
+  num("#k1", S.reach[i] / D.total, pct); d3.select("#k1d").text(i ? `${pct(S.reach[0] / D.total)} before` : `of ${short(D.total)} residents`);
+  num("#k2", D.total - S.reach[i], short); d3.select("#k2d").text(`people more than ${state.r} miles away`);
+  num("#k3", gain, v => "+" + fmt(Math.round(v))); d3.select("#k3d").text(i ? `with ${i} new site${i > 1 ? "s" : ""}` : "press Play to start adding sites");
+  num("#k4", gain - sg, v => (v >= 0 ? "+" : "−") + fmt(Math.abs(Math.round(v))));
+}
+function drawCurve() {
+  const S = scen(), rows = d3.range(11).flatMap(i => [{ i, v: S.reach[i] / D.total * 100, p: "Model" }, { i, v: S.reachSimple[i] / D.total * 100, p: "Simple plan" }]);
+  const g = S.reach[10] - S.reach[0], b = S.reachSimple[10] - S.reachSimple[0];
+  d3.select("#soCurve").html(`So what: ten well-placed sites reach <b>${fmt(g)}</b> more people, against ${fmt(b)} for the simple plan. The best any ten could do is ${fmt(S.best - S.reach[0])}.`);
+  d3.select("#curve").html("").append(() => Plot.plot({
+    width: 520, height: 330, marginLeft: 48, marginBottom: 40, marginTop: 22, marginRight: 80, style: { background: "transparent", color: MUTED, fontFamily: "Inter, sans-serif", fontSize: "12px" },
+    x: { label: "New sites", ticks: d3.range(0, 11, 2), labelAnchor: "center" }, y: { label: `↑ Residents within ${state.r} miles, %`, grid: true, nice: true, zero: false, ticks: 5 },
+    color: { domain: ["Model", "Simple plan"], range: [NEW, MUTED] },
+    marks: [Plot.line(rows, { x: "i", y: "v", stroke: "p", strokeWidth: d => 2.5 }), Plot.ruleX([state.step], { stroke: TEXT, strokeDasharray: "3,3" }),
+      Plot.dot(rows.filter(d => d.i === state.step), { x: "i", y: "v", fill: "p", r: 5.5, stroke: BG }),
+      Plot.text(["Model", "Simple plan"].map((p, q) => ({ p, v: rows.find(d => d.i === 10 && d.p === p).v, q })), { x: 10, y: "v", text: "p", fill: "p", dx: 8, textAnchor: "start", fontWeight: 600, dy: 0 }),
+      Plot.tip(rows, Plot.pointerX({ x: "i", y: "v", fill: "#111827", stroke: "#334155", title: d => `${d.p}, ${d.i} new sites\n${d.v.toFixed(1)}% within ${state.r} miles` }))]
+  }));
+}
+function drawSites() {
+  const S = scen();
+  d3.select("#sites tbody").selectAll("tr").data(S.picks.map((j, i) => ({ j, i, c: D.cand[j] }))).join("tr").style("opacity", d => d.i < state.step ? 1 : 0.45)
+    .html(d => `<td>${d.i + 1}</td><td><b>${esc(d.c[2])}</b></td><td>${esc(d.c[3])}</td><td class="n">+${fmt(S.reach[d.i + 1] - S.reach[d.i])}</td>`)
+    .on("click", (ev, d) => { stop(); if (state.step <= d.i) setStep(d.i + 1); const c = d.c; flyTo(c[0] - 0.55, c[1] - 0.33, c[0] + 0.55, c[1] + 0.33); document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" }); });
+}
+const cFeat = new Map(counties.features.map(f => [f.properties.name, f]));
+function drawBars(dur) {
+  const S = scen(), base = S.county[0], now = S.county[state.step];
+  const rows = D.counties.map((n, i) => ({ n, b: base[i], v: now[i], pop: D.countyPop[i] })).sort((a, b) => b.b - a.b).slice(0, 10);
+  const t = rows[0], share = d3.sum(rows, d => d.b) / d3.sum(base);
+  d3.select("#soCounty").html(`So what: <b>${t.n} County</b> has the most people beyond ${state.r} miles (${fmt(t.b)}, ${d3.format(".0%")(t.b / t.pop)} of residents). These ten counties hold ${d3.format(".0%")(share)} of the statewide gap. Grey bars show the gap before any new sites.`);
+  bx.domain([0, rows[0].b]);
+  const g = bars.selectAll("g.r").data(rows, d => d.n).join(e => {
+    const q = e.append("g").attr("class", "r").attr("transform", (d, i) => `translate(0,${i * 32 + 4})`).style("cursor", "pointer");
+    q.append("rect").attr("class", "hit").attr("width", 520).attr("height", 30).attr("fill", "transparent");
+    q.append("text").attr("class", "n").attr("x", 110).attr("y", 18).attr("text-anchor", "end").attr("font-size", 13).attr("fill", TEXT);
+    q.append("rect").attr("class", "b").attr("x", 118).attr("y", 5).attr("height", 19).attr("fill", GRID).attr("rx", 3);
+    q.append("rect").attr("class", "v").attr("x", 118).attr("y", 5).attr("height", 19).attr("fill", "#a34fae").attr("rx", 3).attr("width", 0);
+    q.append("text").attr("class", "t").attr("y", 19).attr("font-size", 12).attr("fill", MUTED);
+    return q;
+  }).on("pointermove", (ev, d) => showTip(ev, `<b>${d.n} County</b><br>${fmt(d.v)} of ${fmt(d.pop)} residents beyond ${state.r} miles${d.v < d.b ? `<br><span>${fmt(d.b)} before the new sites</span>` : ""}`)).on("pointerleave", hideTip)
+    .on("click", (ev, d) => { const b = d3.geoBounds(cFeat.get(d.n)); flyTo(b[0][0], b[0][1], b[1][0], b[1][1]); document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" }); });
+  g.transition().duration(dur).attr("transform", (d, i) => `translate(0,${i * 32 + 4})`);
+  g.select(".n").text(d => d.n);
+  g.select(".b").transition().duration(dur).attr("width", d => bx(d.b) - 118);
+  g.select(".v").transition().duration(dur).attr("width", d => Math.max(0, bx(d.v) - 118));
+  g.select(".t").text(d => short(d.v)).transition().duration(dur).attr("x", d => bx(d.b) + 7);
+}
+function drawGroups() {
+  const G = D.groups[state.group], sh = G.share[state.s + state.r], dens = state.group === "density";
+  const lab = G.range.map((r, i) => dens ? ["Most rural quarter", "Second quarter", "Third quarter", "Densest quarter"][i] : ["Lowest-income quarter", "Second quarter", "Third quarter", "Highest-income quarter"][i]);
+  const rows = lab.map((l, i) => ({ l, v: sh[i] * 100, r: G.range[i] })), lo = d3.least(rows, d => d.v);
+  d3.select("#soGroup").html(dens ? `So what: distance is mostly a rural problem. <b>${rows[0].v.toFixed(0)}%</b> of the most rural quarter live within ${state.r} miles, against ${rows[3].v.toFixed(0)}% of the densest.`
+    : `So what: the ${lo.l.toLowerCase()} is worst off at <b>${lo.v.toFixed(0)}%</b> within ${state.r} miles. The highest-income quarter is at ${rows[3].v.toFixed(0)}%.`);
+  d3.select("#groups").html("").append(() => Plot.plot({ width: 520, height: 262, marginBottom: 44, marginLeft: 165, marginRight: 48, style: { background: "transparent", color: MUTED, fontFamily: "Inter, sans-serif", fontSize: "12.5px" },
+    x: { domain: [0, 100], label: `Residents within ${state.r} miles today, %`, labelOffset: 40, ticks: 5, grid: true }, y: { domain: lab, label: null, tickSize: 0 },
+    marks: [Plot.barX(rows, { x: "v", y: "l", fill: ACC, rx: 3, insetTop: 5, insetBottom: 5, title: d => dens ? `${fmt(Math.round(d.r[0]))} to ${fmt(Math.round(d.r[1]))} people per square mile` : `Median household income $${fmt(d.r[0])} to $${fmt(d.r[1])}`, tip: { fill: "#111827", stroke: "#334155" } }),
+      Plot.text(rows, { x: "v", y: "l", text: d => d.v.toFixed(0) + "%", dx: 6, textAnchor: "start", fill: TEXT })] }));
+}
+function soMap() {
+  const S = scen(), n = D.stations.filter(d => d[8] && (state.s === "all" || d[6])).length;
+  d3.select("#soMap").html(`So what: New York had <b>${n}</b> ${state.s === "any" ? "public fast-charging sites that fit most cars" : "public fast-charging sites, Tesla-only ones included"} in January 2022. ${short(D.total - S.reach[0])} people lived more than ${state.r} miles from one. Pink areas are the farthest away.`);
+}
+function update(dur = 700) { d3.select("#step").property("value", state.step); d3.select("#stepOut").text(state.step); drawMap(dur); drawKpis(); drawCurve(); drawSites(); drawBars(dur); }
+function setStep(i) { state.step = i; update(); }
+let timer = null;
+function stop() { clearInterval(timer); timer = null; d3.select("#play").text("▶ Play rollout"); }
+d3.select("#play").on("click", () => {
+  if (timer) return stop();
+  if (state.step >= 10) setStep(0);
+  d3.select("#play").text("❚❚ Pause");
+  timer = setInterval(() => { setStep(state.step + 1); if (state.step >= 10) stop(); }, 1300);
+});
+d3.select("#step").on("input", function () { stop(); setStep(+this.value); });
+d3.select("#radius").on("change", function () { stop(); state.r = +this.value; update(); drawGroups(); soMap(); });
+d3.selectAll("#supply input").on("change", function () { stop(); state.s = this.value; update(); drawGroups(); soMap(); });
+d3.select("#group").on("change", function () { state.group = this.value; drawGroups(); });
+update(0); drawGroups(); soMap();
+window.__finalFrame = () => { stop(); state.step = 10; update(0); };
+window.__ready = true;
+</script>
+</body>
+</html>

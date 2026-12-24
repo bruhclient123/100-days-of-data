@@ -1,0 +1,11 @@
+order,city,county,zip,name,lat,lon,level2_ports,people_newly_within_10_miles
+1,Yorkville,Oneida,13417,Steet-Ponte Ford Lincoln Mazda,43.110055,-75.293478,1,143253
+2,Middletown,Orange,10940,COMPASS VW WV_408157_A,41.427106,-74.42789,2,112891
+3,Lockport,Niagara,14094,LOCKS PLAZA LOCK PLAZA,43.16932,-78.695433,2,67069
+4,Orchard Park,Erie,14127,ERIE COUNTY CHESTNUT RIDGE,42.722323,-78.7443,2,64940
+5,Minetto,Oswego,13115,Town of Minetto,43.39695627,-76.47288385,2,61874
+6,Auburn,Cayuga,13021,CHARGE OWASCO STATION 1,42.91832,-76.54498,2,53162
+7,Verona,Oneida,13478,VERONA LA QUINTA 3,43.122227,-75.59269,2,52374
+8,Canandaigua,Ontario,14424,Vision Nissan,42.916433,-77.300722,1,44331
+9,Cortland,Cortland,13045,Hampton Inn Cortland - Tesla Destination,42.606836,-76.164117,2,44225
+10,Livonia,Livingston,14487,Prettejohn Public Parking Lot,42.821089,-77.668047,2,42004

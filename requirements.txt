@@ -10,3 +10,5 @@ dash
 
 duckdb
 openpyxl
+geopandas
+scipy
