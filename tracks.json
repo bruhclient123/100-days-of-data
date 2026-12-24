@@ -5,6 +5,7 @@
     "asks": "scikit-learn, Keras, TensorFlow or PyTorch; classification, regression, clustering; model evaluation",
     "seen_in": "Leidos Data Science, Grainger Data Science, Visa Data & AI, Trane AI & Analytics",
     "days": [
+      23,
       20,
       19,
       17,
@@ -17,6 +18,7 @@
     "asks": "statistical modeling, regression, distributions, A/B testing and experimentation",
     "seen_in": "Grainger Data Science, Grainger BI (A/B testing), Booz Allen, Merck Biostatistics",
     "days": [
+      23,
       22,
       20,
       16,
@@ -61,6 +63,7 @@
     "asks": "SQL (Snowflake, Teradata), joins, aggregation, cleaning and combining sources",
     "seen_in": "Grainger BI, Grainger Data Science, Trane AI & Analytics, Live Nation Venue Analytics",
     "days": [
+      23,
       22,
       21,
       18,

@@ -13,11 +13,11 @@ Every day is tagged with one or more specialization tracks. The tracks follow th
 <!-- TRACKS:START -->
 | Track | What internship postings ask for | Roles it lines up with | Days so far |
 |---|---|---|---|
-| **Machine learning & neural networks** | scikit-learn, Keras, TensorFlow or PyTorch; classification, regression, clustering; model evaluation | Leidos Data Science, Grainger Data Science, Visa Data & AI, Trane AI & Analytics | [016](days/day-016), [017](days/day-017), [019](days/day-019), [020](days/day-020) |
-| **Statistics & experimentation** | statistical modeling, regression, distributions, A/B testing and experimentation | Grainger Data Science, Grainger BI (A/B testing), Booz Allen, Merck Biostatistics | [002](days/day-002), [007](days/day-007), [008](days/day-008), [009](days/day-009), [012](days/day-012), [015](days/day-015), [016](days/day-016), [020](days/day-020), [022](days/day-022) |
+| **Machine learning & neural networks** | scikit-learn, Keras, TensorFlow or PyTorch; classification, regression, clustering; model evaluation | Leidos Data Science, Grainger Data Science, Visa Data & AI, Trane AI & Analytics | [016](days/day-016), [017](days/day-017), [019](days/day-019), [020](days/day-020), [023](days/day-023) |
+| **Statistics & experimentation** | statistical modeling, regression, distributions, A/B testing and experimentation | Grainger Data Science, Grainger BI (A/B testing), Booz Allen, Merck Biostatistics | [002](days/day-002), [007](days/day-007), [008](days/day-008), [009](days/day-009), [012](days/day-012), [015](days/day-015), [016](days/day-016), [020](days/day-020), [022](days/day-022), [023](days/day-023) |
 | **Time series & forecasting** | time-series modeling, trends over time, forecasting | Constellation Load Forecasting, Grainger Data Science | [003](days/day-003), [004](days/day-004), [005](days/day-005), [008](days/day-008), [019](days/day-019), [020](days/day-020) |
 | **Dashboards & BI** | Tableau / Power BI style dashboards, KPIs, filters and drill-downs, Excel pivots | Regeneron Dashboards, Grainger BI, Live Nation Venue Analytics, LPL Financial, Volvo BI | [001](days/day-001), [006](days/day-006), [010](days/day-010), [018](days/day-018), [021](days/day-021) |
-| **SQL & data wrangling** | SQL (Snowflake, Teradata), joins, aggregation, cleaning and combining sources | Grainger BI, Grainger Data Science, Trane AI & Analytics, Live Nation Venue Analytics | [002](days/day-002), [006](days/day-006), [013](days/day-013), [014](days/day-014), [018](days/day-018), [021](days/day-021), [022](days/day-022) |
+| **SQL & data wrangling** | SQL (Snowflake, Teradata), joins, aggregation, cleaning and combining sources | Grainger BI, Grainger Data Science, Trane AI & Analytics, Live Nation Venue Analytics | [002](days/day-002), [006](days/day-006), [013](days/day-013), [014](days/day-014), [018](days/day-018), [021](days/day-021), [022](days/day-022), [023](days/day-023) |
 | **Geospatial & mapping** | maps, choropleths, location data, GIS-style joins | MTA, NYC agencies, Empire Center policy data, Booz Allen | [004](days/day-004), [009](days/day-009), [010](days/day-010), [014](days/day-014) |
 | **NLP & text mining** | text mining, entity extraction, summarization, LLM tools | Leidos Data Science, Grainger Data Science, Live Nation (LLM use) | [017](days/day-017) |
 | **Interactive JavaScript (D3)** | D3.js and web-based interactive visualization | Leidos (Tableau or D3.js preferred), data-viz and newsroom roles | [003](days/day-003), [005](days/day-005), [007](days/day-007), [009](days/day-009), [011](days/day-011), [013](days/day-013), [015](days/day-015), [016](days/day-016), [018](days/day-018), [022](days/day-022) |
@@ -28,10 +28,11 @@ Every day is tagged with one or more specialization tracks. The tracks follow th
 ## Progress
 
 <!-- PROGRESS:START -->
-**22 / 100 days complete**
+**23 / 100 days complete**
 
 | Day | Date | Project | Chart type | Live |
 |---|---|---|---|---|
+| 023 | 2026-12-24 | [Which Cardholders Should a Bank Call First? A Neural Network vs. a One-Line Rule](days/day-023) | Credit-risk dashboard: KPI tiles + cumulative gains curve + model comparison with calibration + cost curve (Plotly) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-023/chart.html) |
 | 022 | 2026-12-23 | [Does a Blood-Sugar Test in Hospital Mean Fewer Readmissions?](days/day-022) | Animated adjustment ladder + covariate balance plot + subgroup interval plot + trial-size planner (D3 + Plot) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-022/chart.html) |
 | 021 | 2026-12-22 | [Record Autumn Sales: Are We Keeping Customers or Just Finding New Ones?](days/day-021) | KPI scorecard + cohort-retention heatmap + customer-segment treemap with drill-down (Plotly) | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-021/chart.html) |
 | 020 | 2026-12-21 | [Halfway Through a Premier League Season: Trust the Table or the Shots?](days/day-020) | Predicted-vs-actual scatter + model error bars with bootstrap CIs + linked 'luck' regression scatter | [open ↗](https://bruhclient123.github.io/100-days-of-data/days/day-020/chart.html) |

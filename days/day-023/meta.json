@@ -1,0 +1,39 @@
+{
+  "day": 23,
+  "date": "2026-12-24",
+  "title": "Which Cardholders Should a Bank Call First? A Neural Network vs. a One-Line Rule",
+  "summary": "A PyTorch neural network, gradient boosting and logistic regression against a simple rule on real card accounts. When a team can call 10% of accounts, calling whoever is furthest behind catches as many defaults as the network (427 vs 428). At 30%, the network catches 91 more.",
+  "dataset": "Default of Credit Card Clients (UCI, Yeh 2009): 30,000 credit-card accounts in Taiwan, April–September 2005",
+  "chart_type": "Credit-risk dashboard: KPI tiles + cumulative gains curve + model comparison with calibration + cost curve (Plotly)",
+  "tracks": [
+    "ml",
+    "sql",
+    "stats"
+  ],
+  "skills": [
+    "Plotly",
+    "KPI tiles (go.Indicator)",
+    "updatemenus",
+    "make_subplots",
+    "Dash callbacks",
+    "PyTorch",
+    "neural network (GRU)",
+    "gradient boosting (HistGradientBoosting)",
+    "logistic regression",
+    "rule-based baseline",
+    "train/validation/test split",
+    "early stopping",
+    "ROC AUC / PR AUC / log loss / Brier score",
+    "calibration curve",
+    "cumulative gains curve",
+    "bootstrap confidence intervals",
+    "permutation importance",
+    "cost-based threshold",
+    "fairness check",
+    "DuckDB SQL",
+    "CTEs",
+    "window functions (LAG, ROW_NUMBER)",
+    "UNPIVOT",
+    "data-quality checks"
+  ]
+}
