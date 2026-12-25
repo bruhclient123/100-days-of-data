@@ -1,5 +1,45 @@
 [
   {
+    "day": 25,
+    "date": "2026-12-25",
+    "title": "Failed the Health Inspection, Then Earned an A: Does the Fix Last?",
+    "summary": "77% of New York City restaurants that fail a first health inspection pass the re-inspection weeks later, but 50% of those fail again at the next cycle's first visit, against 31% of restaurants that passed first time. Built in SQL from 300,000 violation rows, with a backtested rule for which restaurants to visit first.",
+    "dataset": "NYC restaurant inspection results (DOHMH via TidyTuesday 2018-12-11): random sample of 300,000 violation rows, mostly 2015 to December 2018",
+    "chart_type": "KPI tiles + inspection-outcome Sankey + score histogram with risk curve + repeat-problem dumbbell (Plotly)",
+    "tracks": [
+      "sql",
+      "bi",
+      "public",
+      "stats"
+    ],
+    "skills": [
+      "Plotly",
+      "KPI tiles (go.Indicator)",
+      "Sankey diagram",
+      "updatemenus",
+      "make_subplots",
+      "dumbbell chart",
+      "Dash callbacks",
+      "DuckDB SQL",
+      "CTEs",
+      "window functions (LEAD, DENSE_RANK)",
+      "ASOF JOIN",
+      "conditional aggregation (FILTER)",
+      "cohort follow-up",
+      "direct standardization",
+      "cluster bootstrap",
+      "Wilson confidence intervals",
+      "backtesting a targeting rule",
+      "sampling-bias check",
+      "data-quality checks",
+      "Excel formulas (openpyxl)"
+    ],
+    "slug": "day-025",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-025/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-025/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-025"
+  },
+  {
     "day": 24,
     "date": "2026-12-24",
     "title": "Where Should New York State Put Its Next 10 Fast-Charging Sites?",

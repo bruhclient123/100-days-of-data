@@ -1,0 +1,2 @@
+raw_rows,duplicate_rows,restaurants,never_inspected,no_score,negative_score,no_borough,first_visits,re_visits,cohort_cycles,cohort_restaurants,followed_pct,passed_but_revisited
+300000,75,26541,796,14987,65,25,70262,34071,31446,17505,96.525,3421

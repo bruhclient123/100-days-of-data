@@ -18,6 +18,7 @@
     "asks": "statistical modeling, regression, distributions, A/B testing and experimentation",
     "seen_in": "Grainger Data Science, Grainger BI (A/B testing), Booz Allen, Merck Biostatistics",
     "days": [
+      25,
       23,
       22,
       20,
@@ -50,6 +51,7 @@
     "asks": "Tableau / Power BI style dashboards, KPIs, filters and drill-downs, Excel pivots",
     "seen_in": "Regeneron Dashboards, Grainger BI, Live Nation Venue Analytics, LPL Financial, Volvo BI",
     "days": [
+      25,
       21,
       18,
       10,
@@ -63,6 +65,7 @@
     "asks": "SQL (Snowflake, Teradata), joins, aggregation, cleaning and combining sources",
     "seen_in": "Grainger BI, Grainger Data Science, Trane AI & Analytics, Live Nation Venue Analytics",
     "days": [
+      25,
       24,
       23,
       22,
@@ -121,6 +124,7 @@
     "asks": "government and civic data, policy research",
     "seen_in": "MTA Emerging Talent, NYC/NYS agencies, Empire Center Policy Data Analyst",
     "days": [
+      25,
       24,
       19,
       17,
