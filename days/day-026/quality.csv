@@ -1,0 +1,10 @@
+check,value
+rows_in_files,63924
+header_or_blank_rows,24
+exact_duplicates,0
+title_rows,63900
+no_premiere_date,43405
+same_title_twice_in_report,8
+titles_dated_in_some_reports_only,13
+no_runtime,702
+premiere_after_report,0

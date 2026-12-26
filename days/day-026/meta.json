@@ -1,0 +1,36 @@
+{
+  "day": 26,
+  "date": "2026-12-26",
+  "title": "New Releases or Old Favorites: What Do Netflix Viewers Actually Watch?",
+  "summary": "Titles that premiered in the first half of 2025 were only 20% of the 95 billion hours watched on Netflix in that report. When a show got a new season, the hours on its earlier seasons rose to a median 2.1 times the half before, while similar shows without one slipped to 0.7 times.",
+  "dataset": "Netflix engagement reports, July 2023 to June 2025 (Netflix via TidyTuesday 2025-07-29): hours viewed for every title in four half-year reports",
+  "chart_type": "KPI dashboard: tiles + stacked bars with drill-down + title-decay curve + new-season event study + show-level lift plot",
+  "tracks": [
+    "bi",
+    "sql",
+    "stats"
+  ],
+  "skills": [
+    "KPI tiles",
+    "dropdown parameters",
+    "search-box parameter",
+    "click selection across views",
+    "drill-down",
+    "transform_stack",
+    "transform_window",
+    "expression titles",
+    "yOffset jitter",
+    "DuckDB SQL",
+    "CTEs",
+    "self-joins",
+    "window functions (ROW_NUMBER, QUALIFY)",
+    "regular expressions",
+    "conditional aggregation (FILTER)",
+    "cohort decay",
+    "matched comparison",
+    "event study with pre-trend check",
+    "cluster bootstrap",
+    "data-quality checks",
+    "Excel formulas (openpyxl)"
+  ]
+}
