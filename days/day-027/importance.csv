@@ -1,0 +1,21 @@
+h,group,mae_rise
+7,Rooms on the books,1.502
+7,"Booking pace, last 7 days",0.01
+7,Recent pickup and occupancy,0.026
+7,Same night last year,0.035
+7,Day of week and season,0.287
+14,Rooms on the books,2.814
+14,"Booking pace, last 7 days",0.06
+14,Recent pickup and occupancy,0.095
+14,Same night last year,-0.038
+14,Day of week and season,0.328
+28,Rooms on the books,4.488
+28,"Booking pace, last 7 days",0.037
+28,Recent pickup and occupancy,-0.049
+28,Same night last year,0.103
+28,Day of week and season,0.223
+56,Rooms on the books,6.819
+56,"Booking pace, last 7 days",0.526
+56,Recent pickup and occupancy,0.45
+56,Same night last year,-0.101
+56,Day of week and season,0.423

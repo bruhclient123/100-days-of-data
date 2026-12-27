@@ -5,6 +5,7 @@
     "asks": "scikit-learn, Keras, TensorFlow or PyTorch; classification, regression, clustering; model evaluation",
     "seen_in": "Leidos Data Science, Grainger Data Science, Visa Data & AI, Trane AI & Analytics",
     "days": [
+      27,
       23,
       20,
       19,
@@ -38,6 +39,7 @@
     "asks": "time-series modeling, trends over time, forecasting",
     "seen_in": "Constellation Load Forecasting, Grainger Data Science",
     "days": [
+      27,
       20,
       19,
       8,
@@ -67,6 +69,7 @@
     "asks": "SQL (Snowflake, Teradata), joins, aggregation, cleaning and combining sources",
     "seen_in": "Grainger BI, Grainger Data Science, Trane AI & Analytics, Live Nation Venue Analytics",
     "days": [
+      27,
       26,
       25,
       24,

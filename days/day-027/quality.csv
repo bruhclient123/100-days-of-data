@@ -1,0 +1,10 @@
+check,rows
+bookings,119390
+identical_rows,31994
+zero_nights,715
+odd_prices,2
+no_guests,180
+canceled,43017
+no_shows,1207
+checkout_mismatch,27
+missing_key_fields,0

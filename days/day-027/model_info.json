@@ -1,0 +1,70 @@
+{
+  "valid_mae": {
+    "books_only": 21.12,
+    "gbm": 7.38,
+    "last_weekday": 22.15,
+    "last_year": 50.21,
+    "pickup": 12.32,
+    "ridge": 10.07
+  },
+  "test_mae": {
+    "books_only": 25.11,
+    "gbm": 8.39,
+    "last_weekday": 24.02,
+    "last_year": 21.55,
+    "pickup": 11.72,
+    "ridge": 10.02
+  },
+  "chosen": "gbm",
+  "coverage": 0.8395,
+  "coverage_by": {
+    "City Hotel|7": 0.8971,
+    "City Hotel|14": 0.8971,
+    "City Hotel|28": 0.8354,
+    "City Hotel|56": 0.8107,
+    "Resort Hotel|7": 0.856,
+    "Resort Hotel|14": 0.8272,
+    "Resort Hotel|28": 0.7778,
+    "Resort Hotel|56": 0.8148
+  },
+  "width_by": {
+    "City Hotel|7": 19.2,
+    "City Hotel|14": 23.6,
+    "City Hotel|28": 30.7,
+    "City Hotel|56": 44.7,
+    "Resort Hotel|7": 14.3,
+    "Resort Hotel|14": 20.4,
+    "Resort Hotel|28": 23.3,
+    "Resort Hotel|56": 26.5
+  },
+  "dedupe_test_mae": {
+    "books_only": 24.99,
+    "gbm": 8.69,
+    "last_weekday": 24.58,
+    "last_year": 22.23,
+    "pickup": 12.74,
+    "ridge": 9.69
+  },
+  "n_train": {
+    "7": [
+      1024,
+      1448
+    ],
+    "14": [
+      1010,
+      1434
+    ],
+    "28": [
+      974,
+      1398
+    ],
+    "56": [
+      862,
+      1286
+    ]
+  },
+  "peak": {
+    "City Hotel": 226,
+    "Resort Hotel": 185
+  }
+}
