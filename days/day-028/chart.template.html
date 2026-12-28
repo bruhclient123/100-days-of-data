@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 028 · Who pays the health bill?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827;
+          --house:#f472b6; --gov:#60a5fa; --other:#8b7cff; --aid:#fbbf24; --ok:#22d3ee; --mid:#fbbf24; --bad:#fb7185; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 10px; line-height:1.55; }
+  .sub b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-bottom:12px; padding:10px 0; border-bottom:1px solid var(--grid); }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; font:600 13px Inter, sans-serif; cursor:pointer; }
+  button:hover { border-color:var(--muted); }
+  #play { min-width:88px; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:6px 8px; font:500 13px Inter, sans-serif; max-width:100%; }
+  .seg { display:inline-flex; border:1px solid var(--grid); border-radius:8px; overflow:hidden; }
+  .seg label { font-size:13px; padding:6px 9px; cursor:pointer; color:var(--muted); }
+  .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg label:has(input:checked) { background:var(--panel); color:var(--text); box-shadow:inset 0 -2px 0 var(--house); }
+  .seg label:has(input:focus-visible) { outline:2px solid var(--text); outline-offset:-2px; }
+  .scrub { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); flex:1; min-width:210px; }
+  .scrub input { flex:1; accent-color:var(--house); min-width:90px; }
+  .scrub output { color:var(--text); font-weight:800; font-size:16px; font-variant-numeric:tabular-nums; min-width:42px; }
+  .flabel { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:7px; }
+  .kpis { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  @media (max-width:900px) { .kpis { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  @media (max-width:520px) { .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px; padding:9px 10px 6px; min-width:0; }
+  .kpi .k { font-size:11.5px; color:var(--muted); line-height:1.3; min-height:30px; }
+  .kpi .v { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .kpi .d { font-size:11.5px; color:var(--muted); line-height:1.35; min-height:31px; }
+  .kpi svg { display:block; width:100%; height:26px; margin-top:3px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin-bottom:14px; }
+  @media (max-width:860px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  .card { border:1px solid var(--grid); border-radius:12px; padding:12px; min-width:0; }
+  .card h2 { margin:0 0 3px; font-size:14.5px; font-weight:650; }
+  .so { font-size:12.5px; color:var(--muted); line-height:1.5; margin:0 0 8px; min-height:38px; }
+  .so b { color:var(--text); font-weight:600; }
+  svg { max-width:100%; height:auto; }
+  .card svg.main { display:block; width:100%; }
+  .ax text { fill:var(--muted); font:500 11px Inter, sans-serif; }
+  .ax line, .ax path { stroke:var(--grid); }
+  .lab { fill:var(--text); font:600 11px Inter, sans-serif; }
+  .mut { fill:var(--muted); font:500 11px Inter, sans-serif; }
+  .legendrow { display:flex; flex-wrap:wrap; gap:5px 14px; align-items:center; margin:6px 0 0; font-size:12px; color:var(--muted); }
+  .sq { display:inline-block; width:10px; height:10px; border-radius:3px; vertical-align:-1px; margin-right:5px; }
+  .rowbar, .bub { cursor:pointer; }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.5; opacity:0; transition:opacity .12s; z-index:10; max-width:270px; }
+  #tip b { font-weight:700; } #tip .m { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.55; }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Who Pays the Health Bill? Household Costs in 184 Countries</h1>
+  <p class="sub">When care isn't covered by a government or an insurer, households pay for it <b>out of pocket</b>. This dashboard tracks that bill, what is pushing it up, and which countries are furthest from a target share. Press <b>Play</b> or drag the year, pick a <b>region</b> and a <b>target</b>, and <b>click any bubble or bar</b> to open that country.</p>
+
+  <div class="controls">
+    <button id="play">▶ Play</button>
+    <div class="scrub"><label for="year">Year</label> <input id="year" type="range" step="1"><output id="yearOut"></output></div>
+    <div class="flabel">Compare with <div class="seg" id="base"></div></div>
+    <label class="flabel">Region <select id="region"></select></label>
+    <div class="flabel">Target share <div class="seg" id="target"></div></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="wfTitle"></h2><p class="so" id="wfSo"></p>
+      <svg id="wf" class="main"></svg>
+      <div class="legendrow"><span><span class="sq" style="background:#64748b"></span>household bill</span><span><span class="sq" style="background:var(--bad)"></span>pushes it up</span><span><span class="sq" style="background:var(--ok)"></span>pulls it down</span></div>
+    </div>
+    <div class="card">
+      <h2 id="scTitle"></h2><p class="so" id="scSo"></p>
+      <svg id="sc" class="main"></svg>
+      <div class="legendrow"><span><span class="sq" style="background:var(--bad)"></span>above target, rising</span><span><span class="sq" style="background:var(--mid)"></span>above target, falling</span><span><span class="sq" style="background:var(--ok)"></span>at or below target</span><span>bubble area = population</span></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="gapTitle"></h2><p class="so" id="gapSo"></p>
+      <div class="seg" id="metric" style="margin-bottom:8px"></div>
+      <svg id="gap" class="main"></svg>
+      <div class="legendrow"><span><span class="sq" style="background:var(--bad)"></span>share rising</span><span><span class="sq" style="background:var(--mid)"></span>share falling</span><span id="gapNote"></span></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><h2 id="drTitle"></h2><select id="country" aria-label="Country"></select></div>
+      <p class="so" id="drSo"></p>
+      <div id="drill"></div>
+      <div class="legendrow"><span><span class="sq" style="background:var(--house)"></span>households, out of pocket</span><span><span class="sq" style="background:var(--other)"></span>private insurance &amp; other</span><span><span class="sq" style="background:var(--aid)"></span>external aid</span><span><span class="sq" style="background:var(--gov)"></span>government</span></div>
+    </div>
+  </div>
+
+  <div class="foot">Data: <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2026/2026-04-21">WHO Global Health Expenditure Database</a> via TidyTuesday; population from <a href="https://github.com/owid/co2-data">Our World in Data</a>. Dollars are constant 2023 US$ at market exchange rates, not adjusted for local prices. Only the 184 countries with all 24 years are included, so totals stay comparable; the 11 left out include Ukraine, Iraq, Afghanistan and Venezuela. The 20% default follows the upper end of the 15–20% limit <a href="https://www.macleans.ca/general/one-billion-cant-afford-health-care/">reported from WHO's 2010 World Health Report</a>. Drivers are an accounting split, not proof of cause. Built with DuckDB SQL, D3 and Observable Plot.</div>
+</div>
+<div id="tip"></div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const { y0: Y0, y1: Y1 } = D, C = D.countries, byIso = new Map(C.map(c => [c.iso, c]));
+const COL = { bad: "#fb7185", mid: "#fbbf24", ok: "#22d3ee", house: "#f472b6", gov: "#60a5fa", other: "#8b7cff", aid: "#fbbf24" };
+const S = { year: Y1, base: D.bases[0], region: "World", target: D.target, metric: "gap", iso: "CHN" };
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const share = (c, y) => 100 * c.o[y - Y0] / c.t[y - Y0];
+const f0 = d3.format(",.0f"), f1 = d3.format(",.1f"), pct = v => f1(v) + "%";
+const money = b => { const a = Math.abs(b), s = b < 0 ? "−" : ""; return s + (a >= 1000 ? "$" + d3.format(".2f")(a / 1000) + "T" : a >= 10 ? "$" + f0(a) + "B" : a >= 1 ? "$" + f1(a) + "B" : a >= .001 ? "$" + d3.format(".3~r")(d3.format(".2r")(a * 1000)) + "M" : "$0"); };
+const people = m => m === 0 ? "0" : m >= 1000 ? d3.format(".1f")(m / 1000) + "B" : m >= 10 ? f0(m) + "M" : f1(m) + "M";
+const inRegion = () => S.region === "World" ? C : C.filter(c => D.regions[c.r] === S.region);
+const where = () => S.region === "World" ? "worldwide" : "in " + S.region;
+// t and o are in $ millions
+function row(c, y = S.year) {
+  const i = y - Y0, s = share(c, y), s0 = share(c, S.base), gap = Math.max(0, c.o[i] - S.target / 100 * c.t[i]);
+  return { c, s, s0, pop: c.p[i], gap: gap / 1000, pp: gap / c.p[i], pg: 100 * gap / c.g[i], st: s <= S.target ? "ok" : s > s0 ? "bad" : "mid" };
+}
+
+// ---------- tooltip ----------
+const tip = $("tip");
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + tip.offsetWidth > innerWidth - 8) x = ev.clientX - tip.offsetWidth - 14;
+  if (y + tip.offsetHeight > innerHeight - 8) y = ev.clientY - tip.offsetHeight - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+const hideTip = () => tip.style.opacity = 0;
+const countryTip = r => `<b>${r.c.n}</b> <span class="m">${S.year}</span><br>Household share ${pct(r.s)} <span class="m">(${S.base}: ${pct(r.s0)})</span><br>Paid out of pocket: $${f0(r.c.o[S.year - Y0] / r.pop)} a person<br>` +
+  (r.gap > 0 ? `Above the ${S.target}% target by ${money(r.gap)}<br><span class="m">$${f0(r.pp)} a person · ${f0(r.pg)}% of government health spending</span>` : `<span class="m">At or below the ${S.target}% target</span>`);
+
+// ---------- KPI tiles ----------
+const years = d3.range(Y0, Y1 + 1);
+const ROLL = r => D.roll[r];
+const above = () => { const cs = inRegion(); return years.map((y, i) => { const a = cs.filter(c => share(c, y) > S.target); return { n: d3.sum(a, c => c.p[i]), all: d3.sum(cs, c => c.p[i]), gap: d3.sum(a, c => (c.o[i] - S.target / 100 * c.t[i])) / 1000 }; }); };
+const TILES = ["bill", "pp", "share", "gov", "people", "gap"];
+const kpi = d3.select("#kpis").selectAll(".kpi").data(TILES).join("div").attr("class", "kpi");
+for (const c of ["k", "v", "d"]) kpi.append("div").attr("class", c);
+const sp = kpi.append("svg").attr("viewBox", "0 0 120 26").attr("preserveAspectRatio", "none");
+sp.append("path").attr("fill", "none").attr("stroke-width", 1.6).attr("vector-effect", "non-scaling-stroke");
+sp.append("line").attr("y1", 0).attr("y2", 26).attr("stroke", "#e5e7eb").attr("stroke-opacity", .6).attr("vector-effect", "non-scaling-stroke");
+function kpiData() {
+  const R = ROLL(S.region), A = above(), i = S.year - Y0, b = S.base - Y0;
+  const chg = (s, f) => { const d = s[i] - s[b]; return S.year === S.base ? "comparison year" : `${d >= 0 ? "▲" : "▼"} ${f(Math.abs(d))} vs ${S.base}`; };
+  const rel = s => chg(s.map(v => 100 * v / s[b]), v => f0(v) + "%"), pts = s => chg(s, v => f1(v) + " points");
+  const bill = R.oop.map(v => v / 1e9), pa = A.map(a => 100 * a.n / a.all), gp = A.map(a => a.gap);
+  return {
+    bill: ["Paid by households, out of pocket", money(bill[i]), rel(bill), bill, COL.house],
+    pp: ["Out of pocket, per person", "$" + f0(R.oop_pp[i]), rel(R.oop_pp), R.oop_pp, COL.house],
+    share: ["Household share of health spending", pct(R.oop_share[i]), pts(R.oop_share), R.oop_share, COL.house],
+    gov: ["Government share of health spending", pct(R.gov_share[i]), pts(R.gov_share), R.gov_share, COL.gov],
+    people: [`People in countries above ${S.target}%`, people(A[i].n), S.year === S.base ? `${f0(pa[i])}% of people` : `${f0(pa[i])}% of people, ${f0(pa[b])}% in ${S.base}`, pa, "#94a3b8"],
+    gap: [`Paid above the ${S.target}% target`, money(gp[i]), gp[b] ? rel(gp) : "none in " + S.base, gp, "#94a3b8"],
+  };
+}
+function renderKpis() {
+  const K = kpiData(), x = d3.scaleLinear([Y0, Y1], [2, 118]);
+  kpi.each(function (k) {
+    const [l, v, d, s, c] = K[k], t = d3.select(this), y = d3.scaleLinear(d3.extent(s), [23, 3]);
+    t.select(".k").text(l); t.select(".v").text(v); t.select(".d").text(d);
+    t.select("path").attr("stroke", c).attr("d", d3.line((_, i) => x(Y0 + i), y)(s));
+    t.select("line").attr("x1", x(S.year)).attr("x2", x(S.year));
+  });
+}
+
+// ---------- shared chart helpers ----------
+const widthOf = id => Math.max(290, $(id).parentElement.clientWidth - 24);
+const T = (sel, ms) => ms && !reduce ? sel.transition().duration(ms) : sel;
+
+// ---------- waterfall ----------
+const wf = d3.select("#wf"), wfG = wf.append("g"), wfA = wf.append("g").attr("class", "ax"), wfL = wf.append("g");
+function renderWaterfall(ms = 500) {
+  const W = widthOf("wf"), H = 356, m = { t: 22, r: 6, b: 46, l: 6 };
+  wf.attr("viewBox", `0 0 ${W} ${H}`);
+  const [a, p, s, h, z] = D.drivers[`${S.region}|${S.base}`][S.year - S.base];
+  const steps = [["Bill in|" + S.base, 0, a, "#64748b"], ["More|people", a, a + p], ["More spent|per person", a + p, a + p + s], ["Household|share", a + p + s, z], ["Bill in|" + S.year, 0, z, "#64748b"]]
+    .map(([k, from, to, c], i) => ({ i, k: k.split("|"), from, to, d: to - from, total: !!c, fill: c || (to >= from ? COL.bad : COL.ok) }));
+  if (S.year === S.base) steps.forEach(d => { if (!d.total) d.fill = "#64748b"; });
+  if (s < 0) steps[2].k = ["Less spent", "per person"];
+  if (p < 0) steps[1].k = ["Fewer", "people"];
+  const hi = d3.max(D.drivers[`${S.region}|${S.base}`], r => Math.max(r[0], r[4], r[0] + r[1] + r[2], r[0] + r[1]));
+  const x = d3.scaleBand(d3.range(5), [m.l, W - m.r]).padding(.22), y = d3.scaleLinear([0, hi * 1.02], [H - m.b, m.t]);
+  T(wfG.selectAll("rect").data(steps, d => d.i).join(e => e.append("rect").attr("y", y(0)).attr("height", 0).attr("rx", 3))
+    .on("mousemove", (ev, d) => showTip(ev, d.total ? `<b>${d.k.join(" ")}</b><br>${money(d.to)}` : `<b>${d.k.join(" ")}</b><br>${d.d >= 0 ? "+" : ""}${money(d.d)}<br><span class="m">${d.d >= 0 ? "+" : "−"}${f0(Math.abs(100 * d.d / a))}% of the ${S.base} bill</span>`)).on("mouseleave", hideTip), ms)
+    .attr("x", d => x(d.i)).attr("width", x.bandwidth()).attr("y", d => y(Math.max(d.from, d.to))).attr("height", d => Math.max(1.5, Math.abs(y(d.from) - y(d.to)))).attr("fill", d => d.fill);
+  T(wfL.selectAll("line").data(steps.slice(0, 4), d => d.i).join("line").attr("stroke", "#475569").attr("stroke-dasharray", "2 3"), ms)
+    .attr("x1", d => x(d.i) + x.bandwidth()).attr("x2", d => x(d.i + 1)).attr("y1", d => y(d.to)).attr("y2", d => y(d.to));
+  T(wfL.selectAll("text.lab").data(steps, d => d.i).join("text").attr("class", "lab").attr("text-anchor", "middle").text(d => d.total ? money(d.to) : (d.d >= 0 ? "+" : "") + money(d.d)), ms)
+    .attr("x", d => x(d.i) + x.bandwidth() / 2).attr("y", d => y(Math.max(d.from, d.to)) - 7);
+  wfA.selectAll("text").data(steps.flatMap(d => d.k.map((t, j) => ({ t, j, i: d.i })))).join("text").attr("text-anchor", "middle").attr("x", d => x(d.i) + x.bandwidth() / 2).attr("y", d => H - m.b + 17 + d.j * 14).text(d => d.t);
+  wfA.selectAll("line").data([0]).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0));
+  $("wfTitle").textContent = "What moved the household bill?";
+  const big = steps.slice(1, 4).sort((q, r) => Math.abs(r.d) - Math.abs(q.d))[0], nm = { 1: "population change", 2: "spending per person", 3: "the household share" }[big.i];
+  $("wfSo").innerHTML = S.year === S.base ? `Move the year past ${S.base} to see what changed.` :
+    `The biggest driver ${where()} was <b>${nm}</b> (${big.d >= 0 ? "+" : ""}${money(big.d)}). A ${h < 0 ? "smaller" : "larger"} household share ${h < 0 ? "took" : "added"} <b>${money(Math.abs(h))}</b> ${h < 0 ? "off the" : "to the"} ${S.year} bill.`;
+}
+
+// ---------- then vs now ----------
+const sc = d3.select("#sc"), scBg = sc.append("g"), scX = sc.append("g").attr("class", "ax"), scY = sc.append("g").attr("class", "ax"), scB = sc.append("g"), scT = sc.append("g").attr("pointer-events", "none");
+function renderScatter(ms = 500) {
+  const W = widthOf("sc"), H = 340, m = { t: 12, r: 12, b: 38, l: 40 };
+  sc.attr("viewBox", `0 0 ${W} ${H}`);
+  const x = d3.scaleLinear([0, 90], [m.l, W - m.r]), y = d3.scaleLinear([0, 90], [H - m.b, m.t]), r = d3.scaleSqrt([0, 1440], [2.2, W < 400 ? 26 : 34]);
+  const rows = inRegion().map(c => row(c)).sort((a, b) => b.pop - a.pop);
+  scX.attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([0, 20, 40, 60, 80]).tickFormat(d => d + "%").tickSize(-(H - m.t - m.b))).call(g => { g.select(".domain").remove(); g.selectAll(".tick text").attr("dy", "1em"); });
+  scY.attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0, 20, 40, 60, 80]).tickFormat(d => d + "%").tickSize(-(W - m.l - m.r))).call(g => g.select(".domain").remove());
+  scBg.selectAll("line.dia").data([0]).join("line").attr("class", "dia").attr("stroke", "#475569").attr("x1", x(0)).attr("y1", y(0)).attr("x2", x(90)).attr("y2", y(90));
+  T(sc.selectAll("line.tg").data([0]).join("line").attr("class", "tg").attr("stroke", "#e5e7eb").attr("stroke-dasharray", "5 4").attr("stroke-opacity", .7).attr("pointer-events", "none"), ms).attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(S.target)).attr("y2", y(S.target));
+  T(scB.selectAll("circle").data(rows, d => d.c.iso).join(e => e.append("circle").attr("cx", d => x(d.s0)).attr("cy", d => y(d.s0)).attr("r", 0), u => u, ex => ex.remove()).order().attr("class", "bub").attr("stroke", d => d.c.iso === S.iso ? "#fff" : "#0b0f17").attr("stroke-width", d => d.c.iso === S.iso ? 2.2 : 1)
+    .on("mousemove", (ev, d) => showTip(ev, countryTip(d))).on("mouseleave", hideTip).on("click", (ev, d) => pick(d.c.iso)), ms)
+    .attr("cx", d => x(d.s0)).attr("cy", d => y(d.s)).attr("r", d => r(d.pop)).attr("fill", d => COL[d.st]).attr("fill-opacity", .72);
+  const want = new Set([S.iso, ...rows.slice(0, S.region === "World" ? 6 : 5).map(d => d.c.iso), ...rows.filter(d => d.pop > (S.region === "World" ? 100 : 20)).sort((a, b) => Math.abs(b.s - b.s0) - Math.abs(a.s - a.s0)).slice(0, 4).map(d => d.c.iso)]);
+  const labs = [];
+  for (const d of [...rows].sort((a, b) => (b.c.iso === S.iso) - (a.c.iso === S.iso))) {
+    if (!want.has(d.c.iso)) continue;
+    const w = d.c.n.length * 6.3, cx = x(d.s0), cy = y(d.s), q = r(d.pop) + 4;
+    for (const [lx, ly, an] of [[cx + q, cy + 4, "start"], [cx - q, cy + 4, "end"], [cx, cy - q, "middle"], [cx, cy + q + 9, "middle"]]) {
+      const b = { x0: an === "start" ? lx : an === "end" ? lx - w : lx - w / 2, y0: ly - 11, y1: ly + 3 }; b.x1 = b.x0 + w;
+      if (b.x0 < m.l || b.x1 > W - 2 || b.y0 < 2 || labs.some(o => o.b.x0 < b.x1 && o.b.x1 > b.x0 && o.b.y0 < b.y1 && o.b.y1 > b.y0) || Math.abs(ly - 4 - y(S.target)) < 9) continue;
+      labs.push({ d, lx, ly, an, b }); break;
+    }
+  }
+  scT.selectAll("text.c").data(labs, d => d.d.c.iso).join("text").attr("class", "c lab").attr("paint-order", "stroke").attr("stroke", "#0b0f17").attr("stroke-width", 3).attr("text-anchor", d => d.an).text(d => d.d.c.n)
+    .each(function (d) { T(d3.select(this), ms).attr("x", d.lx).attr("y", d.ly); });
+  scT.selectAll("text.n").data([[W - m.r, y(S.target) - 5, "end", `${S.target}% target`], [W - m.r, H - 5, "end", `Household share in ${S.base} →`], [x(3), y(86), "start", "↑ share went up"], [x(88), y(4), "end", "share went down ↓"]]).join("text").attr("class", "n mut")
+    .attr("paint-order", "stroke").attr("stroke", "#0b0f17").attr("stroke-width", 3).attr("x", d => d[0]).attr("y", d => d[1]).attr("text-anchor", d => d[2]).text(d => d[3]);
+  $("scTitle").textContent = `Household share: ${S.base} vs ${S.year}`;
+  const bad = rows.filter(d => d.st === "bad"), fell = rows.filter(d => d.s < d.s0).length;
+  $("scSo").innerHTML = S.year === S.base ? `Every country starts on the diagonal. Press Play to see who moves.` :
+    `The share fell in <b>${fell} of ${rows.length}</b> countries. ${bad.length ? `<b>${bad.length}</b>, home to ${people(d3.sum(bad, d => d.pop))} people, ${bad.length > 1 ? "are" : "is"} above target and higher than in ${S.base}.` : "None is both above target and rising."}`;
+}
+
+// ---------- gap to target ----------
+const METRICS = { gap: ["Total $", d => money(d.gap)], pp: ["$ per person", d => "$" + f0(d.pp)], pg: ["% of gov't health spending", d => f0(d.pg) + "%"] };
+const gp = d3.select("#gap"), gpG = gp.append("g");
+function renderGap(ms = 500) {
+  const W = widthOf("gap"), RH = 24, N = 12, H = N * RH + 20, left = 118, right = 96;
+  gp.attr("viewBox", `0 0 ${W} ${H}`);
+  const k = S.metric, all = inRegion().map(c => row(c)).filter(d => d.gap > 0).sort((a, b) => b[k] - a[k]), tot = d3.sum(all, d => d.gap);
+  let run = 0; all.forEach(d => d.cum = 100 * (run += d.gap) / tot);
+  const rows = all.slice(0, N), x = d3.scaleLinear([0, d3.max(rows, d => d[k]) || 1], [0, W - left - right]);
+  const g = gpG.selectAll("g.rowbar").data(rows, d => d.c.iso).join(e => {
+    const n = e.append("g").attr("class", "rowbar").attr("opacity", 0).attr("transform", (d, i) => `translate(0,${20 + i * RH})`);
+    n.append("rect").attr("class", "hit").attr("fill", "transparent").attr("height", RH);
+    n.append("rect").attr("class", "b").attr("x", left).attr("y", 4).attr("height", RH - 9).attr("rx", 3).attr("width", 0);
+    n.append("text").attr("class", "nm lab").attr("x", left - 7).attr("y", 16).attr("text-anchor", "end");
+    n.append("text").attr("class", "vl lab").attr("y", 16).attr("x", left + 6); n.append("text").attr("class", "cu mut").attr("y", 16).attr("text-anchor", "end"); return n;
+  }, u => u, ex => ex.remove()).on("mousemove", (ev, d) => showTip(ev, countryTip(d))).on("mouseleave", hideTip).on("click", (ev, d) => pick(d.c.iso));
+  g.select(".hit").attr("width", W); g.select(".nm").text(d => d.c.n.length > 18 ? d.c.n.slice(0, 17) + "…" : d.c.n).attr("fill", d => d.c.iso === S.iso ? "#fff" : null).style("text-decoration", d => d.c.iso === S.iso ? "underline" : null);
+  g.select(".vl").text(METRICS[k][1]); g.select(".cu").attr("x", W - 2).text(d => k === "gap" ? f0(d.cum) + "%" : money(d.gap));
+  T(g, ms).attr("opacity", 1).attr("transform", (d, i) => `translate(0,${20 + i * RH})`);
+  T(g.select(".b"), ms).attr("width", d => Math.max(1.5, x(d[k]))).attr("fill", d => COL[d.st]);
+  T(g.select(".vl"), ms).attr("x", d => left + x(d[k]) + 6);
+  gp.selectAll("text.hd").data([k === "gap" ? "running total" : "total $"]).join("text").attr("class", "hd mut").attr("x", W - 2).attr("y", 11).attr("text-anchor", "end").text(rows.length ? d => d : "");
+  gp.selectAll("text.none").data(rows.length ? [] : [0]).join("text").attr("class", "none mut").attr("x", W / 2).attr("y", 80).attr("text-anchor", "middle").text(`No country here is above ${S.target}%`);
+  $("gapTitle").textContent = `How far above ${S.target}%? ${rows.length < all.length ? "Top " + rows.length + " of " + all.length : all.length} countries, ${S.year}`;
+  const easy = all.filter(d => d.pg <= 25), hard = all.filter(d => d.pg > 100);
+  $("gapSo").innerHTML = !all.length ? "Try a lower target or another region." :
+    `Moving <b>${money(tot)}</b> from households to governments or insurers would meet the target. For ${easy.length} countries that is at most 25% of government health spending; for <b>${hard.length}</b> it is more than 100%.`;
+  $("gapNote").textContent = k === "gap" ? "running total = share of the whole gap" : "";
+}
+
+// ---------- country drill-down ----------
+function renderDrill() {
+  const c = byIso.get(S.iso), i = S.year - Y0;
+  const rows = years.flatMap((y, j) => { const t = c.t[j], v = { gov: c.g[j], aid: c.e[j], house: c.o[j] }; v.other = Math.max(0, t - v.gov - v.aid - v.house); return ["house", "other", "aid", "gov"].map(k => ({ y, k, v: 100 * v[k] / t })); });
+  const at = j => Object.fromEntries(rows.slice(j * 4, j * 4 + 4).map(d => [d.k, d.v]));
+  $("drTitle").textContent = `${c.n}: who pays`;
+  $("country").value = S.iso;
+  const r = row(c), ranked = C.map(q => share(q, S.year)).filter(v => v > r.s).length + 1;
+  $("drSo").innerHTML = `Households paid <b>${pct(r.s)}</b> in ${S.year}${S.year === S.base ? "" : `, ${r.s >= r.s0 ? "up" : "down"} from ${pct(r.s0)} in ${S.base}`}. That is <b>$${f0(c.o[i] / c.p[i])}</b> of the $${f0(c.t[i] / c.p[i])} spent per person, and rank ${ranked} of ${C.length} for household share.`;
+  const w = Math.max(290, $("drill").clientWidth);
+  $("drill").replaceChildren(Plot.plot({
+    width: w, height: 312, marginLeft: 40, marginRight: 10, marginTop: 10, marginBottom: 28, style: { background: "transparent", color: "#94a3b8", fontFamily: "Inter", fontSize: "11px" },
+    x: { domain: [Y0, Y1], tickFormat: "d", label: null, ticks: [2000, 2005, 2010, 2015, 2020] }, y: { domain: [0, 100], label: null, tickFormat: d => d + "%", ticks: 5 },
+    color: { domain: ["house", "other", "aid", "gov"], range: [COL.house, COL.other, COL.aid, COL.gov] },
+    marks: [
+      Plot.areaY(rows, Plot.stackY({ order: ["house", "other", "aid", "gov"] }, { x: "y", y: "v", fill: "k", fillOpacity: .82, stroke: "#0b0f17", strokeWidth: 1 })),
+      Plot.ruleY([S.target], { stroke: "#fff", strokeDasharray: "5 4", strokeWidth: 1.3 }),
+      Plot.text([[Y1, S.target]], { text: [`${S.target}% target`], textAnchor: "end", dy: -7, dx: -3, fill: "#fff", stroke: "#0b0f17", strokeWidth: 3, fontWeight: 600 }),
+      Plot.ruleX([S.year], { stroke: "#fff", strokeOpacity: .8 }),
+      Plot.tip(years, Plot.pointerX({ x: d => d, y: 60, fill: "#111827", stroke: "#334155", title: y => { const a = at(y - Y0); return `${y}\nHouseholds ${f1(a.house)}%\nInsurance & other ${f1(a.other)}%\nExternal aid ${f1(a.aid)}%\nGovernment ${f1(a.gov)}%`; } })),
+    ],
+  }));
+}
+
+// ---------- controls ----------
+const slider = $("year"); slider.min = S.base; slider.max = Y1; slider.value = S.year;
+function seg(id, opts, key, cb) {
+  $(id).innerHTML = opts.map(([v, l]) => `<label><input type="radio" name="${id}" value="${v}" ${String(S[key]) === String(v) ? "checked" : ""}>${l}</label>`).join("");
+  $(id).addEventListener("change", e => { S[key] = isNaN(+e.target.value) ? e.target.value : +e.target.value; cb(); });
+}
+seg("base", D.bases.map(b => [b, b]), "base", () => { stop(); slider.min = S.base; if (S.year < S.base) S.year = S.base; renderAll(); });
+seg("target", D.targets.map(t => [t, t + "%"]), "target", () => renderAll());
+seg("metric", Object.entries(METRICS).map(([k, v]) => [k, v[0]]), "metric", () => renderGap(600));
+$("region").append(...["World", ...D.regions].map(r => new Option(r === "World" ? "World (184 countries)" : r, r)));
+$("region").addEventListener("change", e => {
+  S.region = e.target.value;
+  if (S.region !== "World" && D.regions[byIso.get(S.iso).r] !== S.region) S.iso = d3.greatest(inRegion(), c => c.p[Y1 - Y0]).iso;
+  renderAll();
+});
+$("country").append(...[...C].sort((a, b) => d3.ascending(a.n, b.n)).map(c => new Option(c.n, c.iso)));
+$("country").addEventListener("change", e => pick(e.target.value));
+slider.addEventListener("input", () => { stop(); S.year = +slider.value; renderAll(250); });
+function pick(iso) { S.iso = iso; if (S.region !== "World" && D.regions[byIso.get(iso).r] !== S.region) { S.region = "World"; $("region").value = "World"; } renderAll(250); }
+let timer = null;
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+$("play").addEventListener("click", () => {
+  if (timer) return stop();
+  if (S.year >= Y1) { S.year = S.base; renderAll(0); }
+  $("play").textContent = "❚❚ Pause";
+  timer = setInterval(() => { S.year++; renderAll(550); if (S.year >= Y1) stop(); }, 650);
+});
+function renderAll(ms = 500) { slider.value = S.year; $("yearOut").textContent = S.year; renderKpis(); renderWaterfall(ms); renderScatter(ms); renderGap(ms); renderDrill(); }
+let rz, lastW = innerWidth; addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rz); rz = setTimeout(() => renderAll(0), 120); });
+renderAll(0);
+window.__finalFrame = () => { stop(); renderAll(0); };
+window.__kpis = () => kpiData();
+document.fonts.ready.then(() => { window.__ready = true; });
+</script>
+</body>
+</html>

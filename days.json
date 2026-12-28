@@ -1,5 +1,47 @@
 [
   {
+    "day": 28,
+    "date": "2026-12-28",
+    "title": "Who Pays the Health Bill? Household Costs in 184 Countries",
+    "summary": "Households' share of health spending in 184 countries slipped from 20.0% in 2000 to 17.3% in 2023, yet the amount they paid out of pocket nearly doubled to $1.82 trillion. 6.5 billion people live in countries where the share is still above 20%.",
+    "dataset": "WHO Global Health Expenditure Database, 2000\u20132023 (via TidyTuesday 2026-04-21) + population (Our World in Data)",
+    "chart_type": "KPI dashboard: tiles with sparklines + variance waterfall + animated then-vs-now bubble plot + gap-to-target Pareto bars + payer-mix drill-down (D3 + Plot)",
+    "tracks": [
+      "bi",
+      "sql",
+      "public",
+      "js"
+    ],
+    "skills": [
+      "JavaScript",
+      "D3",
+      "Observable Plot",
+      "KPI tiles",
+      "sparklines",
+      "variance waterfall",
+      "Pareto analysis",
+      "target tracking",
+      "drill-down",
+      "global filters",
+      "transitions",
+      "play/scrub controls",
+      "linked views",
+      "DuckDB SQL",
+      "CTEs",
+      "GROUPING SETS",
+      "window functions (RANK, running SUM)",
+      "conditional aggregation (FILTER)",
+      "self-joins",
+      "driver decomposition (LMDI)",
+      "data-quality checks",
+      "Excel formulas (openpyxl)"
+    ],
+    "slug": "day-028",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-028/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-028/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-028"
+  },
+  {
     "day": 27,
     "date": "2026-12-27",
     "title": "How Full Will the Hotel Be? Forecasting Rooms from Bookings in Hand",
