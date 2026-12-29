@@ -1,0 +1,11 @@
+assignment,p_value,letters
+Interest rate,0.90466675,57911
+One example loan (vs. four),0.66722908,53194
+Interest rate printed,0.34098985,53194
+Compared with a competitor's rate,0.12126608,53194
+Comparison framed as a loss,0.32213099,42564
+No specific use suggested,0.64012989,53194
+Cell phone prize draw,0.54438408,53194
+No photo (vs. photo of a man),7.5472681e-41,53194
+Photo of a woman (vs. a man),0.47773475,42453
+"No photo, compared within race and round",0.047413085,52839

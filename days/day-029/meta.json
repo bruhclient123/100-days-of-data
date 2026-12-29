@@ -1,0 +1,36 @@
+{
+  "day": 29,
+  "date": "2026-12-29",
+  "title": "A Cheaper Rate or a Better Letter? What 58,168 Loan Offers Say",
+  "summary": "A lender randomized the rate and the wording on 58,168 loan letters. Each extra point of monthly interest cut applications by 3% but raised first-month interest by 6%, and none of eight message changes had an effect that survives a multiple-testing correction.",
+  "dataset": "Consumer credit marketing field experiment (Bertrand, Karlan, Mullainathan, Shafir & Zinman 2010, Harvard Dataverse): 58,168 randomized loan letters from a South African lender",
+  "chart_type": "Experiment report: KPI tiles + price-response curves with metric switch + effect intervals corrected for multiple tests + sample-size curve (Plotly)",
+  "tracks": [
+    "stats",
+    "sql"
+  ],
+  "skills": [
+    "Plotly",
+    "KPI tiles (go.Indicator)",
+    "updatemenus",
+    "make_subplots",
+    "Dash callbacks",
+    "A/B testing (multi-factor experiment)",
+    "hypothesis testing",
+    "price elasticity",
+    "randomization (balance) check",
+    "permutation test",
+    "linear probability model with robust errors",
+    "multiple-comparison correction (Holm)",
+    "replication across rounds",
+    "sample size and power",
+    "unit economics under loss scenarios",
+    "DuckDB SQL",
+    "CTEs",
+    "window functions (AVG OVER)",
+    "regr_slope",
+    "GROUPING SETS",
+    "CASE bucketing",
+    "data-quality checks"
+  ]
+}

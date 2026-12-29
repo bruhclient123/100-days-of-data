@@ -1,0 +1,9 @@
+check,rows
+Rows with no message features (round 1),4974
+Exact duplicate rows,134
+Missing number of past loans,257
+Race not recorded,298
+Rates outside 3.25-14.75,0
+"Loans with no amount, or amounts with no loan",0
+Loans without an application,0
+Round 2 'coloured' customers sent a photo,0
