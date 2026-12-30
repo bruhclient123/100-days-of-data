@@ -1,0 +1,14 @@
+check,value
+rows in the file,105996
+reports in the four industrial sectors,67146
+duplicate report keys (UPA),0
+repeated ID values,5
+"no usable event code (unspecified, left out)",1812
+missing narratives (industrial),0
+narratives under 25 letters,5
+repeated narratives (industrial),31
+missing industry code,2
+first date,2015-01-01
+last date,2025-11-30
+"share coded 65x, Dec 2023",0.0
+"share coded 65x, Jan 2024",0.315

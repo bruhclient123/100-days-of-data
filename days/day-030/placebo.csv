@@ -1,0 +1,78 @@
+year,hazard,recorded,estimated,gap
+2018,Running machinery,1564,1514.37888,0.03277
+2018,Struck or pinned by objects,1988,2038.39911,-0.02472
+2018,Fall to a lower level,1195,1285.90078,-0.07069
+2018,Vehicles & mobile equipment,675,618.58333,0.0912
+2018,"Slip, trip or same-level fall",513,495.68372,0.03493
+2018,"Heat, cold & burns",341,340.2551,0.00219
+2018,Electricity,167,153.88079,0.08526
+2018,Fire & explosion,135,156.56627,-0.13775
+2018,Chemicals & toxic air,109,97.875,0.11367
+2018,Overexertion,86,75.22581,0.14322
+2018,People & animals,69,60.27907,0.14468
+2019,Running machinery,1527,1557.88266,-0.01982
+2019,Struck or pinned by objects,1947,1906.23845,0.02138
+2019,Fall to a lower level,1175,1169.59449,0.00462
+2019,Vehicles & mobile equipment,674,678.52787,-0.00667
+2019,"Slip, trip or same-level fall",480,505.61111,-0.05065
+2019,"Heat, cold & burns",383,374.90058,0.0216
+2019,Electricity,153,156.01316,-0.01931
+2019,Fire & explosion,144,150.61983,-0.04395
+2019,Chemicals & toxic air,109,107.8022,0.01111
+2019,Overexertion,97,100.33333,-0.03322
+2019,People & animals,63,53.1875,0.18449
+2020,Running machinery,1261,1286.94325,-0.02016
+2020,Struck or pinned by objects,1508,1533.28606,-0.01649
+2020,Fall to a lower level,1083,1078.53038,0.00414
+2020,Vehicles & mobile equipment,625,592.75382,0.0544
+2020,"Slip, trip or same-level fall",408,384.80167,0.06029
+2020,"Heat, cold & burns",220,226.92493,-0.03052
+2020,Electricity,145,148.80822,-0.02559
+2020,Fire & explosion,93,83.31429,0.11626
+2020,Chemicals & toxic air,81,78.85106,0.02725
+2020,Overexertion,58,62.45205,-0.07129
+2020,People & animals,60,67.60976,-0.11255
+2021,Running machinery,1229,1246.39382,-0.01396
+2021,Struck or pinned by objects,1464,1417.33497,0.03292
+2021,Fall to a lower level,1021,1009.69224,0.0112
+2021,Vehicles & mobile equipment,589,607.24432,-0.03004
+2021,"Slip, trip or same-level fall",446,485.6622,-0.08167
+2021,"Heat, cold & burns",230,244.10959,-0.0578
+2021,Electricity,132,122.84722,0.07451
+2021,Fire & explosion,96,97.53659,-0.01575
+2021,Chemicals & toxic air,79,87.04478,-0.09242
+2021,Overexertion,51,43.79592,0.16449
+2021,People & animals,66,52.34043,0.26098
+2022,Running machinery,1250,1271.71406,-0.01707
+2022,Struck or pinned by objects,1509,1507.67315,0.00088
+2022,Fall to a lower level,1020,1005.10895,0.01482
+2022,Vehicles & mobile equipment,654,676.25926,-0.03292
+2022,"Slip, trip or same-level fall",418,391.75676,0.06699
+2022,"Heat, cold & burns",248,238.55372,0.0396
+2022,Electricity,145,150.09677,-0.03396
+2022,Fire & explosion,97,102.62069,-0.05477
+2022,Chemicals & toxic air,66,67.25676,-0.01869
+2022,Overexertion,56,60.64865,-0.07665
+2022,People & animals,55,53.08696,0.03604
+2023,Running machinery,1207,1190.38462,0.01396
+2023,Struck or pinned by objects,1575,1570.16276,0.00308
+2023,Fall to a lower level,1029,1060.0,-0.02925
+2023,Vehicles & mobile equipment,628,609.67934,0.03005
+2023,"Slip, trip or same-level fall",390,392.96354,-0.00754
+2023,"Heat, cold & burns",291,285.0,0.02105
+2023,Electricity,146,142.95775,0.02128
+2023,Fire & explosion,97,102.21505,-0.05102
+2023,Chemicals & toxic air,91,84.5625,0.07613
+2023,Overexertion,43,43.27273,-0.0063
+2023,People & animals,56,67.69231,-0.17273
+2024,Running machinery,1606,1218.69952,0.3178
+2024,Struck or pinned by objects,1231,1527.50769,-0.19411
+2024,Fall to a lower level,1002,992.4902,0.00958
+2024,Vehicles & mobile equipment,513,615.92308,-0.1671
+2024,"Slip, trip or same-level fall",434,417.85714,0.03863
+2024,"Heat, cold & burns",262,266.66551,-0.0175
+2024,Electricity,162,174.56522,-0.07198
+2024,Fire & explosion,95,87.71277,0.08308
+2024,Chemicals & toxic air,67,78.32911,-0.14463
+2024,Overexertion,56,58.52778,-0.04319
+2024,People & animals,51,44.57143,0.14423

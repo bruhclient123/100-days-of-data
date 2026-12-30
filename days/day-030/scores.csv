@@ -1,0 +1,10 @@
+test,who,n,accuracy,lo,hi,macro_f1,log_loss
+2023 (old codebook),"Text model, old rules",5553,0.86188,0.85341,0.87143,0.87879,0.40262
+2023 (old codebook),Keyword rules,5553,0.62435,0.61192,0.63767,0.62177,
+2023 (old codebook),Most common hazard,5553,0.28363,0.27193,0.29552,0.04017,
+2024 (new codebook),"Text model, old rules",5479,0.84413,0.83428,0.85344,0.86671,0.51581
+2025 (new codebook),"Text model, old rules",5246,0.84636,0.83626,0.8557,0.87472,0.50449
+2025 (new codebook),"Text model, new rules (2024 only)",5246,0.82863,0.81853,0.83893,0.79693,0.4874
+2025 (new codebook),"Text model, all years mixed",5246,0.84903,0.83873,0.85894,0.88134,0.45974
+2025 (new codebook),Keyword rules,5246,0.65078,0.63839,0.66337,0.6515,
+2025 (new codebook),Most common hazard,5246,0.27087,0.25886,0.28193,0.03875,

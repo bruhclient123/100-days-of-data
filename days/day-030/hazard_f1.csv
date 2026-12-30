@@ -1,0 +1,23 @@
+hazard,who,f1,n
+Running machinery,Text model,0.85399,1207
+Struck or pinned by objects,Text model,0.8266,1575
+Fall to a lower level,Text model,0.91719,1029
+Vehicles & mobile equipment,Text model,0.82718,628
+"Slip, trip or same-level fall",Text model,0.84154,390
+"Heat, cold & burns",Text model,0.92361,291
+Electricity,Text model,0.95105,146
+Fire & explosion,Text model,0.88205,97
+Chemicals & toxic air,Text model,0.90173,91
+Overexertion,Text model,0.85714,43
+People & animals,Text model,0.88462,56
+Running machinery,Keyword rules,0.75058,1207
+Struck or pinned by objects,Keyword rules,0.48048,1575
+Fall to a lower level,Keyword rules,0.7352,1029
+Vehicles & mobile equipment,Keyword rules,0.53103,628
+"Slip, trip or same-level fall",Keyword rules,0.48006,390
+"Heat, cold & burns",Keyword rules,0.81214,291
+Electricity,Keyword rules,0.8223,146
+Fire & explosion,Keyword rules,0.8878,97
+Chemicals & toxic air,Keyword rules,0.39683,91
+Overexertion,Keyword rules,0.36364,43
+People & animals,Keyword rules,0.57944,56

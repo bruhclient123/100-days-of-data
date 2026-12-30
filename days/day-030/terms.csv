@@ -1,0 +1,89 @@
+hazard,rank,term,weight
+Running machinery,1,machine,13.57225
+Running machinery,2,activated,9.43733
+Running machinery,3,saw,9.34559
+Running machinery,4,press,8.54928
+Running machinery,5,amputated,8.05618
+Running machinery,6,cycled,7.94414
+Running machinery,7,operating,7.93135
+Running machinery,8,finger,7.92269
+Struck or pinned by objects,1,fell on,13.05414
+Struck or pinned by objects,2,finger,7.92533
+Struck or pinned by objects,3,struck,7.36792
+Struck or pinned by objects,4,handheld,7.04928
+Struck or pinned by objects,5,and struck,6.70116
+Struck or pinned by objects,6,striking,6.47255
+Struck or pinned by objects,7,employee the,6.0893
+Struck or pinned by objects,8,pound,6.06664
+Fall to a lower level,1,fell,19.11865
+Fall to a lower level,2,feet,13.16617
+Fall to a lower level,3,ladder,12.7243
+Fall to a lower level,4,and fell,12.42596
+Fall to a lower level,5,employee fell,12.41325
+Fall to a lower level,6,he fell,11.57555
+Fall to a lower level,7,fall,10.42643
+Fall to a lower level,8,fell through,9.04872
+Vehicles & mobile equipment,1,forklift,17.91374
+Vehicles & mobile equipment,2,struck,12.32663
+Vehicles & mobile equipment,3,vessel,11.61408
+Vehicles & mobile equipment,4,truck,11.28655
+Vehicles & mobile equipment,5,barge,10.48298
+Vehicles & mobile equipment,6,ship,10.48048
+Vehicles & mobile equipment,7,vehicle,10.09696
+Vehicles & mobile equipment,8,riding,8.94478
+"Slip, trip or same-level fall",1,tripped,16.35545
+"Slip, trip or same-level fall",2,fell,14.7471
+"Slip, trip or same-level fall",3,slipped,14.10171
+"Slip, trip or same-level fall",4,employee fell,12.4464
+"Slip, trip or same-level fall",5,slipped on,9.31471
+"Slip, trip or same-level fall",6,he fell,9.09086
+"Slip, trip or same-level fall",7,tripped over,8.89421
+"Slip, trip or same-level fall",8,and fell,8.26572
+"Heat, cold & burns",1,heat,17.72277
+"Heat, cold & burns",2,dehydration,16.53909
+"Heat, cold & burns",3,hot,14.07632
+"Heat, cold & burns",4,burns,10.92665
+"Heat, cold & burns",5,burned,9.82447
+"Heat, cold & burns",6,molten,9.49708
+"Heat, cold & burns",7,steam,9.39334
+"Heat, cold & burns",8,burning,6.93765
+Electricity,1,shocked,13.10351
+Electricity,2,electrical,12.12369
+Electricity,3,shock,9.05441
+Electricity,4,burns,8.25347
+Electricity,5,flash,7.72983
+Electricity,6,arc,7.45666
+Electricity,7,energized,7.44677
+Electricity,8,lightning,7.14165
+Fire & explosion,1,fire,16.88686
+Fire & explosion,2,exploded,15.32833
+Fire & explosion,3,ignited,14.77142
+Fire & explosion,4,explosion,10.67678
+Fire & explosion,5,burns,8.35254
+Fire & explosion,6,gas,7.0246
+Fire & explosion,7,occurred,6.5071
+Fire & explosion,8,ruptured,5.99067
+Chemicals & toxic air,1,chemical,11.60749
+Chemicals & toxic air,2,acid,10.42214
+Chemicals & toxic air,3,caustic,8.41789
+Chemicals & toxic air,4,chemical burns,7.80538
+Chemicals & toxic air,5,ammonia,6.22403
+Chemicals & toxic air,6,chlorine,6.10984
+Chemicals & toxic air,7,respiratory,5.63454
+Chemicals & toxic air,8,solution,5.606
+Overexertion,1,hernia,10.88843
+Overexertion,2,lifting,8.71683
+Overexertion,3,back,7.2883
+Overexertion,4,pain,7.2289
+Overexertion,5,heart,5.75888
+Overexertion,6,felt,5.69572
+Overexertion,7,twisted,5.49868
+Overexertion,8,heart attack,5.1187
+People & animals,1,bit,8.72988
+People & animals,2,attacked,8.31088
+People & animals,3,shot,7.29488
+People & animals,4,bitten,7.25829
+People & animals,5,by,7.06249
+People & animals,6,was bitten,6.78716
+People & animals,7,dog,6.71045
+People & animals,8,bite,6.66937

@@ -1,0 +1,37 @@
+{
+  "day": 30,
+  "date": "2026-12-30",
+  "title": "Did Machine Injuries Really Jump by a Third, or Did the Codebook Change?",
+  "summary": "US industrial employers' severe injury reports show running-machinery injuries up 33% in 2024, the year the event codes were rewritten. A text model that re-reads the 2024 narratives under the old rules finds a change of +2% (95% range \u22125% to +9%), so the jump is mostly a relabeling.",
+  "dataset": "OSHA Severe Injury Reports, January 2015 to November 2025 (US federal OSHA): 67,146 injury narratives from manufacturing, construction, transport, mining and utilities",
+  "chart_type": "Text-model audit dashboard: KPI tiles + recorded-vs-restated change plot + quarterly trend on one yardstick + false-alarm check + code breakdown",
+  "tracks": [
+    "nlp",
+    "ml",
+    "sql",
+    "stats"
+  ],
+  "skills": [
+    "text classification",
+    "TF-IDF (unigrams + bigrams)",
+    "logistic regression",
+    "scikit-learn",
+    "keyword-rule and majority baselines",
+    "time-based train/validation/test split",
+    "accuracy / macro F1 / log loss",
+    "structural-break analysis",
+    "back-casting a restated series",
+    "placebo test",
+    "bootstrap confidence intervals",
+    "model monitoring under label change",
+    "DuckDB SQL",
+    "CTEs",
+    "window functions (LAG, RANK)",
+    "CASE crosswalk",
+    "KPI tiles",
+    "dropdown-bound point selection",
+    "expression titles",
+    "linked views",
+    "data-quality checks"
+  ]
+}
