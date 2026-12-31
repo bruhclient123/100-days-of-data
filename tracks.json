@@ -20,6 +20,7 @@
     "asks": "statistical modeling, regression, distributions, A/B testing and experimentation",
     "seen_in": "Grainger Data Science, Grainger BI (A/B testing), Booz Allen, Merck Biostatistics",
     "days": [
+      31,
       30,
       29,
       26,
@@ -73,6 +74,7 @@
     "asks": "SQL (Snowflake, Teradata), joins, aggregation, cleaning and combining sources",
     "seen_in": "Grainger BI, Grainger Data Science, Trane AI & Analytics, Live Nation Venue Analytics",
     "days": [
+      31,
       30,
       29,
       28,
@@ -96,6 +98,7 @@
     "asks": "maps, choropleths, location data, GIS-style joins",
     "seen_in": "MTA, NYC agencies, Empire Center policy data, Booz Allen",
     "days": [
+      31,
       24,
       14,
       10,
@@ -119,6 +122,7 @@
     "asks": "D3.js and web-based interactive visualization",
     "seen_in": "Leidos (Tableau or D3.js preferred), data-viz and newsroom roles",
     "days": [
+      31,
       28,
       24,
       22,
@@ -139,6 +143,7 @@
     "asks": "government and civic data, policy research",
     "seen_in": "MTA Emerging Talent, NYC/NYS agencies, Empire Center Policy Data Analyst",
     "days": [
+      31,
       28,
       25,
       24,

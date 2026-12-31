@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 031 · New York's subway elevator gap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../../assets/d3.v7.min.js"></script>
+<script src="../../assets/plot.umd.min.js"></script>
+<script src="../../assets/topojson-client.min.js"></script>
+<style>
+  :root { --bg:#0b0f17; --text:#e5e7eb; --muted:#94a3b8; --grid:#1e293b; --panel:#111827; --acc:#8b7cff; --new:#34d399; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width:1100px; margin:0 auto; padding:24px 16px 32px; background:var(--bg); }
+  h1 { font-size:22px; font-weight:700; margin:0 0 6px; letter-spacing:-0.01em; line-height:1.3; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; line-height:1.55; max-width:980px; }
+  .sub b, .so b { color:var(--text); font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-bottom:12px; font-size:13px; color:var(--muted); }
+  .controls label, .row label { cursor:pointer; white-space:nowrap; }
+  input { accent-color:var(--acc); }
+  button, select { background:var(--panel); color:var(--text); border:1px solid var(--grid); border-radius:8px; padding:7px 11px; font:600 13px Inter, sans-serif; cursor:pointer; max-width:100%; }
+  button:hover { border-color:var(--muted); }
+  #play { min-width:170px; background:var(--new); color:#0b0f17; border-color:var(--new); }
+  .kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  @media (max-width:760px) { .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px; padding:10px 12px; min-width:0; }
+  .kpi .k, .kpi .d { font-size:12px; color:var(--muted); line-height:1.4; }
+  .kpi .v { font-size:25px; font-weight:800; font-variant-numeric:tabular-nums; margin:2px 0; }
+  .card { border:1px solid var(--grid); border-radius:12px; padding:12px; min-width:0; margin-bottom:14px; }
+  .card h2 { margin:0 0 4px; font-size:15px; font-weight:650; }
+  .so { font-size:13px; color:var(--muted); line-height:1.5; margin:0 0 8px; }
+  .top2 { display:grid; grid-template-columns:minmax(0,1.62fr) minmax(0,1fr); gap:0 14px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 14px; }
+  .wide { grid-column:1 / -1; }
+  @media (max-width:860px) { .grid, .top2 { grid-template-columns:minmax(0,1fr); } }
+  svg { max-width:100%; height:auto; }
+  #map { width:100%; display:block; touch-action:pan-y; border-radius:8px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:12.5px; color:var(--muted); margin:6px 0; }
+  .row button, .row select { padding:5px 9px; font-size:12px; }
+  .sw { display:inline-block; width:13px; height:13px; border-radius:3px; margin-right:5px; vertical-align:-2px; }
+  .sw.c { border-radius:50%; }
+  #sites { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  #sites th { text-align:left; color:var(--muted); font-weight:500; font-size:12px; padding:3px 5px; vertical-align:bottom; }
+  #sites td { border-top:1px solid var(--grid); padding:6px 5px; }
+  #sites td span { color:var(--muted); font-size:12px; }
+  #sites tbody tr { cursor:pointer; }
+  #sites tbody tr:hover { background:var(--panel); }
+  #sites tr.on td:first-child { color:var(--new); font-weight:800; }
+  #sites .n { text-align:right; }
+  #tip { position:fixed; pointer-events:none; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; opacity:0; transition:opacity .12s; z-index:10; max-width:260px; }
+  #tip span { color:var(--muted); }
+  .foot { color:var(--muted); font-size:12px; margin-top:4px; line-height:1.55; } .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>The Station Is Close, but There's No Elevator: Where Should New York's Subway Fix That First?</h1>
+  <p class="sub">The map shows how much farther a resident has to go to reach a <b>step-free</b> station than their nearest station. <b>Click any stairs-only station</b> to give it elevators and watch every number change, or press <b>Play</b> to add the model's ten picks in order. Change what counts as near, compare with March 2024, and switch layers on and off.</p>
+  <div class="controls">
+    <button id="play">▶ Play the ten upgrades</button><button id="reset">Reset</button>
+    <label>Near means <select id="radius"><option value="0.25">within ¼ mile</option><option value="0.5" selected>within ½ mile</option><option value="0.75">within ¾ mile</option></select></label>
+    <span id="snap"><label><input type="radio" name="s" value="then"> March 2024</label>&nbsp; <label><input type="radio" name="s" value="now" checked> November 2026</label></span>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">Near any station</div><div class="v" id="k1"></div><div class="d">of <span id="tot"></span> residents with a disability</div></div>
+    <div class="kpi"><div class="k">Near a step-free station</div><div class="v" id="k2" style="color:#22d3ee"></div><div class="d" id="k2d"></div></div>
+    <div class="kpi"><div class="k">Near a station, but only stairs</div><div class="v" id="k3" style="color:#fb7185"></div><div class="d">residents with a disability</div></div>
+    <div class="kpi"><div class="k">Gained by your upgrades</div><div class="v" id="k4" style="color:var(--new)"></div><div class="d" id="k4d"></div></div>
+  </div>
+  <div class="top2">
+    <div class="card">
+      <h2 id="mapTitle"></h2>
+      <p class="so" id="soMap"></p>
+      <div class="row"><label>Shade by <select id="measure"><option value="extra">extra distance to step-free</option><option value="need">share with a disability</option></select></label>
+        <button data-z="all">Whole city</button><button data-z="Bronx">Bronx</button><button data-z="Brooklyn">Brooklyn</button><button data-z="Manhattan">Manhattan</button><button data-z="Queens">Queens</button><button data-z="Staten Island">Staten Island</button></div>
+      <div class="row" id="layers"><label><input type="checkbox" value="shade" checked> Shading</label><label><input type="checkbox" value="reach"> Reach circles</label><label><input type="checkbox" value="hot"> High-need clusters</label><label><input type="checkbox" value="free" checked> Step-free</label><label><input type="checkbox" value="stairs" checked> Stairs-only</label></div>
+      <svg id="map" viewBox="0 0 700 700" role="img" aria-label="Map of New York City census tracts shaded by the extra distance to a step-free subway station"></svg>
+      <div class="row" id="legend"></div>
+    </div>
+    <div class="card"><h2>Which ten stations come first?</h2><p class="so" id="soPlan"></p>
+      <table id="sites"><thead><tr><th>#</th><th>Station</th><th class="n">Newly near</th><th class="n">Miles cut</th></tr></thead><tbody></tbody></table>
+      <p class="so" style="margin:8px 0 0">Miles cut adds up how much closer a step-free station gets for everyone with a disability who lives within a mile of the subway. Click a row to switch that upgrade on or off.</p><div id="curve"></div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>Where are the most people left at the stairs?</h2><p class="so" id="soNta"></p><svg id="bars" viewBox="0 0 520 330" style="width:100%"></svg></div>
+    <div class="card"><h2>Bad placement, or just too few elevators?</h2><p class="so" id="soTest"></p><svg id="test" viewBox="0 0 520 300" style="width:100%"></svg></div>
+    <div class="card wide"><h2>Does the gap fall on the places with the most need?</h2><p class="so" id="soGroup"></p>
+      <div class="row"><label>Compare <select id="group"><option value="need">high-need clusters with everywhere else</option><option value="poverty">neighborhoods by poverty</option></select></label><span><i class="sw c" style="background:#22d3ee"></i>Near a step-free station</span><span><i class="sw c" style="background:#e5e7eb"></i>Near any station</span></div><div id="groups"></div></div>
+  </div>
+  <div class="foot">Real data. Stations: MTA subway stations file, copies from <a href="https://github.com/gregfeliu/NYC-Subway-Frequencies">March 2024</a> and <a href="https://github.com/gi-os/BrightNYCSubwayLite">November 2026</a>. Residents with a disability: <a href="https://github.com/PEDSnet/chen_sdoh">CDC/ATSDR Social Vulnerability Index 2022</a> (census survey estimates, which are rough for a single tract). Shapes: <a href="https://github.com/lostmusician/nyc-jazz-visualiser">NYC 2020 census tracts</a>. Distances are straight lines to the middle of a station, not walking routes. "Step-free" means the MTA lists the station as accessible in both directions on at least one line. Subway and Staten Island Railway only. Day 031 of <a href="https://bruhclient123.github.io/100-days-of-data/">100 Days of Data</a>.</div>
+</div>
+<div id="tip"></div>
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script type="application/json" id="topo">/*__TOPO__*/</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent), T = JSON.parse(document.getElementById("topo").textContent);
+const W = 700, H = 700, BG = "#0b0f17", TEXT = "#e5e7eb", MUTED = "#94a3b8", GRID = "#1e293b", NEW = "#34d399", FREE = "#22d3ee", STAIRS = "#fbbf24", GAP = "#fb7185", ACC = "#8b7cff";
+const fmt = d3.format(","), pct = d3.format(".1%"), pc0 = d3.format(".0%"), k = v => fmt(Math.round(v / 1000)) + ",000";
+const FR = { 0.25: "¼", 0.5: "½", 0.75: "¾" }, BOROS = ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"];
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const state = { r: 0.5, snap: "now", measure: "extra", group: "need", added: [] };
+const tip = d3.select("#tip");
+function showTip(ev, html) {
+  tip.html(html).style("opacity", 1);
+  const b = tip.node().getBoundingClientRect();
+  tip.style("left", Math.max(6, Math.min(innerWidth - b.width - 8, ev.clientX + 14)) + "px").style("top", (ev.clientY + 16 + b.height > innerHeight ? ev.clientY - b.height - 12 : ev.clientY + 16) + "px");
+}
+const hideTip = () => tip.style("opacity", 0);
+
+// ---- the same distance sums as build.py, redone in the browser so any what-if works
+const MI = 160.9344, S = D.stations.map((s, i) => ({ i, name: s[0], boro: s[1], routes: s[2], lon: s[3], lat: s[4], x: s[5], y: s[6], now: s[7], then: s[8] }));
+const tr = D.tracts.map((t, i) => ({ i, id: t[0], nta: t[1], boro: t[2], pop: t[3], dis: t[4], hot: t[5], pov: t[6] }));
+const N = d3.sum(D.tracts, t => t[7].length / 2), px = new Float64Array(N), py = new Float64Array(N), pw = new Float64Array(N), pt = new Int32Array(N);
+{ let q = 0; D.tracts.forEach((t, i) => { const n = t[7].length / 2; for (let j = 0; j < n; j++, q++) { px[q] = t[7][2 * j]; py[q] = t[7][2 * j + 1]; pw[q] = t[4] / n; pt[q] = i; } }); }
+const total = d3.sum(pw);
+function nearest(list, from) {
+  const d = from ? Float64Array.from(from) : new Float64Array(N).fill(1e9);
+  for (const s of list) for (let q = 0; q < N; q++) { const a = px[q] - s.x, b = py[q] - s.y, m = Math.sqrt(a * a + b * b) / MI; if (m < d[q]) d[q] = m; }
+  return d;
+}
+const dAny = nearest(S), base = { now: nearest(S.filter(s => s.now === 2)), then: nearest(S.filter(s => s.then === 2)) };
+const within = (d, r) => { let v = 0; for (let q = 0; q < N; q++) if (d[q] <= r) v += pw[q]; return v; };
+const tractMean = d => { const a = new Float64Array(tr.length), n = new Float64Array(tr.length); for (let q = 0; q < N; q++) { a[pt[q]] += d[q]; n[pt[q]]++; } return a.map((v, i) => n[i] ? v / n[i] : NaN); };
+const mAny = tractMean(dAny);
+const saved = (d0, d1) => { let v = 0; for (let q = 0; q < N; q++) if (dAny[q] <= 1) v += pw[q] * (d0[q] - d1[q]); return v; };
+const planSteps = D.plan.reduce((a, j) => { a.push(nearest([S[j]], a[a.length - 1])); return a; }, [base.now]);
+const simpleSteps = D.simple.reduce((a, j) => { a.push(nearest([S[j]], a[a.length - 1])); return a; }, [base.now]);
+let dNow = base.now, areas;
+function compute() {
+  dNow = nearest(state.added.map(j => S[j]), base[state.snap]);
+  const mk = () => ({ dis: 0, any: 0, free: 0 }), nta = D.ntas.map(mk), boro = Object.fromEntries([...BOROS, "New York City"].map(b => [b, mk()])), need = [mk(), mk()], poverty = [mk(), mk(), mk(), mk()];
+  for (let q = 0; q < N; q++) {
+    const t = tr[pt[q]], a = dAny[q] <= state.r ? pw[q] : 0, f = dNow[q] <= state.r ? pw[q] : 0;
+    for (const o of [nta[t.nta], boro[t.boro], boro["New York City"], need[t.hot ? 0 : 1], poverty[t.pov ?? 0]]) { o.dis += pw[q]; o.any += a; o.free += f; }
+  }
+  areas = { nta, boro, need, poverty };
+}
+
+// ---- map
+const obj = T.objects.tracts, feats = topojson.feature(T, obj).features.sort((a, b) => a.properties.i - b.properties.i);
+const proj = d3.geoTransverseMercator().rotate([75, 0]).fitExtent([[8, 8], [W - 8, H - 8]], { type: "FeatureCollection", features: feats }), path = d3.geoPath(proj);
+const pxPerMile = proj.scale() * 1609.344 / 6371008.8;
+const SCALE = {
+  extra: { breaks: [0.1, 0.25, 0.5, 1], colors: ["#17213a", "#343a78", "#6a4aa8", "#b54f9f", "#fb7185"], labels: ["Under 0.1 mile extra", "0.1 to 0.25", "0.25 to 0.5", "0.5 to 1", "Over 1"], far: "#1b2230" },
+  need: { breaks: [0.06, 0.1, 0.14, 0.2], colors: ["#17213a", "#23456b", "#1f7a8c", "#4fb286", "#d9ed92"], labels: ["Under 6%", "6% to 10%", "10% to 14%", "14% to 20%", "Over 20%"], far: "#1b2230" } };
+const svg = d3.select("#map");
+svg.append("defs").append("clipPath").attr("id", "land").append("path").attr("d", path(topojson.merge(T, obj.geometries)));
+svg.append("rect").attr("width", W).attr("height", H).attr("fill", BG);
+const zg = svg.append("g"), gLand = zg.append("path").attr("d", path(topojson.merge(T, obj.geometries))).attr("fill", "#131a29"), gShade = zg.append("g");
+const gReach = zg.append("g").attr("clip-path", "url(#land)").attr("pointer-events", "none").style("display", "none"), gR = gReach.append("g").attr("opacity", 0.26);
+zg.append("path").attr("d", path(topojson.mesh(T, obj, (a, b) => a === b || a.properties.boro !== b.properties.boro))).attr("fill", "none").attr("stroke", "#64748b").attr("stroke-width", 0.6).attr("vector-effect", "non-scaling-stroke").attr("pointer-events", "none");
+const gHot = zg.append("path").attr("d", path(topojson.merge(T, obj.geometries.filter(g => tr[g.properties.i].hot)))).attr("fill", "#fff").attr("fill-opacity", 0.07).attr("stroke", "#fff").attr("stroke-width", 1.5).attr("vector-effect", "non-scaling-stroke").attr("pointer-events", "none").style("display", "none");
+const gStairs = zg.append("g"), gFree = zg.append("g"), gNew = zg.append("g");
+let zk = 1;
+const zoom = d3.zoom().scaleExtent([1, 24]).translateExtent([[0, 0], [W, H]])
+  .filter(ev => ev.type === "wheel" ? ev.ctrlKey || ev.metaKey : ev.type.startsWith("touch") ? ev.touches.length > 1 : !ev.button)
+  .on("zoom", ev => { zg.attr("transform", ev.transform); if (ev.transform.k !== zk) { zk = ev.transform.k; size(); } });
+svg.call(zoom).on("dblclick.zoom", null);
+function flyBox([[x0, y0], [x1, y1]], max = 24) {
+  const s = Math.max(1, Math.min(max, 0.9 * Math.min(W / (x1 - x0), H / (y1 - y0))));
+  svg.transition().duration(1000).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(s).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
+}
+const box = f => path.bounds({ type: "FeatureCollection", features: feats.filter(d => f(tr[d.properties.i])) });
+d3.selectAll("[data-z]").on("click", function () { const z = this.dataset.z; z === "all" ? svg.transition().duration(900).call(zoom.transform, d3.zoomIdentity) : flyBox(box(t => t.boro === z)); });
+d3.selectAll("#layers input").on("change", function () { ({ shade: gShade, reach: gReach, hot: gHot, free: gFree, stairs: gStairs })[this.value].style("display", this.checked ? null : "none"); });
+const xy = s => proj([s.lon, s.lat]);
+S.forEach(s => { [s.px, s.py] = xy(s); });
+const shade = gShade.selectAll("path").data(feats).join("path").attr("d", path).attr("stroke", BG).attr("stroke-width", 0.25).attr("vector-effect", "non-scaling-stroke")
+  .on("pointermove", (ev, f) => { const t = tr[f.properties.i]; showTip(ev, `<b>${esc(D.ntas[t.nta])}</b> <span>${t.boro}</span><br>` + (t.pop ? `${fmt(t.dis)} of ${fmt(t.pop)} residents have a disability<br>${mAny[t.i].toFixed(2)} miles to the nearest station<br><b>${t.free.toFixed(2)} miles</b> to a step-free one` : `<span>No residents</span>`)); }).on("pointerleave", hideTip);
+function stTip(ev, s) {
+  const free = s[state.snap] === 2, on = state.added.includes(s.i);
+  showTip(ev, `<b>${esc(s.name)}</b> <span>${esc(s.routes)}</span><br>${on ? "Upgraded in this plan" : free ? "Step-free" : s[state.snap] === 1 ? "Step-free in one direction only" : "Stairs only"}${state.snap === "now" && s.now === 2 && s.then !== 2 ? "<br><span>Not listed as step-free in March 2024</span>" : ""}${free ? "" : `<br><span>Click to ${on ? "remove" : "add"} elevators</span>`}`);
+}
+function size() {
+  const q = Math.pow(zk, 0.65);
+  gStairs.selectAll("circle").attr("r", 2.7 / q).attr("stroke-width", 1.2 / q);
+  gFree.selectAll("circle").attr("r", 3.3 / q).attr("stroke-width", 0.7 / q);
+  gNew.selectAll("g.site").attr("transform", d => `translate(${S[d].px},${S[d].py}) scale(${1 / q})`);
+}
+function drawMap(dur) {
+  const m = tractMean(dNow), C = SCALE[state.measure], color = d3.scaleThreshold(C.breaks, C.colors);
+  tr.forEach(t => { t.free = m[t.i]; });
+  shade.interrupt().transition().duration(dur).attr("fill", f => { const t = tr[f.properties.i]; return !t.pop ? "#131a29" : state.measure === "need" ? color(t.dis / t.pop) : mAny[t.i] > 1 ? C.far : color(t.free - mAny[t.i]); });
+  const free = S.filter(s => s[state.snap] === 2), stairs = S.filter(s => s[state.snap] !== 2 && !state.added.includes(s.i));
+  gStairs.selectAll("circle").data(stairs, s => s.i).join("circle").attr("cx", s => s.px).attr("cy", s => s.py).attr("fill", BG).attr("stroke", STAIRS).style("cursor", "pointer").on("pointermove", stTip).on("pointerleave", hideTip).on("click", (ev, s) => toggle(s.i));
+  gFree.selectAll("circle").data(free, s => s.i).join("circle").attr("cx", s => s.px).attr("cy", s => s.py).attr("fill", FREE).attr("stroke", BG).on("pointermove", stTip).on("pointerleave", hideTip);
+  gR.selectAll("circle").data([...free, ...state.added.map(j => S[j])], s => s.i).join(e => e.append("circle").attr("r", 0)).attr("cx", s => s.px).attr("cy", s => s.py).attr("fill", s => state.added.includes(s.i) ? NEW : FREE).transition().duration(dur).attr("r", state.r * pxPerMile);
+  const g = gNew.selectAll("g.site").data(state.added, d => d).join(e => {
+    const n = e.append("g").attr("class", "site").style("cursor", "pointer");
+    n.append("circle").attr("r", 26).attr("fill", "none").attr("stroke", NEW).attr("stroke-width", 2).transition().duration(dur + 300).attr("r", 9).attr("stroke-opacity", 0);
+    n.append("circle").attr("class", "c").attr("r", 0).attr("fill", NEW).attr("stroke", BG).attr("stroke-width", 1.5).transition().duration(dur).attr("r", 9);
+    n.append("text").attr("text-anchor", "middle").attr("dy", "0.35em").attr("font-size", 10.5).attr("font-weight", 800).attr("fill", BG).attr("pointer-events", "none");
+    return n;
+  }).on("pointermove", (ev, d) => stTip(ev, S[d])).on("pointerleave", hideTip).on("click", (ev, d) => toggle(d));
+  g.select("text").text((d, i) => i + 1);
+  size();
+  d3.select("#mapTitle").text(state.measure === "extra" ? "How much farther is a step-free station?" : "Where do residents with a disability live?");
+  d3.select("#legend").html((state.measure === "extra" ? [...C.labels.map((t, i) => [t, C.colors[i]]), ["Over 1 mile from any station", C.far]] : C.labels.map((t, i) => [t, C.colors[i]])).map(([t, c]) => `<span><i class="sw" style="background:${c}${c === C.far ? ";border:1px solid #475569" : ""}"></i>${t}</span>`).join("")
+    + `<span><i class="sw c" style="background:${FREE}"></i>Step-free station</span><span><i class="sw c" style="border:2px solid ${STAIRS}"></i>Stairs only</span><span><i class="sw c" style="background:${NEW}"></i>Upgraded</span><span style="flex-basis:100%">Drag to pan. Ctrl + scroll or pinch to zoom.</span>`);
+}
+
+// ---- tiles, table and charts
+const last = {};
+function num(id, v, f) { const a = last[id] ?? v; last[id] = v; d3.select(id).interrupt().transition().duration(600).tween("t", function () { const i = d3.interpolateNumber(a, v); return t => { this.textContent = f(i(t)); }; }); }
+function drawKpis() {
+  const r = state.r, any = within(dAny, r), f = within(dNow, r), b = within(base[state.snap], r), n = state.added.length, was = within(base.then, r) / total;
+  d3.select("#tot").text(k(total));
+  num("#k1", any / total, pct); num("#k2", f / total, pct); num("#k3", any - f, v => fmt(Math.round(v))); num("#k4", f - b, v => "+" + fmt(Math.round(v)));
+  d3.select("#k2d").text(n ? `${pct(b / total)} before your upgrades` : state.snap === "now" ? `${pct(was)} in March 2024` : `${pct(within(base.now, r) / total)} in November 2026`);
+  d3.select("#k4d").text(!n ? "click a stairs-only station to start" : n <= 10 && state.snap === "now" ? `simple plan with ${n} station${n > 1 ? "s" : ""}: +${fmt(Math.round(within(simpleSteps[n], r) - within(base.now, r)))}` : `${n} station${n > 1 ? "s" : ""} upgraded`);
+  const listed = S.filter(s => s[state.snap] === 2).length;
+  d3.select("#soMap").html(state.measure === "extra" ? `So what: ${listed} of ${S.length} stations are step-free. Pink areas are close to a station that some residents can't use.` : `So what: need is spread unevenly. Turn on <b>High-need clusters</b> to see where it groups together more than chance would explain.`);
+}
+function drawPlan() {
+  const r = state.r, g = within(planSteps[10], r) - within(base.now, r), s = within(simpleSteps[10], r) - within(base.now, r);
+  d3.select("#soPlan").html(`So what: these ten bring <b>${fmt(Math.round(g))}</b> more people within ${FR[r]} mile. Upgrading the ten stations with the most residents nearby brings ${fmt(Math.round(s))}${r === 0.25 ? ", so at this short distance the simple plan does better" : ""}. On total distance the model cuts ${d3.format(".1f")(D.saved[10] / D.savedSimple)} times as much.`);
+  d3.select("#sites tbody").selectAll("tr").data(D.plan).join("tr").attr("class", j => state.added.includes(j) ? "on" : "")
+    .html((j, i) => `<td>${state.added.includes(j) ? "✓" : i + 1}</td><td><b>${esc(S[j].name)}</b><br><span>${S[j].boro} · ${esc(S[j].routes)}</span></td><td class="n">+${fmt(Math.round(within(planSteps[i + 1], r) - within(planSteps[i], r)))}</td><td class="n">${fmt(D.saved[i + 1] - D.saved[i])}</td>`)
+    .on("click", (ev, j) => toggle(j));
+}
+function drawCurve() {
+  const r = state.r, y = d => within(d, r) / total * 100, n = state.added.length;
+  const rows = d3.range(11).flatMap(i => [{ i, v: y(planSteps[i]), p: "Model" }, { i, v: y(simpleSteps[i]), p: "Simple plan" }]), ends = rows.filter(d => d.i === 10);
+  d3.select("#curve").html("").append(() => Plot.plot({ width: 390, height: 210, marginLeft: 40, marginRight: 76, marginTop: 24, marginBottom: 36, style: { background: "transparent", color: MUTED, fontFamily: "Inter, sans-serif", fontSize: "12px" },
+    x: { label: "Stations upgraded", labelAnchor: "center", labelArrow: "none", ticks: [0, 2, 4, 6, 8, 10] }, y: { label: "Near a step-free station, %", labelArrow: "none", grid: true, nice: true, ticks: 4 }, color: { domain: ["Model", "Simple plan"], range: [NEW, MUTED] },
+    marks: [Plot.line(rows, { x: "i", y: "v", stroke: "p", strokeWidth: 2.5 }), Plot.dot(n && n <= 10 && state.snap === "now" ? [{ i: n, v: y(dNow) }] : [], { x: "i", y: "v", fill: TEXT, stroke: BG, r: 5 }), Plot.text(ends, { x: "i", y: "v", text: "p", fill: "p", dx: 7, textAnchor: "start", fontWeight: 600 }),
+      Plot.tip(rows, Plot.pointerX({ x: "i", y: "v", fill: "#111827", stroke: "#334155", title: d => `${d.p}, ${d.i} upgrades\n${d.v.toFixed(1)}% near a step-free station` }))] }));
+}
+const bars = d3.select("#bars"), short = s => s.length > 27 ? s.slice(0, 26) + "…" : s;
+let base0;
+function drawBars(dur) {
+  const rows = areas.nta.map((a, i) => ({ i, n: D.ntas[i], v: a.any - a.free, b: base0[i], any: a.any })).sort((a, b) => b.b - a.b).slice(0, 10), Sh = D.shuffle[state.r], x = d3.scaleLinear([0, rows[0].b], [212, 455]);
+  const cityGap = d3.sum(base0);
+  d3.select("#soNta").html(`So what: <b>${esc(rows[0].n)}</b> has the largest group, ${fmt(Math.round(rows[0].b))} people. The gap is spread out, though: these ten hold ${pc0(d3.sum(rows, d => d.b) / cityGap)} of it. Grey shows the gap before upgrades. Click a bar to fly there.`);
+  const g = bars.selectAll("g.r").data(rows, d => d.i).join(e => {
+    const q = e.append("g").attr("class", "r").attr("transform", (d, i) => `translate(0,${i * 32 + 4})`).style("cursor", "pointer");
+    q.append("rect").attr("width", 520).attr("height", 30).attr("fill", "transparent");
+    q.append("text").attr("class", "n").attr("x", 204).attr("y", 19).attr("text-anchor", "end").attr("font-size", 12.5).attr("fill", TEXT);
+    q.append("rect").attr("class", "b").attr("x", 212).attr("y", 5).attr("height", 19).attr("fill", "#334155").attr("rx", 3);
+    q.append("rect").attr("class", "v").attr("x", 212).attr("y", 5).attr("height", 19).attr("fill", GAP).attr("rx", 3).attr("width", 0);
+    q.append("text").attr("class", "t").attr("y", 19).attr("font-size", 12).attr("fill", MUTED);
+    return q;
+  }).on("pointermove", (ev, d) => { const p = Sh.nta[d.i]; showTip(ev, `<b>${esc(d.n)}</b><br>${fmt(Math.round(d.v))} of ${fmt(Math.round(d.any))} residents with a disability near a station have only stairs<br><span>${pc0(d.v / d.any)} of them${p && state.snap === "now" && !state.added.length ? `. Chance of a gap this big with elevators placed at random: ${p[0] < 0.01 ? "under 1%" : pc0(p[0])}` : ""}</span>`); }).on("pointerleave", hideTip)
+    .on("click", (ev, d) => { flyBox(box(t => t.nta === d.i), 9); document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" }); });
+  g.transition().duration(dur).attr("transform", (d, i) => `translate(0,${i * 32 + 4})`);
+  g.select(".n").text(d => short(d.n));
+  g.select(".b").transition().duration(dur).attr("width", d => Math.max(0, x(d.b) - 212));
+  g.select(".v").transition().duration(dur).attr("width", d => Math.max(0, x(d.v) - 212));
+  g.select(".t").text(d => fmt(Math.round(d.v))).transition().duration(dur).attr("x", d => x(d.b) + 7);
+}
+const test = d3.select("#test"), tx = d3.scaleLinear([0, 1], [116, 500]);
+test.append("g").selectAll("g").data([0, .25, .5, .75, 1]).join("g").attr("transform", d => `translate(${tx(d)},0)`).call(g => { g.append("line").attr("y1", 8).attr("y2", 244).attr("stroke", GRID); g.append("text").attr("y", 260).attr("text-anchor", "middle").attr("font-size", 12).attr("fill", MUTED).text(d => pc0(d)); });
+test.append("text").attr("x", 308).attr("y", 284).attr("text-anchor", "middle").attr("font-size", 12).attr("fill", MUTED).text("Residents near a station who have only stairs, share");
+function drawTest(dur) {
+  const Sh = D.shuffle[state.r], rows = ["New York City", ...BOROS].map(b => ({ b, s: Sh.area[b], v: 1 - areas.boro[b].free / areas.boro[b].any })), c = rows[0].s;
+  const verdict = c[5] <= 0.025 ? `The November 2026 network does <b>better</b> than that (${pc0(c[0])} against ${pc0(c[1])}), so placement helps and the shortage is what's left.` : c[4] <= 0.025 ? `The November 2026 network does <b>worse</b> than that.` : `The November 2026 network (${pc0(c[0])}) falls inside that range, so there's no sign of bad placement citywide.`;
+  d3.select("#soTest").html(`So what: the bars show the middle 95% of 4,999 shuffles that hand the 133 step-free stations to random spots. ${verdict} ${Sh.worse === 0 ? `None of ${Sh.tested} neighborhoods is worse than chance once I correct for testing them all.` : `${Sh.worse} of ${Sh.tested} neighborhoods are worse than chance.`}`);
+  const g = test.selectAll("g.a").data(rows, d => d.b).join(e => {
+    const q = e.append("g").attr("class", "a").attr("transform", (d, i) => `translate(0,${i * 39 + 27})`);
+    q.append("rect").attr("x", 0).attr("y", -18).attr("width", 520).attr("height", 36).attr("fill", "transparent");
+    q.append("text").attr("x", 108).attr("dy", "0.35em").attr("text-anchor", "end").attr("font-size", 12.5).attr("fill", TEXT).attr("font-weight", (d, i) => i ? 400 : 700).text(d => d.b);
+    q.append("rect").attr("class", "i").attr("y", -7).attr("height", 14).attr("rx", 7).attr("fill", "#475569");
+    q.append("line").attr("class", "m").attr("y1", -7).attr("y2", 7).attr("stroke", TEXT).attr("stroke-width", 1.5);
+    q.append("circle").attr("r", 6.5).attr("fill", GAP).attr("stroke", BG).attr("stroke-width", 1.5);
+    return q;
+  }).on("pointermove", (ev, d) => showTip(ev, `<b>${d.b}</b><br>${pct(d.v)} have only stairs<br><span>Random placement: ${pct(d.s[1])} on average, usually ${pct(d.s[2])} to ${pct(d.s[3])}</span>`)).on("pointerleave", hideTip);
+  g.select(".i").transition().duration(dur).attr("x", d => tx(d.s[2])).attr("width", d => tx(d.s[3]) - tx(d.s[2]));
+  g.select(".m").transition().duration(dur).attr("x1", d => tx(d.s[1])).attr("x2", d => tx(d.s[1]));
+  g.select("circle").transition().duration(dur).attr("cx", d => tx(d.v));
+}
+function drawGroups() {
+  const A = areas[state.group], cut = D.povcut, need = state.group === "need", lab = need ? ["High-need clusters", "Everywhere else"] : ["Least poor quarter", "Second quarter", "Third quarter", "Poorest quarter"];
+  const rows = A.map((a, i) => ({ l: lab[i], any: a.any / a.dis * 100, free: a.free / a.dis * 100, rate: 1 - a.free / a.any, n: a.dis }));
+  d3.select("#soGroup").html(need ? `So what: high-need clusters are closer to the subway than the rest of the city, and of the residents near a station there, <b>${pc0(rows[0].rate)}</b> have only stairs. Elsewhere it's ${pc0(rows[1].rate)}.`
+    : `So what: the poorest quarter is close to the subway, and of those near a station, <b>${pc0(rows[3].rate)}</b> have only stairs. In the least poor quarter it's ${pc0(rows[0].rate)}, but only ${rows[0].any.toFixed(0)}% live near any station at all.`);
+  const w = Math.max(320, Math.min(1040, document.getElementById("groups").clientWidth || 1040));
+  d3.select("#groups").html("").append(() => Plot.plot({ width: w, height: 62 + rows.length * 44, marginBottom: 40, marginLeft: w < 600 ? 122 : 170, marginRight: 24, style: { background: "transparent", color: MUTED, fontFamily: "Inter, sans-serif", fontSize: "12.5px" },
+    x: { domain: [0, 100], label: `${w < 600 ? "Living" : "Residents with a disability living"} within ${FR[state.r]} mile, %`, labelAnchor: "center", labelArrow: "none", ticks: 5, grid: true }, y: { domain: lab, label: null, tickSize: 0 },
+    marks: [Plot.link(rows, { x1: "free", x2: "any", y1: "l", y2: "l", stroke: GAP, strokeWidth: 7, strokeOpacity: 0.75 }), Plot.dot(rows, { x: "free", y: "l", fill: FREE, r: 7 }), Plot.dot(rows, { x: "any", y: "l", fill: TEXT, r: 7 }),
+      Plot.text(rows, { x: "free", y: "l", text: d => `${d.free.toFixed(0)}%`, dy: -16, fill: FREE }), Plot.text(rows, { x: "any", y: "l", text: d => `${d.any.toFixed(0)}%`, dy: -16, fill: TEXT }),
+      Plot.tip(rows, Plot.pointerY({ x: "any", y: "l", fill: "#111827", stroke: "#334155", title: (d, i) => `${d.l}\n${fmt(Math.round(d.n))} residents with a disability\n${d.any.toFixed(1)}% near any station, ${d.free.toFixed(1)}% near a step-free one` + (need ? "" : `\nTracts where ${pc0(cut[lab.indexOf(d.l)][0])} to ${pc0(cut[lab.indexOf(d.l)][1])} of residents are below 150% of the poverty line`) }))] }));
+}
+function update(dur = 700) {
+  const keep = state.added; state.added = []; compute(); base0 = areas.nta.map(a => a.any - a.free); state.added = keep;
+  compute(); drawMap(dur); drawKpis(); drawPlan(); drawCurve(); drawBars(dur); drawTest(dur); drawGroups();
+}
+function setSnap(s) { state.snap = s; d3.selectAll("#snap input").property("checked", function () { return this.value === s; }); }
+function toggle(j) { stop(); hideTip(); if (state.snap !== "now") { setSnap("now"); state.added = []; } if (S[j].now === 2) return update(); state.added = state.added.includes(j) ? state.added.filter(d => d !== j) : [...state.added, j]; update(); }
+let timer = null;
+function stop() { clearInterval(timer); timer = null; d3.select("#play").text("▶ Play the ten upgrades"); }
+d3.select("#play").on("click", () => {
+  if (timer) return stop();
+  setSnap("now"); state.added = []; update(300);
+  d3.select("#play").text("❚❚ Pause");
+  timer = setInterval(() => { state.added = D.plan.slice(0, state.added.length + 1); update(); if (state.added.length >= 10) stop(); }, 1400);
+});
+d3.select("#reset").on("click", () => { stop(); state.added = []; update(); });
+d3.select("#radius").on("change", function () { stop(); state.r = +this.value; update(); });
+d3.selectAll("#snap input").on("change", function () { stop(); state.added = []; setSnap(this.value); update(); });
+d3.select("#measure").on("change", function () { state.measure = this.value; drawMap(600); drawKpis(); });
+d3.select("#group").on("change", function () { state.group = this.value; drawGroups(); });
+let rw = innerWidth; addEventListener("resize", () => { if (innerWidth !== rw) { rw = innerWidth; drawGroups(); } });
+update(0);
+window.__finalFrame = () => { stop(); state.added = D.plan.slice(); update(0); };
+window.__check = () => ({ total, any: within(dAny, state.r), free: within(base.now, state.r), then: within(base.then, state.r), plan: within(planSteps[10], state.r), simple: within(simpleSteps[10], state.r), saved: saved(base.now, planSteps[10]) });
+window.__ready = true;
+</script>
+</body>
+</html>
