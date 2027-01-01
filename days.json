@@ -1,5 +1,45 @@
 [
   {
+    "day": 32,
+    "date": "2027-01-01",
+    "title": "One Search Group Clicks Almost Four Times as Often. Better Search, or a Broken Log?",
+    "summary": "In a Wikimedia search log, 67% of group A sessions include a click against 17% in group B, but A's log holds no session that stopped after one search, the outcome of 72% of B's. Counted the same way, the lead shrinks to 6 points or reverses, so there is no winner to call.",
+    "dataset": "Wikimedia search event log, March 1-8, 2016 (Wikimedia Foundation Discovery team): 400,165 anonymous search, click and check-in events from 68,028 desktop sessions",
+    "chart_type": "Event-log audit: KPI tiles + session-length bars + yardstick dumbbell + daily trend with metric switch + search funnel with next-step breakdown (Plotly)",
+    "tracks": [
+      "sql",
+      "stats"
+    ],
+    "skills": [
+      "Plotly",
+      "KPI tiles (go.Indicator)",
+      "funnel chart (go.Funnel)",
+      "dumbbell chart",
+      "updatemenus",
+      "make_subplots",
+      "Dash callbacks",
+      "DuckDB SQL",
+      "CTEs",
+      "sessionization of event logs",
+      "window functions (ROW_NUMBER, LEAD, QUALIFY)",
+      "conditional aggregation (FILTER)",
+      "arg_min",
+      "string_agg session paths",
+      "funnel analysis",
+      "product metrics (clickthrough, zero-results rate)",
+      "selection (survivorship) bias",
+      "instrumentation-change detection",
+      "two-proportion confidence intervals",
+      "break-even sensitivity analysis",
+      "sample size and power",
+      "data-quality checks"
+    ],
+    "slug": "day-032",
+    "chart_url": "https://bruhclient123.github.io/100-days-of-data/days/day-032/chart.html",
+    "thumb_url": "https://bruhclient123.github.io/100-days-of-data/days/day-032/chart.png",
+    "code_url": "https://github.com/bruhclient123/100-days-of-data/tree/main/days/day-032"
+  },
+  {
     "day": 31,
     "date": "2026-12-31",
     "title": "The Station Is Close, but There's No Elevator: Where Should New York's Subway Fix That First?",

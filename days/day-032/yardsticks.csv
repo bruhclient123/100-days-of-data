@@ -1,0 +1,13 @@
+measure,grp,x,n
+all,A,19684,29405
+all,B,6688,38528
+follow,A,19684,29405
+follow,B,6688,10922
+first,A,11999,29405
+first,B,6051,10922
+stay,A,11686,19684
+stay,B,4564,6688
+after,A,9611,19684
+after,B,161,6688
+single,A,0,29405
+single,B,27606,38528

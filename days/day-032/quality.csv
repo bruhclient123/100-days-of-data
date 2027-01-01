@@ -1,0 +1,11 @@
+check,value
+Rows,400165
+Sessions,68028
+Duplicate event IDs,0
+Sessions that appear in both groups,0
+Sessions that do not start with a search,95
+Clicks with no result position,6028
+"Of those, after 20:23:03 UTC on March 3",3
+Clicked positions above 100,131
+Sessions with 50 or more searches,30
+Scientific-notation timestamps,4

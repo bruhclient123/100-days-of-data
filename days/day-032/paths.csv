@@ -1,0 +1,13 @@
+grp,path,sessions,share
+A,search > search > search,9038,0.30736269
+A,search > click,5739,0.19517089
+A,search > search > click,4788,0.16282945
+A,search > click > search,4090,0.13909199
+A,search > search,3580,0.121748
+A,search > click > click,2170,0.073796973
+B,search,27606,0.71651786
+B,search > click,5905,0.15326516
+B,search > search,3635,0.094346968
+B,search > search > search,637,0.01653343
+B,search > search > click,599,0.015547135
+B,search > click > click,76,0.0019725914
